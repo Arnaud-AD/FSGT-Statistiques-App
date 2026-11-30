@@ -5,10 +5,10 @@
     "name": "Ultimate",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/1",
-    "lastUpdated": "2026-11-28T02:09:20",
+    "lastUpdated": "2026-12-01T00:21:55",
     "teamCount": 9,
-    "matchesPlayed": 13,
-    "matchesUpcoming": 59
+    "matchesPlayed": 15,
+    "matchesUpcoming": 57
   },
   "teams": {
     "resc": {
@@ -21,15 +21,20 @@
       "short": "RH",
       "color": "#e74c3c"
     },
-    "dodo": {
-      "name": "Dodos 4 ever",
-      "short": "D4",
-      "color": "#95a5a6"
-    },
     "inde": {
       "name": "Les Indécis",
       "short": "IN",
       "color": "#000000"
+    },
+    "jen": {
+      "name": "Jen et ses Saints",
+      "short": "JS",
+      "color": "#9b59b6"
+    },
+    "dodo": {
+      "name": "Dodos 4 ever",
+      "short": "D4",
+      "color": "#95a5a6"
     },
     "marv": {
       "name": "Marvels 4",
@@ -40,11 +45,6 @@
       "name": "Bières et le loup",
       "short": "BL",
       "color": "#f1c40f"
-    },
-    "jen": {
-      "name": "Jen et ses Saints",
-      "short": "JS",
-      "color": "#9b59b6"
     },
     "kiki": {
       "name": "Kiki Team",
@@ -78,7 +78,7 @@
         "L",
         "W",
         "W",
-        "P",
+        "D",
         "P",
         "P",
         "P"
@@ -97,24 +97,24 @@
     {
       "rank": 2,
       "team": "red",
-      "mj": 4,
+      "mj": 5,
       "g": 2,
-      "p": 2,
-      "setPlus": 9,
-      "setMinus": 7,
-      "ds": 2,
-      "coefSet": "1.29",
-      "ptsPlus": 391,
-      "ptsMinus": 369,
-      "dp": "+22",
-      "coefPts": "1.06",
-      "pts": 9,
+      "p": 3,
+      "setPlus": 10,
+      "setMinus": 10,
+      "ds": 0,
+      "coefSet": "1.00",
+      "ptsPlus": 473,
+      "ptsMinus": 465,
+      "dp": "+8",
+      "coefPts": "1.02",
+      "pts": 10,
       "formAller": [
         "C",
         "W",
         "L",
         "W",
-        "P",
+        "L",
         "P",
         "P",
         "P"
@@ -132,25 +132,25 @@
     },
     {
       "rank": 3,
-      "team": "dodo",
-      "mj": 2,
-      "g": 2,
+      "team": "inde",
+      "mj": 3,
+      "g": 3,
       "p": 0,
-      "setPlus": 6,
-      "setMinus": 2,
-      "ds": 4,
-      "coefSet": "3.00",
-      "ptsPlus": 175,
-      "ptsMinus": 149,
-      "dp": "+26",
-      "coefPts": "1.17",
-      "pts": 6,
+      "setPlus": 7,
+      "setMinus": 4,
+      "ds": 3,
+      "coefSet": "1.75",
+      "ptsPlus": 258,
+      "ptsMinus": 239,
+      "dp": "+19",
+      "coefPts": "1.08",
+      "pts": 9,
       "formAller": [
+        "D",
         "W",
         "D",
         "W",
-        "P",
-        "P",
+        "W",
         "P",
         "P",
         "P"
@@ -168,23 +168,23 @@
     },
     {
       "rank": 4,
-      "team": "inde",
-      "mj": 2,
+      "team": "jen",
+      "mj": 3,
       "g": 2,
-      "p": 0,
-      "setPlus": 5,
-      "setMinus": 2,
-      "ds": 3,
-      "coefSet": "2.50",
-      "ptsPlus": 158,
-      "ptsMinus": 141,
-      "dp": "+17",
-      "coefPts": "1.12",
-      "pts": 6,
+      "p": 1,
+      "setPlus": 8,
+      "setMinus": 3,
+      "ds": 5,
+      "coefSet": "2.67",
+      "ptsPlus": 248,
+      "ptsMinus": 224,
+      "dp": "+24",
+      "coefPts": "1.11",
+      "pts": 8,
       "formAller": [
         "D",
         "W",
-        "D",
+        "C",
         "W",
         "P",
         "P",
@@ -204,6 +204,42 @@
     },
     {
       "rank": 5,
+      "team": "dodo",
+      "mj": 3,
+      "g": 2,
+      "p": 1,
+      "setPlus": 8,
+      "setMinus": 4,
+      "ds": 4,
+      "coefSet": "2.00",
+      "ptsPlus": 273,
+      "ptsMinus": 249,
+      "dp": "+24",
+      "coefPts": "1.10",
+      "pts": 8,
+      "formAller": [
+        "W",
+        "D",
+        "W",
+        "C",
+        "P",
+        "P",
+        "P",
+        "P"
+      ],
+      "formRetour": [
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    {
+      "rank": 6,
       "team": "marv",
       "mj": 3,
       "g": 1,
@@ -239,7 +275,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "team": "bier",
       "mj": 4,
       "g": 1,
@@ -275,42 +311,6 @@
       ]
     },
     {
-      "rank": 7,
-      "team": "jen",
-      "mj": 2,
-      "g": 1,
-      "p": 1,
-      "setPlus": 5,
-      "setMinus": 2,
-      "ds": 3,
-      "coefSet": "2.50",
-      "ptsPlus": 152,
-      "ptsMinus": 142,
-      "dp": "+10",
-      "coefPts": "1.07",
-      "pts": 5,
-      "formAller": [
-        "D",
-        "W",
-        "C",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ],
-      "formRetour": [
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ]
-    },
-    {
       "rank": 8,
       "team": "kiki",
       "mj": 2,
@@ -329,7 +329,7 @@
         "D",
         "L",
         "W",
-        "P",
+        "D",
         "P",
         "P",
         "P",
@@ -384,6 +384,70 @@
     }
   ],
   "matchesPlayed": [
+    {
+      "date": "30/11/2026",
+      "home": "red",
+      "away": "jen",
+      "scoreHome": 1,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:30",
+      "sets": [
+        [
+          17,
+          25
+        ],
+        [
+          25,
+          21
+        ],
+        [
+          20,
+          25
+        ],
+        [
+          20,
+          25
+        ]
+      ],
+      "total": [
+        82,
+        96
+      ]
+    },
+    {
+      "date": "30/11/2026",
+      "home": "dodo",
+      "away": "inde",
+      "scoreHome": 2,
+      "scoreAway": 2,
+      "homeWin": false,
+      "status": "Les pts",
+      "time": "20:30",
+      "sets": [
+        [
+          21,
+          25
+        ],
+        [
+          28,
+          26
+        ],
+        [
+          23,
+          25
+        ],
+        [
+          26,
+          24
+        ]
+      ],
+      "total": [
+        98,
+        100
+      ]
+    },
     {
       "date": "26/11/2026",
       "home": "marv",
@@ -798,22 +862,8 @@
       "date": "30/11/2026",
       "home": "resc",
       "away": "kiki",
-      "status": "Sem. 5",
+      "status": "Reporté",
       "time": "20:00"
-    },
-    {
-      "date": "30/11/2026",
-      "home": "red",
-      "away": "jen",
-      "status": "Sem. 5",
-      "time": "20:30"
-    },
-    {
-      "date": "30/11/2026",
-      "home": "dodo",
-      "away": "inde",
-      "status": "Sem. 5",
-      "time": "20:30"
     },
     {
       "date": "02/12/2026",
@@ -1027,15 +1077,15 @@
     },
     {
       "date": "18/03/2027",
-      "home": "marv",
-      "away": "kiki",
+      "home": "jen",
+      "away": "bier",
       "status": "Sem. 12",
       "time": "20:30"
     },
     {
       "date": "18/03/2027",
-      "home": "jen",
-      "away": "bier",
+      "home": "marv",
+      "away": "kiki",
       "status": "Sem. 12",
       "time": "20:30"
     },
@@ -1139,15 +1189,15 @@
     },
     {
       "date": "10/05/2027",
-      "home": "dodo",
-      "away": "marv",
+      "home": "kiki",
+      "away": "jen",
       "status": "Sem. 16",
       "time": "20:30"
     },
     {
       "date": "10/05/2027",
-      "home": "kiki",
-      "away": "jen",
+      "home": "dodo",
+      "away": "marv",
       "status": "Sem. 16",
       "time": "20:30"
     },
@@ -1211,22 +1261,22 @@
   "prTeams": [
     {
       "rank": 1,
-      "team": "dodo",
-      "elo": 1550.0,
-      "movement": 19.3,
-      "record": "2-0",
+      "team": "inde",
+      "elo": 1568.0,
+      "movement": 18.8,
+      "record": "3-0",
       "power": 100.0,
-      "calendar": "V vs Bières",
+      "calendar": "V x3",
       "diffClass": "diff-easy"
     },
     {
       "rank": 2,
-      "team": "inde",
-      "elo": 1549.2,
-      "movement": 16.8,
-      "record": "2-0",
-      "power": 99.2,
-      "calendar": "V vs Jen",
+      "team": "jen",
+      "elo": 1548.6,
+      "movement": 28.7,
+      "record": "2-1",
+      "power": 85.7,
+      "calendar": "V vs Red",
       "diffClass": "diff-easy"
     },
     {
@@ -1235,39 +1285,39 @@
       "elo": 1543.7,
       "movement": 21.7,
       "record": "3-1",
-      "power": 93.7,
+      "power": 82.1,
       "calendar": "V vs Marvels",
       "diffClass": "diff-easy"
     },
     {
       "rank": 4,
-      "team": "jen",
-      "elo": 1519.8,
-      "movement": -16.8,
-      "record": "1-1",
-      "power": 69.8,
+      "team": "dodo",
+      "elo": 1531.1,
+      "movement": -18.8,
+      "record": "2-1",
+      "power": 72.9,
       "calendar": "D vs Les",
       "diffClass": "diff-hard"
     },
     {
       "rank": 5,
-      "team": "red",
-      "elo": 1507.4,
-      "movement": 21.9,
-      "record": "2-2",
-      "power": 57.4,
-      "calendar": "V vs RSC",
-      "diffClass": "diff-easy"
-    },
-    {
-      "rank": 6,
       "team": "kiki",
       "elo": 1500.8,
       "movement": 26.7,
       "record": "1-1",
-      "power": 50.8,
+      "power": 50.6,
       "calendar": "V vs Marvels",
       "diffClass": "diff-easy"
+    },
+    {
+      "rank": 6,
+      "team": "red",
+      "elo": 1478.7,
+      "movement": -28.7,
+      "record": "2-3",
+      "power": 37.3,
+      "calendar": "D vs Jen",
+      "diffClass": "diff-hard"
     },
     {
       "rank": 7,
@@ -1314,17 +1364,26 @@
       1484.0,
       1509.9,
       1485.6,
-      1507.4
-    ],
-    "dodo": [
-      1500,
-      1530.7,
-      1550.0
+      1507.4,
+      1478.7
     ],
     "inde": [
       1500,
       1532.4,
-      1549.2
+      1549.2,
+      1568.0
+    ],
+    "jen": [
+      1500,
+      1536.6,
+      1519.8,
+      1548.6
+    ],
+    "dodo": [
+      1500,
+      1530.7,
+      1550.0,
+      1531.1
     ],
     "marv": [
       1500,
@@ -1338,11 +1397,6 @@
       1501.5,
       1464.9,
       1445.6
-    ],
-    "jen": [
-      1500,
-      1536.6,
-      1519.8
     ],
     "kiki": [
       1500,
@@ -1374,25 +1428,37 @@
           2,
           5,
           6,
-          9
+          9,
+          10
         ],
         "rank": 2
-      },
-      "dodo": {
-        "points": [
-          0,
-          3,
-          6
-        ],
-        "rank": 3
       },
       "inde": {
         "points": [
           0,
           3,
-          6
+          6,
+          9
+        ],
+        "rank": 3
+      },
+      "jen": {
+        "points": [
+          0,
+          3,
+          5,
+          8
         ],
         "rank": 4
+      },
+      "dodo": {
+        "points": [
+          0,
+          3,
+          6,
+          8
+        ],
+        "rank": 5
       },
       "marv": {
         "points": [
@@ -1401,7 +1467,7 @@
           4,
           6
         ],
-        "rank": 5
+        "rank": 6
       },
       "bier": {
         "points": [
@@ -1410,14 +1476,6 @@
           4,
           5,
           6
-        ],
-        "rank": 6
-      },
-      "jen": {
-        "points": [
-          0,
-          3,
-          5
         ],
         "rank": 7
       },

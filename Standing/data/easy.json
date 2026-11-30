@@ -5,10 +5,10 @@
     "name": "Easy",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/16",
-    "lastUpdated": "2026-11-28T02:10:05",
+    "lastUpdated": "2026-12-01T00:22:39",
     "teamCount": 8,
-    "matchesPlayed": 11,
-    "matchesUpcoming": 45
+    "matchesPlayed": 13,
+    "matchesUpcoming": 43
   },
   "teams": {
     "ours": {
@@ -16,29 +16,29 @@
       "short": "OM",
       "color": "#e74c3c"
     },
-    "daiq": {
-      "name": "Daïquibrie",
-      "short": "DA",
-      "color": "#3498db"
-    },
     "coco": {
       "name": "Coco & co",
       "short": "C&",
-      "color": "#2ecc71"
-    },
-    "gail": {
-      "name": "Les Gaillards",
-      "short": "GA",
-      "color": "#f39c12"
-    },
-    "fata": {
-      "name": "FATALS FURETS",
-      "short": "FF",
-      "color": "#9b59b6"
+      "color": "#3498db"
     },
     "coc2": {
       "name": "Les Coconuts",
       "short": "CO",
+      "color": "#2ecc71"
+    },
+    "daiq": {
+      "name": "Daïquibrie",
+      "short": "DA",
+      "color": "#f39c12"
+    },
+    "gail": {
+      "name": "Les Gaillards",
+      "short": "GA",
+      "color": "#9b59b6"
+    },
+    "fata": {
+      "name": "FATALS FURETS",
+      "short": "FF",
       "color": "#1abc9c"
     },
     "punc": {
@@ -89,6 +89,74 @@
     },
     {
       "rank": 2,
+      "team": "coco",
+      "mj": 3,
+      "g": 3,
+      "p": 0,
+      "setPlus": 9,
+      "setMinus": 3,
+      "ds": 6,
+      "coefSet": "3.00",
+      "ptsPlus": 280,
+      "ptsMinus": 248,
+      "dp": "+32",
+      "coefPts": "1.13",
+      "pts": 9,
+      "formAller": [
+        "D",
+        "W",
+        "D",
+        "W",
+        "W",
+        "P",
+        "P"
+      ],
+      "formRetour": [
+        "D",
+        "D",
+        "D",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    {
+      "rank": 3,
+      "team": "coc2",
+      "mj": 4,
+      "g": 1,
+      "p": 3,
+      "setPlus": 8,
+      "setMinus": 10,
+      "ds": -2,
+      "coefSet": "0.80",
+      "ptsPlus": 382,
+      "ptsMinus": 386,
+      "dp": "-4",
+      "coefPts": "0.99",
+      "pts": 8,
+      "formAller": [
+        "C",
+        "C",
+        "D",
+        "L",
+        "W",
+        "D",
+        "P"
+      ],
+      "formRetour": [
+        "D",
+        "D",
+        "D",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    {
+      "rank": 4,
       "team": "daiq",
       "mj": 4,
       "g": 2,
@@ -122,41 +190,7 @@
       ]
     },
     {
-      "rank": 3,
-      "team": "coco",
-      "mj": 2,
-      "g": 2,
-      "p": 0,
-      "setPlus": 6,
-      "setMinus": 1,
-      "ds": 5,
-      "coefSet": "6.00",
-      "ptsPlus": 174,
-      "ptsMinus": 139,
-      "dp": "+35",
-      "coefPts": "1.25",
-      "pts": 6,
-      "formAller": [
-        "D",
-        "W",
-        "D",
-        "W",
-        "P",
-        "P",
-        "P"
-      ],
-      "formRetour": [
-        "D",
-        "D",
-        "D",
-        "P",
-        "P",
-        "P",
-        "P"
-      ]
-    },
-    {
-      "rank": 4,
+      "rank": 5,
       "team": "gail",
       "mj": 2,
       "g": 2,
@@ -190,7 +224,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "team": "fata",
       "mj": 2,
       "g": 1,
@@ -224,60 +258,26 @@
       ]
     },
     {
-      "rank": 6,
-      "team": "coc2",
-      "mj": 3,
-      "g": 0,
-      "p": 3,
-      "setPlus": 5,
-      "setMinus": 9,
-      "ds": -4,
-      "coefSet": "0.56",
-      "ptsPlus": 286,
-      "ptsMinus": 303,
-      "dp": "-17",
-      "coefPts": "0.94",
-      "pts": 5,
-      "formAller": [
-        "C",
-        "C",
-        "D",
-        "L",
-        "P",
-        "D",
-        "P"
-      ],
-      "formRetour": [
-        "D",
-        "D",
-        "D",
-        "P",
-        "P",
-        "P",
-        "P"
-      ]
-    },
-    {
       "rank": 7,
       "team": "punc",
-      "mj": 4,
+      "mj": 5,
       "g": 0,
-      "p": 4,
-      "setPlus": 2,
-      "setMinus": 12,
-      "ds": -10,
-      "coefSet": "0.17",
-      "ptsPlus": 283,
-      "ptsMinus": 348,
-      "dp": "-65",
-      "coefPts": "0.81",
-      "pts": 4,
+      "p": 5,
+      "setPlus": 3,
+      "setMinus": 15,
+      "ds": -12,
+      "coefSet": "0.20",
+      "ptsPlus": 366,
+      "ptsMinus": 444,
+      "dp": "-78",
+      "coefPts": "0.82",
+      "pts": 5,
       "formAller": [
         "L",
         "L",
         "L",
         "L",
-        "P",
+        "L",
         "P",
         "P"
       ],
@@ -294,24 +294,24 @@
     {
       "rank": 8,
       "team": "miel",
-      "mj": 1,
+      "mj": 2,
       "g": 0,
-      "p": 1,
-      "setPlus": 1,
-      "setMinus": 3,
-      "ds": -2,
-      "coefSet": "0.33",
-      "ptsPlus": 88,
-      "ptsMinus": 95,
-      "dp": "-7",
-      "coefPts": "0.93",
-      "pts": 1,
+      "p": 2,
+      "setPlus": 3,
+      "setMinus": 6,
+      "ds": -3,
+      "coefSet": "0.50",
+      "ptsPlus": 197,
+      "ptsMinus": 201,
+      "dp": "-4",
+      "coefPts": "0.98",
+      "pts": 3,
       "formAller": [
         "D",
         "L",
         "D",
         "D",
-        "P",
+        "C",
         "P",
         "P"
       ],
@@ -327,6 +327,74 @@
     }
   ],
   "matchesPlayed": [
+    {
+      "date": "30/11/2026",
+      "home": "miel",
+      "away": "coco",
+      "scoreHome": 2,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:20",
+      "sets": [
+        [
+          27,
+          25
+        ],
+        [
+          25,
+          16
+        ],
+        [
+          23,
+          25
+        ],
+        [
+          21,
+          25
+        ],
+        [
+          13,
+          15
+        ]
+      ],
+      "total": [
+        109,
+        106
+      ]
+    },
+    {
+      "date": "30/11/2026",
+      "home": "coc2",
+      "away": "punc",
+      "scoreHome": 3,
+      "scoreAway": 1,
+      "homeWin": true,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          25,
+          19
+        ],
+        [
+          20,
+          25
+        ],
+        [
+          26,
+          24
+        ],
+        [
+          25,
+          15
+        ]
+      ],
+      "total": [
+        96,
+        83
+      ]
+    },
     {
       "date": "26/11/2026",
       "home": "ours",
@@ -696,20 +764,6 @@
       "time": null
     },
     {
-      "date": "30/11/2026",
-      "home": "miel",
-      "away": "coco",
-      "status": "Sem. 5",
-      "time": "20:20"
-    },
-    {
-      "date": "30/11/2026",
-      "home": "coc2",
-      "away": "punc",
-      "status": "Sem. 5",
-      "time": "20:00"
-    },
-    {
       "date": "02/12/2026",
       "home": "gail",
       "away": "ours",
@@ -718,15 +772,15 @@
     },
     {
       "date": "07/12/2026",
-      "home": "daiq",
-      "away": "miel",
+      "home": "punc",
+      "away": "coco",
       "status": "Sem. 6",
       "time": "20:00"
     },
     {
       "date": "07/12/2026",
-      "home": "punc",
-      "away": "coco",
+      "home": "daiq",
+      "away": "miel",
       "status": "Sem. 6",
       "time": "20:00"
     },
@@ -858,17 +912,17 @@
     },
     {
       "date": "15/03/2027",
-      "home": "punc",
-      "away": "daiq",
-      "status": "Reporté",
-      "time": "20:00"
-    },
-    {
-      "date": "15/03/2027",
       "home": "miel",
       "away": "coc2",
       "status": "Reporté",
       "time": "20:20"
+    },
+    {
+      "date": "15/03/2027",
+      "home": "punc",
+      "away": "daiq",
+      "status": "Reporté",
+      "time": "20:00"
     },
     {
       "date": "17/03/2027",
@@ -907,15 +961,15 @@
     },
     {
       "date": "19/04/2027",
-      "home": "daiq",
-      "away": "fata",
+      "home": "punc",
+      "away": "coc2",
       "status": "Sem. 12",
       "time": "20:00"
     },
     {
       "date": "19/04/2027",
-      "home": "punc",
-      "away": "coc2",
+      "home": "daiq",
+      "away": "fata",
       "status": "Sem. 12",
       "time": "20:00"
     },
@@ -942,17 +996,17 @@
     },
     {
       "date": "26/04/2027",
-      "home": "miel",
-      "away": "daiq",
-      "status": "Sem. 13",
-      "time": "20:20"
-    },
-    {
-      "date": "26/04/2027",
       "home": "coc2",
       "away": "coco",
       "status": "Sem. 13",
       "time": "20:00"
+    },
+    {
+      "date": "26/04/2027",
+      "home": "miel",
+      "away": "daiq",
+      "status": "Sem. 13",
+      "time": "20:20"
     },
     {
       "date": "28/04/2027",
@@ -963,15 +1017,15 @@
     },
     {
       "date": "10/05/2027",
-      "home": "daiq",
-      "away": "gail",
+      "home": "fata",
+      "away": "coc2",
       "status": "Sem. 14",
       "time": "20:00"
     },
     {
       "date": "10/05/2027",
-      "home": "fata",
-      "away": "coc2",
+      "home": "daiq",
+      "away": "gail",
       "status": "Sem. 14",
       "time": "20:00"
     },
@@ -1011,11 +1065,11 @@
     {
       "rank": 2,
       "team": "coco",
-      "elo": 1553.4,
-      "movement": 18.6,
-      "record": "2-0",
-      "power": 78.0,
-      "calendar": "V vs Les",
+      "elo": 1570.6,
+      "movement": 17.2,
+      "record": "3-0",
+      "power": 87.0,
+      "calendar": "V x3",
       "diffClass": "diff-easy"
     },
     {
@@ -1044,38 +1098,38 @@
       "elo": 1487.1,
       "movement": -19.7,
       "record": "2-2",
-      "power": 44.0,
+      "power": 45.0,
       "calendar": "D vs Les",
       "diffClass": "diff-hard"
     },
     {
       "rank": 6,
-      "team": "miel",
-      "elo": 1473.8,
-      "movement": -26.2,
-      "record": "0-1",
-      "power": 0.0,
-      "calendar": "D vs Les",
-      "diffClass": "diff-hard"
+      "team": "coc2",
+      "elo": 1461.4,
+      "movement": 21.3,
+      "record": "1-3",
+      "power": 34.9,
+      "calendar": "V vs Punchline",
+      "diffClass": "diff-easy"
     },
     {
       "rank": 7,
-      "team": "coc2",
-      "elo": 1440.1,
-      "movement": -18.6,
-      "record": "0-3",
+      "team": "miel",
+      "elo": 1456.6,
+      "movement": -17.2,
+      "record": "0-2",
       "power": 0.0,
-      "calendar": "D x3",
+      "calendar": "D vs Coco",
       "diffClass": "diff-hard"
     },
     {
       "rank": 8,
       "team": "punc",
-      "elo": 1393.3,
-      "movement": -25.5,
-      "record": "0-4",
+      "elo": 1372.1,
+      "movement": -21.3,
+      "record": "0-5",
       "power": 0.0,
-      "calendar": "D x4",
+      "calendar": "D x5",
       "diffClass": "diff-hard"
     }
   ],
@@ -1088,17 +1142,25 @@
       1575.8,
       1595.5
     ],
+    "coco": [
+      1500,
+      1534.8,
+      1553.4,
+      1570.6
+    ],
+    "coc2": [
+      1500,
+      1481.7,
+      1458.7,
+      1440.1,
+      1461.4
+    ],
     "daiq": [
       1500,
       1518.3,
       1483.5,
       1506.9,
       1487.1
-    ],
-    "coco": [
-      1500,
-      1534.8,
-      1553.4
     ],
     "gail": [
       1500,
@@ -1110,22 +1172,18 @@
       1528.3,
       1508.1
     ],
-    "coc2": [
-      1500,
-      1481.7,
-      1458.7,
-      1440.1
-    ],
     "punc": [
       1500,
       1470.5,
       1442.2,
       1418.8,
-      1393.3
+      1393.3,
+      1372.1
     ],
     "miel": [
       1500,
-      1473.8
+      1473.8,
+      1456.6
     ]
   },
   "evolutionData": {
@@ -1140,6 +1198,25 @@
         ],
         "rank": 1
       },
+      "coco": {
+        "points": [
+          0,
+          3,
+          6,
+          9
+        ],
+        "rank": 2
+      },
+      "coc2": {
+        "points": [
+          0,
+          2,
+          4,
+          5,
+          8
+        ],
+        "rank": 3
+      },
       "daiq": {
         "points": [
           0,
@@ -1148,15 +1225,7 @@
           7,
           8
         ],
-        "rank": 2
-      },
-      "coco": {
-        "points": [
-          0,
-          3,
-          6
-        ],
-        "rank": 3
+        "rank": 4
       },
       "gail": {
         "points": [
@@ -1164,21 +1233,12 @@
           3,
           6
         ],
-        "rank": 4
+        "rank": 5
       },
       "fata": {
         "points": [
           0,
           3,
-          5
-        ],
-        "rank": 5
-      },
-      "coc2": {
-        "points": [
-          0,
-          2,
-          4,
           5
         ],
         "rank": 6
@@ -1189,14 +1249,16 @@
           1,
           2,
           3,
-          4
+          4,
+          5
         ],
         "rank": 7
       },
       "miel": {
         "points": [
           0,
-          1
+          1,
+          3
         ],
         "rank": 8
       }

@@ -5,10 +5,10 @@
     "name": "Elite",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/2",
-    "lastUpdated": "2026-11-28T02:09:32",
+    "lastUpdated": "2026-12-01T00:22:06",
     "teamCount": 9,
-    "matchesPlayed": 15,
-    "matchesUpcoming": 57
+    "matchesPlayed": 17,
+    "matchesUpcoming": 55
   },
   "teams": {
     "punc": {
@@ -26,14 +26,14 @@
       "short": "NE",
       "color": "#2ecc71"
     },
-    "yip": {
-      "name": "Yip Yip",
-      "short": "YY",
-      "color": "#f39c12"
-    },
     "olym": {
       "name": "Olympe BB volley",
       "short": "OB",
+      "color": "#f39c12"
+    },
+    "yip": {
+      "name": "Yip Yip",
+      "short": "YY",
       "color": "#9b59b6"
     },
     "padn": {
@@ -61,24 +61,24 @@
     {
       "rank": 1,
       "team": "punc",
-      "mj": 4,
-      "g": 4,
+      "mj": 5,
+      "g": 5,
       "p": 0,
-      "setPlus": 12,
-      "setMinus": 4,
-      "ds": 8,
+      "setPlus": 15,
+      "setMinus": 5,
+      "ds": 10,
       "coefSet": "3.00",
-      "ptsPlus": 387,
-      "ptsMinus": 321,
-      "dp": "+66",
+      "ptsPlus": 483,
+      "ptsMinus": 399,
+      "dp": "+84",
       "coefPts": "1.21",
-      "pts": 12,
+      "pts": 15,
       "formAller": [
         "W",
         "W",
         "W",
         "W",
-        "P",
+        "W",
         "P",
         "P",
         "P"
@@ -97,24 +97,24 @@
     {
       "rank": 2,
       "team": "coch",
-      "mj": 4,
-      "g": 3,
+      "mj": 5,
+      "g": 4,
       "p": 1,
-      "setPlus": 9,
+      "setPlus": 12,
       "setMinus": 5,
-      "ds": 4,
-      "coefSet": "1.80",
-      "ptsPlus": 312,
-      "ptsMinus": 287,
-      "dp": "+25",
-      "coefPts": "1.09",
-      "pts": 10,
+      "ds": 7,
+      "coefSet": "2.40",
+      "ptsPlus": 387,
+      "ptsMinus": 343,
+      "dp": "+44",
+      "coefPts": "1.13",
+      "pts": 13,
       "formAller": [
         "W",
         "W",
         "L",
         "W",
-        "P",
+        "W",
         "P",
         "P",
         "P"
@@ -168,6 +168,42 @@
     },
     {
       "rank": 4,
+      "team": "olym",
+      "mj": 4,
+      "g": 2,
+      "p": 2,
+      "setPlus": 8,
+      "setMinus": 10,
+      "ds": -2,
+      "coefSet": "0.80",
+      "ptsPlus": 349,
+      "ptsMinus": 375,
+      "dp": "-26",
+      "coefPts": "0.93",
+      "pts": 9,
+      "formAller": [
+        "C",
+        "W",
+        "W",
+        "L",
+        "P",
+        "P",
+        "P",
+        "P"
+      ],
+      "formRetour": [
+        "D",
+        "D",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    {
+      "rank": 5,
       "team": "yip",
       "mj": 3,
       "g": 2,
@@ -195,42 +231,6 @@
         "D",
         "D",
         "D",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ]
-    },
-    {
-      "rank": 5,
-      "team": "olym",
-      "mj": 3,
-      "g": 2,
-      "p": 1,
-      "setPlus": 8,
-      "setMinus": 7,
-      "ds": 1,
-      "coefSet": "1.14",
-      "ptsPlus": 293,
-      "ptsMinus": 300,
-      "dp": "-7",
-      "coefPts": "0.98",
-      "pts": 8,
-      "formAller": [
-        "C",
-        "W",
-        "W",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ],
-      "formRetour": [
-        "D",
-        "D",
-        "P",
         "P",
         "P",
         "P",
@@ -277,23 +277,23 @@
     {
       "rank": 7,
       "team": "team",
-      "mj": 3,
+      "mj": 4,
       "g": 0,
-      "p": 3,
-      "setPlus": 5,
-      "setMinus": 9,
-      "ds": -4,
-      "coefSet": "0.56",
-      "ptsPlus": 256,
-      "ptsMinus": 301,
-      "dp": "-45",
-      "coefPts": "0.85",
-      "pts": 5,
+      "p": 4,
+      "setPlus": 6,
+      "setMinus": 12,
+      "ds": -6,
+      "coefSet": "0.50",
+      "ptsPlus": 334,
+      "ptsMinus": 397,
+      "dp": "-63",
+      "coefPts": "0.84",
+      "pts": 6,
       "formAller": [
         "C",
         "L",
         "C",
-        "P",
+        "L",
         "P",
         "P",
         "P",
@@ -384,6 +384,66 @@
     }
   ],
   "matchesPlayed": [
+    {
+      "date": "30/11/2026",
+      "home": "punc",
+      "away": "team",
+      "scoreHome": 3,
+      "scoreAway": 1,
+      "homeWin": true,
+      "status": "Terminé",
+      "time": "20:15",
+      "sets": [
+        [
+          25,
+          13
+        ],
+        [
+          25,
+          18
+        ],
+        [
+          21,
+          25
+        ],
+        [
+          25,
+          22
+        ]
+      ],
+      "total": [
+        96,
+        78
+      ]
+    },
+    {
+      "date": "30/11/2026",
+      "home": "olym",
+      "away": "coch",
+      "scoreHome": 0,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          17,
+          25
+        ],
+        [
+          20,
+          25
+        ],
+        [
+          19,
+          25
+        ]
+      ],
+      "total": [
+        56,
+        75
+      ]
+    },
     {
       "date": "25/11/2026",
       "home": "coch",
@@ -879,20 +939,6 @@
   ],
   "matchesUpcoming": [
     {
-      "date": "30/11/2026",
-      "home": "punc",
-      "away": "team",
-      "status": "Sem. 5",
-      "time": "20:15"
-    },
-    {
-      "date": "30/11/2026",
-      "home": "olym",
-      "away": "coch",
-      "status": "Sem. 5",
-      "time": "20:00"
-    },
-    {
       "date": "01/12/2026",
       "home": "neku",
       "away": "yip",
@@ -943,17 +989,17 @@
     },
     {
       "date": "04/01/2027",
-      "home": "sucy",
-      "away": "yip",
-      "status": "Sem. 7",
-      "time": "20:30"
-    },
-    {
-      "date": "04/01/2027",
       "home": "olym",
       "away": "team",
       "status": "Sem. 7",
       "time": "20:00"
+    },
+    {
+      "date": "04/01/2027",
+      "home": "sucy",
+      "away": "yip",
+      "status": "Sem. 7",
+      "time": "20:30"
     },
     {
       "date": "04/01/2027",
@@ -1282,21 +1328,21 @@
     {
       "rank": 1,
       "team": "punc",
-      "elo": 1599.5,
-      "movement": 19.0,
-      "record": "4-0",
+      "elo": 1613.2,
+      "movement": 13.8,
+      "record": "5-0",
       "power": 100.0,
-      "calendar": "V x4",
+      "calendar": "V x5",
       "diffClass": "diff-easy"
     },
     {
       "rank": 2,
       "team": "coch",
-      "elo": 1549.1,
-      "movement": 28.3,
-      "record": "3-1",
-      "power": 74.7,
-      "calendar": "V vs SUCY",
+      "elo": 1583.5,
+      "movement": 34.4,
+      "record": "4-1",
+      "power": 86.9,
+      "calendar": "V vs Olympe",
       "diffClass": "diff-easy"
     },
     {
@@ -1305,7 +1351,7 @@
       "elo": 1542.8,
       "movement": 24.3,
       "record": "2-1",
-      "power": 71.5,
+      "power": 68.9,
       "calendar": "V vs Team",
       "diffClass": "diff-easy"
     },
@@ -1315,19 +1361,19 @@
       "elo": 1537.5,
       "movement": 20.3,
       "record": "3-1",
-      "power": 68.8,
+      "power": 66.6,
       "calendar": "V vs Team",
       "diffClass": "diff-easy"
     },
     {
       "rank": 5,
       "team": "olym",
-      "elo": 1519.2,
-      "movement": 18.8,
-      "record": "2-1",
-      "power": 59.6,
-      "calendar": "V vs GO",
-      "diffClass": "diff-easy"
+      "elo": 1484.8,
+      "movement": -34.4,
+      "record": "2-2",
+      "power": 40.5,
+      "calendar": "D vs Cochonou",
+      "diffClass": "diff-hard"
     },
     {
       "rank": 6,
@@ -1345,15 +1391,15 @@
       "elo": 1438.4,
       "movement": -19.0,
       "record": "1-3",
-      "power": 5.8,
+      "power": 11.5,
       "calendar": "D x3",
       "diffClass": "diff-hard"
     },
     {
       "rank": 8,
-      "team": "team",
-      "elo": 1433.7,
-      "movement": -20.3,
+      "team": "go",
+      "elo": 1430.3,
+      "movement": -18.8,
       "record": "0-3",
       "power": 0.0,
       "calendar": "D x3",
@@ -1361,12 +1407,12 @@
     },
     {
       "rank": 9,
-      "team": "go",
-      "elo": 1430.3,
-      "movement": -18.8,
-      "record": "0-3",
+      "team": "team",
+      "elo": 1419.9,
+      "movement": -13.8,
+      "record": "0-4",
       "power": 0.0,
-      "calendar": "D x3",
+      "calendar": "D x4",
       "diffClass": "diff-hard"
     }
   ],
@@ -1377,14 +1423,16 @@
       1521.7,
       1547.7,
       1580.4,
-      1599.5
+      1599.5,
+      1613.2
     ],
     "coch": [
       1500,
       1523.1,
       1553.5,
       1520.8,
-      1549.1
+      1549.1,
+      1583.5
     ],
     "neku": [
       1500,
@@ -1393,17 +1441,18 @@
       1517.1,
       1537.5
     ],
+    "olym": [
+      1500,
+      1478.3,
+      1500.4,
+      1519.2,
+      1484.8
+    ],
     "yip": [
       1500,
       1476.9,
       1518.5,
       1542.8
-    ],
-    "olym": [
-      1500,
-      1478.3,
-      1500.4,
-      1519.2
     ],
     "padn": [
       1500,
@@ -1416,7 +1465,8 @@
       1500,
       1478.3,
       1454.0,
-      1433.7
+      1433.7,
+      1419.9
     ],
     "go": [
       1500,
@@ -1438,7 +1488,8 @@
           3,
           6,
           9,
-          12
+          12,
+          15
         ],
         "rank": 1
       },
@@ -1448,7 +1499,8 @@
           3,
           6,
           7,
-          10
+          10,
+          13
         ],
         "rank": 2
       },
@@ -1462,16 +1514,17 @@
         ],
         "rank": 3
       },
-      "yip": {
+      "olym": {
         "points": [
           0,
           2,
           5,
-          8
+          8,
+          9
         ],
         "rank": 4
       },
-      "olym": {
+      "yip": {
         "points": [
           0,
           2,
@@ -1495,7 +1548,8 @@
           0,
           2,
           3,
-          5
+          5,
+          6
         ],
         "rank": 7
       },
