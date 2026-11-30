@@ -4,7 +4,7 @@
     "name": "Coupe Ginette",
     "season": "2026-2027",
     "format": "coupe",
-    "lastUpdated": "2026-11-28T02:10:38",
+    "lastUpdated": "2026-12-01T00:23:11",
     "teamCount": 64,
     "matchCount": 32,
     "forfeitCount": 2,
@@ -28,8 +28,8 @@
       "name": "Les Indécis",
       "division": "Ultimate",
       "divSlug": "ultimate",
-      "elo": 1956.0,
-      "delta": 6.8,
+      "elo": 1973.4,
+      "delta": 5.4,
       "record": "1-0",
       "wins": 1,
       "losses": 0,
@@ -42,44 +42,21 @@
           "opponent": "Oss 226",
           "result": "W",
           "score": "3-0",
-          "delta": 6.8
+          "delta": 5.4
         }
       ]
     },
     {
       "rank": 2,
-      "name": "Dodos 4 ever",
-      "division": "Ultimate",
-      "divSlug": "ultimate",
-      "elo": 1951.1,
-      "delta": 1.1,
-      "record": "1-0",
-      "wins": 1,
-      "losses": 0,
-      "power": 99.3,
-      "form": [
-        "W"
-      ],
-      "matches": [
-        {
-          "opponent": "Choisy 4TW",
-          "result": "W",
-          "score": "3-0",
-          "delta": 1.1
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "name": "Jen et ses Saints",
       "division": "Ultimate",
       "divSlug": "ultimate",
-      "elo": 1923.6,
-      "delta": 3.8,
+      "elo": 1952.3,
+      "delta": 3.7,
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 95.7,
+      "power": 97.3,
       "form": [
         "W"
       ],
@@ -88,30 +65,53 @@
           "opponent": "Les Coconuts",
           "result": "W",
           "score": "3-0",
-          "delta": 3.8
+          "delta": 3.7
         }
       ]
     },
     {
-      "rank": 4,
-      "name": "Red Hot Sucy Pépère",
+      "rank": 3,
+      "name": "Dodos 4 ever",
       "division": "Ultimate",
       "divSlug": "ultimate",
-      "elo": 1918.2,
-      "delta": 10.8,
+      "elo": 1932.3,
+      "delta": 1.2,
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 94.9,
+      "power": 94.7,
       "form": [
         "W"
       ],
       "matches": [
         {
-          "opponent": "Les Rhum'Antik",
+          "opponent": "Choisy 4TW",
           "result": "W",
           "score": "3-0",
-          "delta": 10.8
+          "delta": 1.2
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "name": "Les punchers",
+      "division": "Elite",
+      "divSlug": "elite",
+      "elo": 1915.5,
+      "delta": 2.3,
+      "record": "1-0",
+      "wins": 1,
+      "losses": 0,
+      "power": 92.5,
+      "form": [
+        "W"
+      ],
+      "matches": [
+        {
+          "opponent": "Les Bry-Colo",
+          "result": "W",
+          "score": "3-0",
+          "delta": 2.3
         }
       ]
     },
@@ -125,7 +125,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 94.2,
+      "power": 92.1,
       "form": [
         "W"
       ],
@@ -140,29 +140,52 @@
     },
     {
       "rank": 6,
-      "name": "Les punchers",
-      "division": "Elite",
-      "divSlug": "elite",
-      "elo": 1901.7,
-      "delta": 2.2,
+      "name": "Red Hot Sucy Pépère",
+      "division": "Ultimate",
+      "divSlug": "ultimate",
+      "elo": 1891.0,
+      "delta": 12.3,
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 92.7,
+      "power": 89.4,
       "form": [
         "W"
       ],
       "matches": [
         {
-          "opponent": "Les Bry-Colo",
+          "opponent": "Les Rhum'Antik",
           "result": "W",
           "score": "3-0",
-          "delta": 2.2
+          "delta": 12.3
         }
       ]
     },
     {
       "rank": 7,
+      "name": "Cochonou",
+      "division": "Elite",
+      "divSlug": "elite",
+      "elo": 1886.4,
+      "delta": 2.9,
+      "record": "1-0",
+      "wins": 1,
+      "losses": 0,
+      "power": 88.8,
+      "form": [
+        "W"
+      ],
+      "matches": [
+        {
+          "opponent": "Smashmallow",
+          "result": "W",
+          "score": "3-0",
+          "delta": 2.9
+        }
+      ]
+    },
+    {
+      "rank": 8,
       "name": "Yip Yip",
       "division": "Elite",
       "divSlug": "elite",
@@ -171,7 +194,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 88.9,
+      "power": 87.1,
       "form": [
         "W"
       ],
@@ -185,7 +208,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "name": "Nekutā",
       "division": "Elite",
       "divSlug": "elite",
@@ -194,7 +217,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 86.5,
+      "power": 84.7,
       "form": [
         "W"
       ],
@@ -208,29 +231,6 @@
       ]
     },
     {
-      "rank": 9,
-      "name": "Cochonou",
-      "division": "Elite",
-      "divSlug": "elite",
-      "elo": 1852.5,
-      "delta": 3.4,
-      "record": "1-0",
-      "wins": 1,
-      "losses": 0,
-      "power": 86.1,
-      "form": [
-        "W"
-      ],
-      "matches": [
-        {
-          "opponent": "Smashmallow",
-          "result": "W",
-          "score": "3-0",
-          "delta": 3.4
-        }
-      ]
-    },
-    {
       "rank": 10,
       "name": "Marvels 4",
       "division": "Ultimate",
@@ -240,7 +240,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 84.1,
+      "power": 82.4,
       "form": [
         "L"
       ],
@@ -263,7 +263,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 82.9,
+      "power": 81.3,
       "form": [
         "L"
       ],
@@ -278,38 +278,15 @@
     },
     {
       "rank": 12,
-      "name": "Olympe BB volley",
-      "division": "Elite",
-      "divSlug": "elite",
-      "elo": 1826.0,
-      "delta": 6.8,
-      "record": "1-0",
-      "wins": 1,
-      "losses": 0,
-      "power": 82.6,
-      "form": [
-        "W"
-      ],
-      "matches": [
-        {
-          "opponent": "Coco & co",
-          "result": "W",
-          "score": "3-2",
-          "delta": 6.8
-        }
-      ]
-    },
-    {
-      "rank": 13,
       "name": "RSC Champigny 1",
       "division": "Ultimate",
       "divSlug": "ultimate",
-      "elo": 1821.2,
-      "delta": 5.2,
+      "elo": 1820.6,
+      "delta": 4.6,
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 81.9,
+      "power": 80.3,
       "form": [
         "W"
       ],
@@ -318,7 +295,30 @@
           "opponent": "Punchline",
           "result": "W",
           "score": "3-0",
-          "delta": 5.2
+          "delta": 4.6
+        }
+      ]
+    },
+    {
+      "rank": 13,
+      "name": "Olympe BB volley",
+      "division": "Elite",
+      "divSlug": "elite",
+      "elo": 1793.4,
+      "delta": 8.6,
+      "record": "1-0",
+      "wins": 1,
+      "losses": 0,
+      "power": 76.8,
+      "form": [
+        "W"
+      ],
+      "matches": [
+        {
+          "opponent": "Coco & co",
+          "result": "W",
+          "score": "3-2",
+          "delta": 8.6
         }
       ]
     },
@@ -332,7 +332,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 75.2,
+      "power": 73.9,
       "form": [
         "W"
       ],
@@ -355,7 +355,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 74.0,
+      "power": 72.7,
       "form": [
         "W"
       ],
@@ -370,38 +370,15 @@
     },
     {
       "rank": 16,
-      "name": "Team Glouglou",
-      "division": "Elite",
-      "divSlug": "elite",
-      "elo": 1754.8,
-      "delta": 21.1,
-      "record": "1-0",
-      "wins": 1,
-      "losses": 0,
-      "power": 73.1,
-      "form": [
-        "W"
-      ],
-      "matches": [
-        {
-          "opponent": "LES DÉMENTS",
-          "result": "W",
-          "score": "3-1",
-          "delta": 21.1
-        }
-      ]
-    },
-    {
-      "rank": 17,
       "name": "Pythons Collés",
       "division": "Hard",
       "divSlug": "hard",
-      "elo": 1754.7,
-      "delta": 4.0,
+      "elo": 1755.0,
+      "delta": 4.3,
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 73.1,
+      "power": 71.9,
       "form": [
         "W"
       ],
@@ -410,12 +387,12 @@
           "opponent": "Les Vendangeurs",
           "result": "W",
           "score": "3-1",
-          "delta": 4.0
+          "delta": 4.3
         }
       ]
     },
     {
-      "rank": 18,
+      "rank": 17,
       "name": "GO Team Apero",
       "division": "Elite",
       "divSlug": "elite",
@@ -424,7 +401,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 72.7,
+      "power": 71.5,
       "form": [
         "W"
       ],
@@ -438,7 +415,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "name": "No s(o)ucy",
       "division": "Or 6x6",
       "divSlug": "or6x6",
@@ -447,7 +424,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 72.0,
+      "power": 70.8,
       "form": [
         "W"
       ],
@@ -461,6 +438,29 @@
       ]
     },
     {
+      "rank": 19,
+      "name": "Team Glouglou",
+      "division": "Elite",
+      "divSlug": "elite",
+      "elo": 1741.9,
+      "delta": 22.0,
+      "record": "1-0",
+      "wins": 1,
+      "losses": 0,
+      "power": 70.2,
+      "form": [
+        "W"
+      ],
+      "matches": [
+        {
+          "opponent": "LES DÉMENTS",
+          "result": "W",
+          "score": "3-1",
+          "delta": 22.0
+        }
+      ]
+    },
+    {
       "rank": 20,
       "name": "Alambic",
       "division": "Hard",
@@ -470,7 +470,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 69.2,
+      "power": 68.1,
       "form": [
         "W"
       ],
@@ -493,7 +493,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 68.3,
+      "power": 67.2,
       "form": [
         "L"
       ],
@@ -516,7 +516,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 64.4,
+      "power": 63.5,
       "form": [
         "W"
       ],
@@ -534,12 +534,12 @@
       "name": "LES DÉMENTS",
       "division": "Hard",
       "divSlug": "hard",
-      "elo": 1689.5,
-      "delta": -21.1,
+      "elo": 1688.6,
+      "delta": -22.0,
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 64.3,
+      "power": 63.3,
       "form": [
         "L"
       ],
@@ -548,7 +548,7 @@
           "opponent": "Team Glouglou",
           "result": "L",
           "score": "1-3",
-          "delta": -21.1
+          "delta": -22.0
         }
       ]
     },
@@ -562,7 +562,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 63.0,
+      "power": 62.2,
       "form": [
         "L"
       ],
@@ -585,7 +585,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 61.8,
+      "power": 61.0,
       "form": [
         "L"
       ],
@@ -608,7 +608,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 60.4,
+      "power": 59.7,
       "form": [
         "L"
       ],
@@ -631,7 +631,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 59.6,
+      "power": 58.9,
       "form": [
         "W"
       ],
@@ -649,12 +649,12 @@
       "name": "StarPAFF",
       "division": "Hard",
       "divSlug": "hard",
-      "elo": 1649.9,
-      "delta": 13.0,
+      "elo": 1651.2,
+      "delta": 14.3,
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 59.0,
+      "power": 58.5,
       "form": [
         "W"
       ],
@@ -663,7 +663,7 @@
           "opponent": "Clodo d'Ivry",
           "result": "W",
           "score": "3-0",
-          "delta": 13.0
+          "delta": 14.3
         }
       ]
     },
@@ -677,7 +677,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 57.3,
+      "power": 56.6,
       "form": [
         "L"
       ],
@@ -700,7 +700,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 56.9,
+      "power": 56.2,
       "form": [
         "W"
       ],
@@ -718,12 +718,12 @@
       "name": "Morts de Soif",
       "division": "Medium",
       "divSlug": "medium",
-      "elo": 1629.5,
-      "delta": 4.4,
+      "elo": 1629.2,
+      "delta": 4.1,
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 56.3,
+      "power": 55.7,
       "form": [
         "W"
       ],
@@ -732,35 +732,12 @@
           "opponent": "Les Pingouins Manchots",
           "result": "W",
           "score": "3-1",
-          "delta": 4.4
+          "delta": 4.1
         }
       ]
     },
     {
       "rank": 32,
-      "name": "Les Rhum'Antik",
-      "division": "Medium",
-      "divSlug": "medium",
-      "elo": 1620.9,
-      "delta": -10.8,
-      "record": "0-1",
-      "wins": 0,
-      "losses": 1,
-      "power": 55.1,
-      "form": [
-        "L"
-      ],
-      "matches": [
-        {
-          "opponent": "Red Hot Sucy Pépère",
-          "result": "L",
-          "score": "0-3",
-          "delta": -10.8
-        }
-      ]
-    },
-    {
-      "rank": 33,
       "name": "Neuilly Sa Mère",
       "division": "Or 6x6",
       "divSlug": "or6x6",
@@ -769,7 +746,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 55.0,
+      "power": 54.5,
       "form": [
         "L"
       ],
@@ -783,6 +760,29 @@
       ]
     },
     {
+      "rank": 33,
+      "name": "Les Rhum'Antik",
+      "division": "Medium",
+      "divSlug": "medium",
+      "elo": 1619.4,
+      "delta": -12.3,
+      "record": "0-1",
+      "wins": 0,
+      "losses": 1,
+      "power": 54.4,
+      "form": [
+        "L"
+      ],
+      "matches": [
+        {
+          "opponent": "Red Hot Sucy Pépère",
+          "result": "L",
+          "score": "0-3",
+          "delta": -12.3
+        }
+      ]
+    },
+    {
       "rank": 34,
       "name": "Batstreet Back",
       "division": "Medium",
@@ -792,7 +792,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 54.6,
+      "power": 54.1,
       "form": [
         "W"
       ],
@@ -807,29 +807,6 @@
     },
     {
       "rank": 35,
-      "name": "Oss 226",
-      "division": "Or 6x6",
-      "divSlug": "or6x6",
-      "elo": 1612.5,
-      "delta": -6.8,
-      "record": "0-1",
-      "wins": 0,
-      "losses": 1,
-      "power": 54.0,
-      "form": [
-        "L"
-      ],
-      "matches": [
-        {
-          "opponent": "Les Indécis",
-          "result": "L",
-          "score": "0-3",
-          "delta": -6.8
-        }
-      ]
-    },
-    {
-      "rank": 36,
       "name": "Ivry One",
       "division": "Or 6x6",
       "divSlug": "or6x6",
@@ -838,7 +815,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 53.5,
+      "power": 53.0,
       "form": [
         "W"
       ],
@@ -852,7 +829,7 @@
       ]
     },
     {
-      "rank": 37,
+      "rank": 36,
       "name": "Les Ours Mal Léchés",
       "division": "Easy",
       "divSlug": "easy",
@@ -861,7 +838,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 52.4,
+      "power": 52.0,
       "form": [
         "W"
       ],
@@ -875,7 +852,7 @@
       ]
     },
     {
-      "rank": 38,
+      "rank": 37,
       "name": "Les Tigres & Gorilles",
       "division": "Medium",
       "divSlug": "medium",
@@ -884,7 +861,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 52.4,
+      "power": 51.9,
       "form": [
         "L"
       ],
@@ -898,16 +875,16 @@
       ]
     },
     {
-      "rank": 39,
+      "rank": 38,
       "name": "Cret'1",
       "division": "Or 6x6",
       "divSlug": "or6x6",
-      "elo": 1598.0,
-      "delta": 5.8,
+      "elo": 1597.4,
+      "delta": 5.2,
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 52.1,
+      "power": 51.6,
       "form": [
         "W"
       ],
@@ -916,12 +893,12 @@
           "opponent": "Villiers Basta",
           "result": "W",
           "score": "3-0",
-          "delta": 5.8
+          "delta": 5.2
         }
       ]
     },
     {
-      "rank": 40,
+      "rank": 39,
       "name": "Les Marsupilamyyy",
       "division": "Medium",
       "divSlug": "medium",
@@ -930,7 +907,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 51.9,
+      "power": 51.5,
       "form": [
         "W"
       ],
@@ -944,16 +921,39 @@
       ]
     },
     {
+      "rank": 40,
+      "name": "Oss 226",
+      "division": "Or 6x6",
+      "divSlug": "or6x6",
+      "elo": 1587.9,
+      "delta": -5.4,
+      "record": "0-1",
+      "wins": 0,
+      "losses": 1,
+      "power": 50.3,
+      "form": [
+        "L"
+      ],
+      "matches": [
+        {
+          "opponent": "Les Indécis",
+          "result": "L",
+          "score": "0-3",
+          "delta": -5.4
+        }
+      ]
+    },
+    {
       "rank": 41,
       "name": "Coco & co",
       "division": "Easy",
       "divSlug": "easy",
-      "elo": 1546.6,
-      "delta": -6.8,
+      "elo": 1562.0,
+      "delta": -8.6,
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 45.2,
+      "power": 47.0,
       "form": [
         "L"
       ],
@@ -962,7 +962,7 @@
           "opponent": "Olympe BB volley",
           "result": "L",
           "score": "2-3",
-          "delta": -6.8
+          "delta": -8.6
         }
       ]
     },
@@ -999,7 +999,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 38.9,
+      "power": 39.0,
       "form": [
         "W"
       ],
@@ -1022,7 +1022,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 38.6,
+      "power": 38.7,
       "form": [
         "L"
       ],
@@ -1037,15 +1037,38 @@
     },
     {
       "rank": 45,
+      "name": "Clodo d'Ivry",
+      "division": "Starter",
+      "divSlug": "starter",
+      "elo": 1471.9,
+      "delta": -14.3,
+      "record": "0-1",
+      "wins": 0,
+      "losses": 1,
+      "power": 35.4,
+      "form": [
+        "L"
+      ],
+      "matches": [
+        {
+          "opponent": "StarPAFF",
+          "result": "L",
+          "score": "0-3",
+          "delta": -14.3
+        }
+      ]
+    },
+    {
+      "rank": 46,
       "name": "Miel In Black",
       "division": "Easy",
       "divSlug": "easy",
-      "elo": 1485.1,
-      "delta": 11.3,
+      "elo": 1470.5,
+      "delta": 13.9,
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 36.9,
+      "power": 35.2,
       "form": [
         "W"
       ],
@@ -1054,12 +1077,12 @@
           "opponent": "BALLES PERDUES",
           "result": "W",
           "score": "3-1",
-          "delta": 11.3
+          "delta": 13.9
         }
       ]
     },
     {
-      "rank": 46,
+      "rank": 47,
       "name": "Daïquibrie",
       "division": "Easy",
       "divSlug": "easy",
@@ -1068,7 +1091,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 35.0,
+      "power": 35.2,
       "form": [
         "L"
       ],
@@ -1082,7 +1105,7 @@
       ]
     },
     {
-      "rank": 47,
+      "rank": 48,
       "name": "Boîte de 4",
       "division": "Medium",
       "divSlug": "medium",
@@ -1091,7 +1114,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 34.1,
+      "power": 34.4,
       "form": [
         "L"
       ],
@@ -1105,30 +1128,30 @@
       ]
     },
     {
-      "rank": 48,
-      "name": "Clodo d'Ivry",
-      "division": "Starter",
-      "divSlug": "starter",
-      "elo": 1450.7,
-      "delta": -13.0,
+      "rank": 49,
+      "name": "Les Coconuts",
+      "division": "Easy",
+      "divSlug": "easy",
+      "elo": 1457.7,
+      "delta": -3.7,
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 32.3,
+      "power": 33.6,
       "form": [
         "L"
       ],
       "matches": [
         {
-          "opponent": "StarPAFF",
+          "opponent": "Jen et ses Saints",
           "result": "L",
           "score": "0-3",
-          "delta": -13.0
+          "delta": -3.7
         }
       ]
     },
     {
-      "rank": 49,
+      "rank": 50,
       "name": "Krokeur Squad",
       "division": "Starter",
       "divSlug": "starter",
@@ -1137,7 +1160,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 31.2,
+      "power": 31.6,
       "form": [
         "W"
       ],
@@ -1151,29 +1174,6 @@
       ]
     },
     {
-      "rank": 50,
-      "name": "Les Coconuts",
-      "division": "Easy",
-      "divSlug": "easy",
-      "elo": 1436.3,
-      "delta": -3.8,
-      "record": "0-1",
-      "wins": 0,
-      "losses": 1,
-      "power": 30.4,
-      "form": [
-        "L"
-      ],
-      "matches": [
-        {
-          "opponent": "Jen et ses Saints",
-          "result": "L",
-          "score": "0-3",
-          "delta": -3.8
-        }
-      ]
-    },
-    {
       "rank": 51,
       "name": "Les Filets O'Fish",
       "division": "Starter",
@@ -1183,7 +1183,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 25.8,
+      "power": 26.3,
       "form": [
         "L"
       ],
@@ -1198,38 +1198,15 @@
     },
     {
       "rank": 52,
-      "name": "Punchline",
-      "division": "Easy",
-      "divSlug": "easy",
-      "elo": 1388.1,
-      "delta": -5.2,
-      "record": "0-1",
-      "wins": 0,
-      "losses": 1,
-      "power": 24.0,
-      "form": [
-        "L"
-      ],
-      "matches": [
-        {
-          "opponent": "RSC Champigny 1",
-          "result": "L",
-          "score": "0-3",
-          "delta": -5.2
-        }
-      ]
-    },
-    {
-      "rank": 53,
       "name": "Smashmallow",
       "division": "Argent",
       "divSlug": "argent",
-      "elo": 1386.8,
-      "delta": -3.4,
+      "elo": 1387.3,
+      "delta": -2.9,
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 23.8,
+      "power": 24.5,
       "form": [
         "L"
       ],
@@ -1238,12 +1215,12 @@
           "opponent": "Cochonou",
           "result": "L",
           "score": "0-3",
-          "delta": -3.4
+          "delta": -2.9
         }
       ]
     },
     {
-      "rank": 54,
+      "rank": 53,
       "name": "GO ELAN",
       "division": "Argent",
       "divSlug": "argent",
@@ -1252,7 +1229,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 23.7,
+      "power": 24.3,
       "form": [
         "L"
       ],
@@ -1266,7 +1243,53 @@
       ]
     },
     {
+      "rank": 54,
+      "name": "Les Bry-Colo",
+      "division": "Argent",
+      "divSlug": "argent",
+      "elo": 1376.0,
+      "delta": -2.3,
+      "record": "0-1",
+      "wins": 0,
+      "losses": 1,
+      "power": 23.0,
+      "form": [
+        "L"
+      ],
+      "matches": [
+        {
+          "opponent": "Les punchers",
+          "result": "L",
+          "score": "0-3",
+          "delta": -2.3
+        }
+      ]
+    },
+    {
       "rank": 55,
+      "name": "Punchline",
+      "division": "Easy",
+      "divSlug": "easy",
+      "elo": 1367.5,
+      "delta": -4.6,
+      "record": "0-1",
+      "wins": 0,
+      "losses": 1,
+      "power": 21.9,
+      "form": [
+        "L"
+      ],
+      "matches": [
+        {
+          "opponent": "RSC Champigny 1",
+          "result": "L",
+          "score": "0-3",
+          "delta": -4.6
+        }
+      ]
+    },
+    {
+      "rank": 56,
       "name": "Gold Digger",
       "division": "Starter",
       "divSlug": "starter",
@@ -1275,7 +1298,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 20.3,
+      "power": 21.1,
       "form": [
         "L"
       ],
@@ -1289,39 +1312,39 @@
       ]
     },
     {
-      "rank": 56,
-      "name": "Les Bry-Colo",
+      "rank": 57,
+      "name": "Les Vendangeurs",
       "division": "Argent",
       "divSlug": "argent",
-      "elo": 1355.0,
-      "delta": -2.2,
+      "elo": 1357.7,
+      "delta": -4.3,
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 19.5,
+      "power": 20.7,
       "form": [
         "L"
       ],
       "matches": [
         {
-          "opponent": "Les punchers",
+          "opponent": "Pythons Collés",
           "result": "L",
-          "score": "0-3",
-          "delta": -2.2
+          "score": "1-3",
+          "delta": -4.3
         }
       ]
     },
     {
-      "rank": 57,
+      "rank": 58,
       "name": "Los Americanos",
       "division": "Starter",
       "divSlug": "starter",
-      "elo": 1352.5,
+      "elo": 1329.9,
       "delta": -5.0,
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 19.2,
+      "power": 17.1,
       "form": [
         "L"
       ],
@@ -1335,29 +1358,6 @@
       ]
     },
     {
-      "rank": 58,
-      "name": "Les Vendangeurs",
-      "division": "Argent",
-      "divSlug": "argent",
-      "elo": 1345.8,
-      "delta": -4.0,
-      "record": "0-1",
-      "wins": 0,
-      "losses": 1,
-      "power": 18.3,
-      "form": [
-        "L"
-      ],
-      "matches": [
-        {
-          "opponent": "Pythons Collés",
-          "result": "L",
-          "score": "1-3",
-          "delta": -4.0
-        }
-      ]
-    },
-    {
       "rank": 59,
       "name": "Eagle+4à6",
       "division": "Argent",
@@ -1367,7 +1367,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 14.7,
+      "power": 15.7,
       "form": [
         "W"
       ],
@@ -1390,7 +1390,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 12.4,
+      "power": 13.4,
       "form": [
         "L"
       ],
@@ -1405,38 +1405,15 @@
     },
     {
       "rank": 61,
-      "name": "Choisy 4TW",
-      "division": "Starter",
-      "divSlug": "starter",
-      "elo": 1281.2,
-      "delta": -1.1,
-      "record": "0-1",
-      "wins": 0,
-      "losses": 1,
-      "power": 9.6,
-      "form": [
-        "L"
-      ],
-      "matches": [
-        {
-          "opponent": "Dodos 4 ever",
-          "result": "L",
-          "score": "0-3",
-          "delta": -1.1
-        }
-      ]
-    },
-    {
-      "rank": 62,
       "name": "BALLES PERDUES",
       "division": "Argent",
       "divSlug": "argent",
-      "elo": 1257.4,
-      "delta": -11.3,
+      "elo": 1287.7,
+      "delta": -13.9,
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 6.5,
+      "power": 11.7,
       "form": [
         "L"
       ],
@@ -1445,7 +1422,30 @@
           "opponent": "Miel In Black",
           "result": "L",
           "score": "1-3",
-          "delta": -11.3
+          "delta": -13.9
+        }
+      ]
+    },
+    {
+      "rank": 62,
+      "name": "Choisy 4TW",
+      "division": "Starter",
+      "divSlug": "starter",
+      "elo": 1281.1,
+      "delta": -1.2,
+      "record": "0-1",
+      "wins": 0,
+      "losses": 1,
+      "power": 10.8,
+      "form": [
+        "L"
+      ],
+      "matches": [
+        {
+          "opponent": "Dodos 4 ever",
+          "result": "L",
+          "score": "0-3",
+          "delta": -1.2
         }
       ]
     },
@@ -1454,12 +1454,12 @@
       "name": "Villiers Basta",
       "division": "Argent",
       "divSlug": "argent",
-      "elo": 1235.8,
-      "delta": -5.8,
+      "elo": 1215.4,
+      "delta": -5.2,
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 3.6,
+      "power": 2.3,
       "form": [
         "L"
       ],
@@ -1468,7 +1468,7 @@
           "opponent": "Cret'1",
           "result": "L",
           "score": "0-3",
-          "delta": -5.8
+          "delta": -5.2
         }
       ]
     },
@@ -1477,8 +1477,8 @@
       "name": "Les Pingouins Manchots",
       "division": "Argent",
       "divSlug": "argent",
-      "elo": 1209.2,
-      "delta": -4.4,
+      "elo": 1197.3,
+      "delta": -4.1,
       "record": "0-1",
       "wins": 0,
       "losses": 1,
@@ -1491,7 +1491,7 @@
           "opponent": "Morts de Soif",
           "result": "L",
           "score": "1-3",
-          "delta": -4.4
+          "delta": -4.1
         }
       ]
     }
@@ -1501,8 +1501,8 @@
       "slug": "elite",
       "name": "Elite",
       "teams": 9,
-      "avgElo": 1811.7,
-      "maxElo": 1901.7,
+      "avgElo": 1811.9,
+      "maxElo": 1915.5,
       "minElo": 1719.2,
       "wins": 8,
       "losses": 1,
@@ -1512,9 +1512,9 @@
       "slug": "ultimate",
       "name": "Ultimate",
       "teams": 8,
-      "avgElo": 1893.5,
-      "maxElo": 1956.0,
-      "minElo": 1821.2,
+      "avgElo": 1893.4,
+      "maxElo": 1973.4,
+      "minElo": 1820.6,
       "wins": 6,
       "losses": 2,
       "winPct": 75.0
@@ -1523,9 +1523,9 @@
       "slug": "hard",
       "name": "Hard",
       "teams": 8,
-      "avgElo": 1701.5,
+      "avgElo": 1701.6,
       "maxElo": 1761.6,
-      "minElo": 1649.9,
+      "minElo": 1651.2,
       "wins": 5,
       "losses": 3,
       "winPct": 62.5
@@ -1534,9 +1534,9 @@
       "slug": "or6x6",
       "name": "Or 6x6",
       "teams": 7,
-      "avgElo": 1644.5,
+      "avgElo": 1640.9,
       "maxElo": 1746.7,
-      "minElo": 1598.0,
+      "minElo": 1587.9,
       "wins": 4,
       "losses": 3,
       "winPct": 57.1
@@ -1545,7 +1545,7 @@
       "slug": "medium",
       "name": "Medium",
       "teams": 8,
-      "avgElo": 1599.9,
+      "avgElo": 1599.7,
       "maxElo": 1636.9,
       "minElo": 1464.0,
       "wins": 4,
@@ -1556,9 +1556,9 @@
       "slug": "starter",
       "name": "Starter",
       "teams": 7,
-      "avgElo": 1398.5,
+      "avgElo": 1398.3,
       "maxElo": 1500.0,
-      "minElo": 1281.2,
+      "minElo": 1281.1,
       "wins": 2,
       "losses": 5,
       "winPct": 28.6
@@ -1567,9 +1567,9 @@
       "slug": "easy",
       "name": "Easy",
       "teams": 8,
-      "avgElo": 1493.1,
+      "avgElo": 1493.3,
       "maxElo": 1600.5,
-      "minElo": 1388.1,
+      "minElo": 1367.5,
       "wins": 2,
       "losses": 6,
       "winPct": 25.0
@@ -1578,9 +1578,9 @@
       "slug": "argent",
       "name": "Argent",
       "teams": 9,
-      "avgElo": 1310.7,
-      "maxElo": 1386.8,
-      "minElo": 1209.2,
+      "avgElo": 1314.2,
+      "maxElo": 1387.3,
+      "minElo": 1197.3,
       "wins": 1,
       "losses": 8,
       "winPct": 11.1
@@ -1607,8 +1607,8 @@
       "awayDivision": "starter",
       "winner": "StarPAFF",
       "forfeit": false,
-      "deltaHome": 13.0,
-      "deltaAway": -13.0,
+      "deltaHome": 14.3,
+      "deltaAway": -14.3,
       "date": "16/11/2026",
       "time": "20:00",
       "venue": "Alice Milliat",
@@ -1694,8 +1694,8 @@
       "awayDivision": "ultimate",
       "winner": "RSC Champigny 1",
       "forfeit": false,
-      "deltaHome": -5.2,
-      "deltaAway": 5.2,
+      "deltaHome": -4.6,
+      "deltaAway": 4.6,
       "date": "16/11/2026",
       "time": "20:00",
       "venue": "Gymnase Pierre de Coubertin",
@@ -1722,8 +1722,8 @@
       "awayDivision": "ultimate",
       "winner": "Red Hot Sucy Pépère",
       "forfeit": false,
-      "deltaHome": -10.8,
-      "deltaAway": 10.8,
+      "deltaHome": -12.3,
+      "deltaAway": 12.3,
       "date": "17/11/2026",
       "time": "20:30",
       "venue": "Gymnase Budé",
@@ -1778,8 +1778,8 @@
       "awayDivision": "or6x6",
       "winner": "Les Indécis",
       "forfeit": false,
-      "deltaHome": 6.8,
-      "deltaAway": -6.8,
+      "deltaHome": 5.4,
+      "deltaAway": -5.4,
       "date": "18/11/2026",
       "time": "20:45",
       "venue": "Gymnase de la Citadelle",
@@ -1923,8 +1923,8 @@
       "awayDivision": "argent",
       "winner": "Les punchers",
       "forfeit": false,
-      "deltaHome": 2.2,
-      "deltaAway": -2.2,
+      "deltaHome": 2.3,
+      "deltaAway": -2.3,
       "date": "16/11/2026",
       "time": "20:15",
       "venue": "Yves Querlier",
@@ -2045,8 +2045,8 @@
       "awayDivision": "elite",
       "winner": "Olympe BB volley",
       "forfeit": false,
-      "deltaHome": -6.8,
-      "deltaAway": 6.8,
+      "deltaHome": -8.6,
+      "deltaAway": 8.6,
       "date": "18/11/2026",
       "time": "20:30",
       "venue": "Venise Gosnat",
@@ -2075,8 +2075,8 @@
       "awayDivision": "medium",
       "winner": "Morts de Soif",
       "forfeit": false,
-      "deltaHome": -4.4,
-      "deltaAway": 4.4,
+      "deltaHome": -4.1,
+      "deltaAway": 4.1,
       "date": "19/11/2026",
       "time": "20:00",
       "venue": "Lycée Louis Armand 2",
@@ -2103,8 +2103,8 @@
       "awayDivision": "ultimate",
       "winner": "Jen et ses Saints",
       "forfeit": false,
-      "deltaHome": -3.8,
-      "deltaAway": 3.8,
+      "deltaHome": -3.7,
+      "deltaAway": 3.7,
       "date": "16/11/2026",
       "time": "20:00",
       "venue": "Centre des bords de Marne",
@@ -2131,8 +2131,8 @@
       "awayDivision": "starter",
       "winner": "Dodos 4 ever",
       "forfeit": false,
-      "deltaHome": 1.1,
-      "deltaAway": -1.1,
+      "deltaHome": 1.2,
+      "deltaAway": -1.2,
       "date": "16/11/2026",
       "time": "20:30",
       "venue": "Venise Gosnat",
@@ -2161,8 +2161,8 @@
       "awayDivision": "elite",
       "winner": "Team Glouglou",
       "forfeit": false,
-      "deltaHome": -21.1,
-      "deltaAway": 21.1,
+      "deltaHome": -22.0,
+      "deltaAway": 22.0,
       "date": "16/11/2026",
       "time": "20:00",
       "venue": "Collège/Lycée Saint Michel de Saint-Mandé",
@@ -2246,8 +2246,8 @@
       "awayDivision": "argent",
       "winner": "Cochonou",
       "forfeit": false,
-      "deltaHome": 3.4,
-      "deltaAway": -3.4,
+      "deltaHome": 2.9,
+      "deltaAway": -2.9,
       "date": "18/11/2026",
       "time": "20:00",
       "venue": "gymnase Eugene Delacroix",
@@ -2276,8 +2276,8 @@
       "awayDivision": "easy",
       "winner": "Miel In Black",
       "forfeit": false,
-      "deltaHome": -11.3,
-      "deltaAway": 11.3,
+      "deltaHome": -13.9,
+      "deltaAway": 13.9,
       "date": "16/11/2026",
       "time": "20:30",
       "venue": "PASTEUR",
@@ -2334,8 +2334,8 @@
       "awayDivision": "hard",
       "winner": "Pythons Collés",
       "forfeit": false,
-      "deltaHome": -4.0,
-      "deltaAway": 4.0,
+      "deltaHome": -4.3,
+      "deltaAway": 4.3,
       "date": "16/11/2026",
       "time": "20:30",
       "venue": "Gymnase des Sablons",
@@ -2480,8 +2480,8 @@
       "awayDivision": "argent",
       "winner": "Cret'1",
       "forfeit": false,
-      "deltaHome": 5.8,
-      "deltaAway": -5.8,
+      "deltaHome": 5.2,
+      "deltaAway": -5.2,
       "date": "18/11/2026",
       "time": "20:00",
       "venue": "Guyard",
