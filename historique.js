@@ -1877,7 +1877,10 @@ const PassAttackAnalyzer = {
                 if (zone && action.endPos) {
                     // Contexte simplifie : on utilise 'confort' pour Passeur, 'transition' pour autres
                     var passContext = (action.role === 'Passeur') ? 'confort' : 'transition';
-                    passScore = self._evaluatePassScore(action.endPos, zone, passContext, team, cameraSide);
+                    // V29.97 : passe « Fixe » (match-live) → toujours P4
+                    passScore = action.isFixe
+                        ? 4
+                        : self._evaluatePassScore(action.endPos, zone, passContext, team, cameraSide);
                 }
 
                 // Chercher l'attaque suivante (meme equipe, pas le passeur lui-meme)
@@ -10475,6 +10478,7 @@ const StatsVisuellesView = {
     _passScore(action, rally, actionIdx, cameraSide) {
         var endPos = action.endPos;
         if (!endPos || endPos.courtSide === 'net') return 0; // passe dans le filet = faute
+        if (action.isFixe) return 4; // V29.97 : passe « Fixe » → toujours P4
         var team = action.team || 'home';
         var courtSide = PassAttackAnalyzer._getCourtSide(team, cameraSide);
         // Comme match-live : une passe 'out' est évaluée sur le terrain de l'équipe avec ses x/y bruts

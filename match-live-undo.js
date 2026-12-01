@@ -208,6 +208,7 @@ function showResumePointModal() {
             else lastActionDesc = `${actionLabel}${lastAction.player ? ' de ' + safePlayer : ''}`;
         } else if (lastAction.type === 'pass') {
             if (lastAction.result === 'out') lastActionDesc = `Passe out de ${safePlayer}`;
+            else if (lastAction.isFixe) lastActionDesc = `Passe fixe de ${safePlayer}`;
             else lastActionDesc = `${actionLabel}${lastAction.player ? ' de ' + safePlayer : ''}`;
         } else {
             lastActionDesc = `${actionLabel}${lastAction.player ? ' de ' + safePlayer : ''}`;
@@ -384,6 +385,10 @@ function _rebuildUndoStack(rally, serviceAction) {
                 if (i < rally.length && rally[i].type === 'pass' && rally[i].passType === 'relance') {
                     snapshotContext.passRelance = true;
                 }
+                // V29.72 : idem pour une passe « Fixe » (bouton réarmé après l'undo)
+                if (i < rally.length && rally[i].type === 'pass' && rally[i].isFixe) {
+                    snapshotContext.passFixe = true;
+                }
 
             } else if (prevAction.type === 'pass') {
                 phase = 'attack_player';
@@ -413,6 +418,10 @@ function _rebuildUndoStack(rally, serviceAction) {
                 // V20.27 : si l'action suivante est une passe relance, le flag devait être actif
                 if (i < rally.length && rally[i].type === 'pass' && rally[i].passType === 'relance') {
                     snapshotContext.passRelance = true;
+                }
+                // V29.72 : idem pour une passe « Fixe » (bouton réarmé après l'undo)
+                if (i < rally.length && rally[i].type === 'pass' && rally[i].isFixe) {
+                    snapshotContext.passFixe = true;
                 }
 
             } else if (prevAction.type === 'block') {

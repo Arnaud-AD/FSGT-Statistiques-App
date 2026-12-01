@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Match Live - Jen et ses Saints</title>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="match-live.css">
+    <link rel="stylesheet" href="match-live.css?v=29.73">
 </head>
 <body class="classic-mode">
     <div class="layout-wrapper" id="layoutWrapper">
@@ -282,6 +282,8 @@
                     <div class="tags-grid">
                         <button class="action-tag second-touch" onclick="WorkflowEngine.handleButton('secondTouch', 'deuxieme_main')">✋ Deuxième main</button>
                         <button class="action-tag second-touch" onclick="WorkflowEngine.handleButton('secondTouch', 'attaque_directe')">⚡ Attaque directe</button>
+                        <!-- V29.72 : passe « Fixe » (temps rapide au centre) → toujours notée P4 -->
+                        <button type="button" id="passFixeToggle" class="action-tag pass-fixe" aria-pressed="false" title="Fixe : appuyer puis cliquer la passe (comptée P4)" onclick="WorkflowEngine.handleButton('toggleFixe')">🎯 Fixe</button>
                         <button class="action-tag relance" onclick="WorkflowEngine.handleButton('secondTouch', 'relance')">↩️ Relance</button>
                         <button class="action-tag faute" onclick="WorkflowEngine.handleButton('passFault')">✖ Faute passe</button>
                     </div>
@@ -748,9 +750,9 @@
     <script src="admin-guard.js"></script>
 
     <script src="storage.js"></script>
-    <script src="match-live-helpers.js"></script>
-    <script src="match-live-undo.js?v=29.22"></script>
-    <script src="match-live-workflow.js?v=29.71"></script>
+    <script src="match-live-helpers.js?v=29.72"></script>
+    <script src="match-live-undo.js?v=29.23"></script>
+    <script src="match-live-workflow.js?v=29.72"></script>
 
     <!-- YouTube iframe API (chargé dynamiquement) -->
     <script>
@@ -3410,7 +3412,10 @@
                         // Determiner zone et evaluer la qualite
                         const passZone = getPassZone(passEndPos, team);
                         const passContext = passCtxObj.context;
-                        const passEval = evaluatePassQuality(action.endPos, passZone, passContext, team);
+                        // V29.72 : passe « Fixe » (temps rapide au centre) → toujours P4, quelle que soit la grille
+                        const passEval = action.isFixe
+                            ? { score: 4 }
+                            : evaluatePassQuality(action.endPos, passZone, passContext, team);
                         const scoreKey = passEval.score === 4 ? 'p4' : passEval.score === 3 ? 'p3' : passEval.score === 2 ? 'p2' : 'p1';
 
                         _incPass(stats.pass, scoreKey);

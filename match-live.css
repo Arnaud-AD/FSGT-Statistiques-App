@@ -1023,6 +1023,23 @@
             color: white;
         }
 
+        /* V29.72 : bouton « Fixe » (passe rapide au centre → P4), interrupteur vert */
+        .action-tag.pass-fixe {
+            border-color: #22c55e;
+            color: #15803d;
+        }
+
+        .action-tag.pass-fixe:hover {
+            background: #dcfce7;
+        }
+
+        .action-tag.pass-fixe.active {
+            background: #22c55e;
+            border-color: #16a34a;
+            color: white;
+            font-weight: 700;
+        }
+
         .action-tag.second-touch {
             border-color: #22d3ee;
             color: #0891b2;

@@ -723,7 +723,7 @@
 
                         // Évaluer la qualité
                         const passZone = getPassZone(action.endPos, team, cameraSide);
-                        const passEval = evaluatePassQualityOffline(action.endPos, passZone, pCtx, team, cameraSide, passGrids);
+                        const passEval = action.isFixe ? { score: 4 } : evaluatePassQualityOffline(action.endPos, passZone, pCtx, team, cameraSide, passGrids); // V29.72 : fixe = P4
                         const scoreKey = passEval.score === 4 ? 'p4' : passEval.score === 3 ? 'p3' : passEval.score === 2 ? 'p2' : 'p1';
 
                         _incPass(stats.pass, scoreKey);
