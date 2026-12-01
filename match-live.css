@@ -1023,31 +1023,19 @@
             color: white;
         }
 
-        /* V29.72 : bouton « Fixe » discret (passe rapide au centre → P4) */
-        .second-touch-title {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+        /* V29.72 : bouton « Fixe » (passe rapide au centre → P4), interrupteur vert */
+        .action-tag.pass-fixe {
+            border-color: #22c55e;
+            color: #15803d;
         }
 
-        .pass-fixe-toggle {
-            padding: 1px 8px;
-            border-radius: 10px;
-            font-size: 10px;
-            font-weight: 500;
-            line-height: 16px;
-            cursor: pointer;
-            border: 1px dashed #cbd5e1;
-            background: transparent;
-            color: var(--text-secondary);
-            transition: all 0.15s;
+        .action-tag.pass-fixe:hover {
+            background: #dcfce7;
         }
 
-        .pass-fixe-toggle.active {
-            border-style: solid;
-            border-color: #7c3aed;
-            background: #7c3aed;
+        .action-tag.pass-fixe.active {
+            background: #22c55e;
+            border-color: #16a34a;
             color: white;
             font-weight: 700;
         }

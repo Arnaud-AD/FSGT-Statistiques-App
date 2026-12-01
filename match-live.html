@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Match Live - Jen et ses Saints</title>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="match-live.css?v=29.72">
+    <link rel="stylesheet" href="match-live.css?v=29.73">
 </head>
 <body class="classic-mode">
     <div class="layout-wrapper" id="layoutWrapper">
@@ -278,14 +278,12 @@
 
                 <!-- Options 2ème touche (visible uniquement pendant la phase passe) -->
                 <div id="secondTouchOptions" class="hidden">
-                    <div class="tags-title second-touch-title">
-                        <span>Ou action en 2ème touche</span>
-                        <!-- V29.72 : passe « Fixe » (temps rapide au centre) → toujours notée P4 -->
-                        <button type="button" id="passFixeToggle" class="pass-fixe-toggle" aria-pressed="false" title="Fixe : armer puis cliquer la passe (comptée P4)" onclick="WorkflowEngine.handleButton('toggleFixe')">Fixe</button>
-                    </div>
+                    <div class="tags-title">Ou action en 2ème touche</div>
                     <div class="tags-grid">
                         <button class="action-tag second-touch" onclick="WorkflowEngine.handleButton('secondTouch', 'deuxieme_main')">✋ Deuxième main</button>
                         <button class="action-tag second-touch" onclick="WorkflowEngine.handleButton('secondTouch', 'attaque_directe')">⚡ Attaque directe</button>
+                        <!-- V29.72 : passe « Fixe » (temps rapide au centre) → toujours notée P4 -->
+                        <button type="button" id="passFixeToggle" class="action-tag pass-fixe" aria-pressed="false" title="Fixe : appuyer puis cliquer la passe (comptée P4)" onclick="WorkflowEngine.handleButton('toggleFixe')">🎯 Fixe</button>
                         <button class="action-tag relance" onclick="WorkflowEngine.handleButton('secondTouch', 'relance')">↩️ Relance</button>
                         <button class="action-tag faute" onclick="WorkflowEngine.handleButton('passFault')">✖ Faute passe</button>
                     </div>
