@@ -392,6 +392,7 @@ const WorkflowEngine = {
             showDirectAttack: false,
             receptionOpponentClickData: null,
             passRelance: false,
+            passFixe: false,
             isBlockSupport: false
         };
     },
@@ -1583,6 +1584,34 @@ function _drawArrowFromPrev(toPos, arrowType) {
 }
 
 
+// ==================== PASSE « FIXE » (V29.72) ====================
+// Temps rapide au centre (souvent avec le Pointu) : la grille de position la pénalise,
+// donc une passe marquée « Fixe » est toujours notée P4 (champ isFixe sur l'action).
+// Bouton discret en phase passe : on l'arme, puis on clique la passe comme d'habitude.
+
+function _refreshPassFixeToggle() {
+    const btn = document.getElementById('passFixeToggle');
+    if (!btn) return;
+    const on = !!gameState.context.passFixe;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+
+// Consomme le flag : marque la passe si elle est normale (pas relance / filet / retour direct)
+function _consumePassFixe(action, isNormalPass) {
+    if (gameState.context.passFixe && isNormalPass && action.passType !== 'relance') {
+        action.isFixe = true;
+    }
+    gameState.context.passFixe = false;
+    _refreshPassFixeToggle();
+}
+
+// Attaquant d'une fixe : le Pointu (sauf s'il est le passeur), sinon logique habituelle
+function _fixeAttacker(team, passer) {
+    const pointu = getPlayerByRole(team, 'Pointu');
+    return (pointu && pointu !== passer) ? pointu : null;
+}
+
 // ==================== PHASE : pass ====================
 WorkflowEngine.registerPhase('pass', {
     enter() {
@@ -1622,6 +1651,7 @@ WorkflowEngine.registerPhase('pass', {
 
         // Options 2ème touche
         document.getElementById('secondTouchOptions').classList.remove('hidden');
+        _refreshPassFixeToggle();
     },
 
     handleClick(clickData) {
@@ -1654,6 +1684,8 @@ WorkflowEngine.registerPhase('pass', {
         addMarker(clickData, 'pass');
         _drawArrowFromPrev(clickData, 'pass');
 
+        _consumePassFixe(gameState.currentAction, clickData.courtSide !== oppositeCourtSide);
+
         if (clickData.courtSide === oppositeCourtSide) {
             // Passe chez l'adversaire → retour direct
             gameState.currentAction.isDirectReturn = true;
@@ -1669,7 +1701,9 @@ WorkflowEngine.registerPhase('pass', {
         }
 
         // Passe normale (y compris out = balle récupérable) — auto-sélection attaquant
-        const autoAttacker = getAttackerFromClickX(clickData, selectedPasser);
+        // V29.72 : fixe → le Pointu attaque
+        const autoAttacker = (gameState.currentAction.isFixe && _fixeAttacker(team, selectedPasser))
+            || getAttackerFromClickX(clickData, selectedPasser);
         gameState.context.passAutoSelected = true;
         gameState.context.attackAutoSelected = !!autoAttacker;
         gameState.rally.push({ ...gameState.currentAction });
@@ -1703,6 +1737,7 @@ WorkflowEngine.registerPhase('pass', {
             endPos: clickData,
             netPos: clickData
         };
+        _consumePassFixe(gameState.currentAction, false);
         gameState.currentAction.startPos = _getStartPosFromLastAction();
         addMarker(clickData, 'pass');
         gameState.rally.push({ ...gameState.currentAction });
@@ -1720,6 +1755,13 @@ WorkflowEngine.registerPhase('pass', {
     },
 
     handleButton(action, ...args) {
+        // V29.72 : bouton « Fixe » — simple interrupteur, pas d'état d'undo
+        // (le flag est dans le contexte, donc photographié avec le clic de passe suivant)
+        if (action === 'toggleFixe') {
+            gameState.context.passFixe = !gameState.context.passFixe;
+            _refreshPassFixeToggle();
+            return;
+        }
         if (action === 'selectPlayer') {
             // Manuel : sélection du passeur via tag → passer à pass_end
             const playerName = args[0];
@@ -1743,6 +1785,8 @@ WorkflowEngine.registerPhase('pass', {
             if (type === 'relance') {
                 WorkflowEngine.pushState('pass_relance');
                 gameState.context.passRelance = true;
+                gameState.context.passFixe = false;
+                _refreshPassFixeToggle();
                 // Cacher les options 2ème touche (le joueur va cliquer le terrain)
                 document.getElementById('secondTouchOptions').classList.add('hidden');
                 return;
@@ -1752,6 +1796,7 @@ WorkflowEngine.registerPhase('pass', {
             if (!player) return;
 
             WorkflowEngine.pushState('second_touch_' + type);
+            gameState.context.passFixe = false;
 
             const team = gameState.attackingTeam;
             const role = getPlayerRole(team, player);
@@ -1783,6 +1828,7 @@ WorkflowEngine.registerPhase('pass', {
             if (!player) return;
 
             WorkflowEngine.pushState('pass_fault');
+            gameState.context.passFixe = false;
 
             const team = gameState.attackingTeam;
             const role = getPlayerRole(team, player);
@@ -1829,6 +1875,7 @@ WorkflowEngine.registerPhase('pass', {
                 role: getPlayerRole(team, selectedPasser),
                 endPos: clickData
             };
+            _consumePassFixe(gameState.currentAction, true);
             gameState.currentAction.startPos = _getStartPosFromLastAction();
             addMarker(clickData, 'pass');
             _drawArrowFromPrev(clickData, 'pass');
@@ -1902,6 +1949,8 @@ WorkflowEngine.registerPhase('pass_end', {
         const passingCourtSide = getCourtSideForTeam(team);
         const oppositeCourtSide = passingCourtSide === 'top' ? 'bottom' : 'top';
 
+        _consumePassFixe(gameState.currentAction, clickData.courtSide !== oppositeCourtSide);
+
         if (clickData.courtSide === oppositeCourtSide) {
             // Passe chez l'adversaire → retour direct
             gameState.currentAction.isDirectReturn = true;
@@ -1917,7 +1966,9 @@ WorkflowEngine.registerPhase('pass_end', {
         gameState.rally.push({ ...gameState.currentAction });
         hideAttackZones();
 
-        const autoAttacker = getAttackerFromClickX(clickData, passer);
+        // V29.72 : fixe → le Pointu attaque
+        const autoAttacker = (gameState.currentAction.isFixe && _fixeAttacker(team, passer))
+            || getAttackerFromClickX(clickData, passer);
         if (autoAttacker && autoAttacker !== passer) {
             gameState.context.attackAutoSelected = true;
             WorkflowEngine.transition('attack_type', {
@@ -1932,6 +1983,7 @@ WorkflowEngine.registerPhase('pass_end', {
 
     handleNetClick(clickData) {
         WorkflowEngine.pushState('pass_end_net');
+        _consumePassFixe(gameState.currentAction, false);
 
         gameState.currentAction.endPos = clickData;
         gameState.currentAction.netPos = clickData;
@@ -1970,6 +2022,7 @@ WorkflowEngine.registerPhase('pass_end', {
                 gameState.currentAction.passType = 'relance';
                 gameState.context.passRelance = false;
             }
+            _consumePassFixe(gameState.currentAction, true);
             gameState.currentAction.startPos = _getStartPosFromLastAction();
             addMarker(clickData, 'pass');
             _drawArrowFromPrev(clickData, 'pass');

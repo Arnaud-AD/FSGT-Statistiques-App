@@ -544,7 +544,7 @@
                         // Déterminer zone et évaluer qualité
                         const passZone = getPassZone(passEndPos, team, cameraSide);
                         const passContext = passCtxObj.context;
-                        const passEval = evaluatePassQuality(passEndPos, passZone, passContext, team, cameraSide);
+                        const passEval = action.isFixe ? { score: 4 } : evaluatePassQuality(passEndPos, passZone, passContext, team, cameraSide); // V29.72 : fixe = P4
                         const scoreKey = passEval.score === 4 ? 'p4' : passEval.score === 3 ? 'p3' : passEval.score === 2 ? 'p2' : 'p1';
 
                         _incPass(stats.pass, scoreKey);

@@ -1023,6 +1023,35 @@
             color: white;
         }
 
+        /* V29.72 : bouton « Fixe » discret (passe rapide au centre → P4) */
+        .second-touch-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .pass-fixe-toggle {
+            padding: 1px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 500;
+            line-height: 16px;
+            cursor: pointer;
+            border: 1px dashed #cbd5e1;
+            background: transparent;
+            color: var(--text-secondary);
+            transition: all 0.15s;
+        }
+
+        .pass-fixe-toggle.active {
+            border-style: solid;
+            border-color: #7c3aed;
+            background: #7c3aed;
+            color: white;
+            font-weight: 700;
+        }
+
         .action-tag.second-touch {
             border-color: #22d3ee;
             color: #0891b2;
