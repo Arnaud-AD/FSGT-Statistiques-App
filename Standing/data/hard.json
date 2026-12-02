@@ -5,10 +5,10 @@
     "name": "Hard",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/15",
-    "lastUpdated": "2026-12-01T00:22:17",
+    "lastUpdated": "2026-12-02T23:03:57",
     "teamCount": 9,
-    "matchesPlayed": 13,
-    "matchesUpcoming": 59
+    "matchesPlayed": 15,
+    "matchesUpcoming": 57
   },
   "teams": {
     "pyth": {
@@ -16,29 +16,29 @@
       "short": "PC",
       "color": "#e74c3c"
     },
-    "copa": {
-      "name": "Copains comme Cachan",
-      "short": "CC",
-      "color": "#3498db"
-    },
-    "loup": {
-      "name": "Les Loups-Phoques",
-      "short": "LO",
-      "color": "#2ecc71"
-    },
     "deme": {
       "name": "LES DÉMENTS",
       "short": "DÉ",
-      "color": "#f39c12"
+      "color": "#3498db"
     },
-    "rhin": {
-      "name": "Rhinos Féroces",
-      "short": "RF",
-      "color": "#9b59b6"
+    "copa": {
+      "name": "Copains comme Cachan",
+      "short": "CC",
+      "color": "#2ecc71"
     },
     "gint": {
       "name": "Ginto",
       "short": "GI",
+      "color": "#f39c12"
+    },
+    "loup": {
+      "name": "Les Loups-Phoques",
+      "short": "LO",
+      "color": "#9b59b6"
+    },
+    "rhin": {
+      "name": "Rhinos Féroces",
+      "short": "RF",
       "color": "#1abc9c"
     },
     "alam": {
@@ -96,24 +96,24 @@
     },
     {
       "rank": 2,
-      "team": "copa",
+      "team": "deme",
       "mj": 4,
-      "g": 2,
-      "p": 2,
-      "setPlus": 8,
-      "setMinus": 9,
-      "ds": -1,
-      "coefSet": "0.89",
-      "ptsPlus": 365,
-      "ptsMinus": 362,
-      "dp": "+3",
-      "coefPts": "1.01",
-      "pts": 9,
+      "g": 3,
+      "p": 1,
+      "setPlus": 9,
+      "setMinus": 7,
+      "ds": 2,
+      "coefSet": "1.29",
+      "ptsPlus": 338,
+      "ptsMinus": 326,
+      "dp": "+12",
+      "coefPts": "1.04",
+      "pts": 10,
       "formAller": [
+        "W",
         "L",
         "W",
         "W",
-        "C",
         "P",
         "P",
         "P",
@@ -132,6 +132,78 @@
     },
     {
       "rank": 3,
+      "team": "copa",
+      "mj": 5,
+      "g": 2,
+      "p": 3,
+      "setPlus": 9,
+      "setMinus": 12,
+      "ds": -3,
+      "coefSet": "0.75",
+      "ptsPlus": 445,
+      "ptsMinus": 457,
+      "dp": "-12",
+      "coefPts": "0.97",
+      "pts": 10,
+      "formAller": [
+        "L",
+        "W",
+        "W",
+        "C",
+        "L",
+        "P",
+        "P",
+        "P"
+      ],
+      "formRetour": [
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    {
+      "rank": 4,
+      "team": "gint",
+      "mj": 4,
+      "g": 2,
+      "p": 2,
+      "setPlus": 9,
+      "setMinus": 8,
+      "ds": 1,
+      "coefSet": "1.12",
+      "ptsPlus": 336,
+      "ptsMinus": 346,
+      "dp": "-10",
+      "coefPts": "0.97",
+      "pts": 9,
+      "formAller": [
+        "C",
+        "L",
+        "D",
+        "W",
+        "W",
+        "P",
+        "P",
+        "P"
+      ],
+      "formRetour": [
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    {
+      "rank": 5,
       "team": "loup",
       "mj": 3,
       "g": 2,
@@ -167,43 +239,7 @@
       ]
     },
     {
-      "rank": 4,
-      "team": "deme",
-      "mj": 3,
-      "g": 2,
-      "p": 1,
-      "setPlus": 6,
-      "setMinus": 6,
-      "ds": 0,
-      "coefSet": "1.00",
-      "ptsPlus": 243,
-      "ptsMinus": 246,
-      "dp": "-3",
-      "coefPts": "0.99",
-      "pts": 7,
-      "formAller": [
-        "W",
-        "L",
-        "W",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ],
-      "formRetour": [
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ]
-    },
-    {
-      "rank": 5,
+      "rank": 6,
       "team": "rhin",
       "mj": 3,
       "g": 1,
@@ -222,42 +258,6 @@
         "W",
         "C",
         "L",
-        "P",
-        "P",
-        "P",
-        "P"
-      ],
-      "formRetour": [
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ]
-    },
-    {
-      "rank": 6,
-      "team": "gint",
-      "mj": 3,
-      "g": 1,
-      "p": 2,
-      "setPlus": 6,
-      "setMinus": 8,
-      "ds": -2,
-      "coefSet": "0.75",
-      "ptsPlus": 261,
-      "ptsMinus": 292,
-      "dp": "-31",
-      "coefPts": "0.89",
-      "pts": 6,
-      "formAller": [
-        "C",
-        "L",
-        "D",
-        "W",
         "P",
         "P",
         "P",
@@ -349,23 +349,23 @@
     {
       "rank": 9,
       "team": "star",
-      "mj": 2,
+      "mj": 3,
       "g": 0,
-      "p": 2,
+      "p": 3,
       "setPlus": 0,
-      "setMinus": 6,
-      "ds": -6,
+      "setMinus": 9,
+      "ds": -9,
       "coefSet": "0.00",
-      "ptsPlus": 108,
-      "ptsMinus": 150,
-      "dp": "-42",
+      "ptsPlus": 162,
+      "ptsMinus": 225,
+      "dp": "-63",
       "coefPts": "0.72",
-      "pts": 2,
+      "pts": 3,
       "formAller": [
         "D",
         "L",
         "L",
-        "P",
+        "L",
         "P",
         "P",
         "P",
@@ -384,6 +384,66 @@
     }
   ],
   "matchesPlayed": [
+    {
+      "date": "02/12/2026",
+      "home": "copa",
+      "away": "deme",
+      "scoreHome": 1,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          25,
+          20
+        ],
+        [
+          16,
+          25
+        ],
+        [
+          23,
+          25
+        ],
+        [
+          16,
+          25
+        ]
+      ],
+      "total": [
+        80,
+        95
+      ]
+    },
+    {
+      "date": "02/12/2026",
+      "home": "star",
+      "away": "gint",
+      "scoreHome": 0,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          16,
+          25
+        ],
+        [
+          20,
+          25
+        ],
+        [
+          18,
+          25
+        ]
+      ],
+      "total": [
+        54,
+        75
+      ]
+    },
     {
       "date": "25/11/2026",
       "home": "copa",
@@ -794,20 +854,6 @@
     }
   ],
   "matchesUpcoming": [
-    {
-      "date": "02/12/2026",
-      "home": "copa",
-      "away": "deme",
-      "status": "Sem. 5",
-      "time": "20:00"
-    },
-    {
-      "date": "02/12/2026",
-      "home": "star",
-      "away": "gint",
-      "status": "Sem. 5",
-      "time": "20:00"
-    },
     {
       "date": "02/12/2026",
       "home": "alam",
@@ -1232,15 +1278,25 @@
     {
       "rank": 3,
       "team": "deme",
-      "elo": 1510.6,
-      "movement": 25.5,
-      "record": "2-1",
-      "power": 60.5,
-      "calendar": "V vs Bachateam",
+      "elo": 1539.0,
+      "movement": 28.3,
+      "record": "3-1",
+      "power": 88.5,
+      "calendar": "V vs Copains",
       "diffClass": "diff-easy"
     },
     {
       "rank": 4,
+      "team": "gint",
+      "elo": 1509.6,
+      "movement": 34.0,
+      "record": "2-2",
+      "power": 59.5,
+      "calendar": "V vs StarPAFF",
+      "diffClass": "diff-easy"
+    },
+    {
+      "rank": 5,
       "team": "alam",
       "elo": 1506.4,
       "movement": 34.8,
@@ -1250,7 +1306,7 @@
       "diffClass": "diff-easy"
     },
     {
-      "rank": 5,
+      "rank": 6,
       "team": "bach",
       "elo": 1501.1,
       "movement": 26.6,
@@ -1260,43 +1316,33 @@
       "diffClass": "diff-easy"
     },
     {
-      "rank": 6,
-      "team": "copa",
-      "elo": 1490.3,
-      "movement": -26.6,
-      "record": "2-2",
-      "power": 42.3,
-      "calendar": "D vs Bachateam",
-      "diffClass": "diff-hard"
-    },
-    {
       "rank": 7,
       "team": "rhin",
       "elo": 1482.1,
       "movement": -34.8,
       "record": "1-2",
-      "power": 35.8,
+      "power": 40.8,
       "calendar": "D vs Alambic",
       "diffClass": "diff-hard"
     },
     {
       "rank": 8,
-      "team": "gint",
-      "elo": 1475.6,
-      "movement": 25.1,
-      "record": "1-2",
-      "power": 30.7,
-      "calendar": "V vs Les",
-      "diffClass": "diff-easy"
+      "team": "copa",
+      "elo": 1462.0,
+      "movement": -28.3,
+      "record": "2-3",
+      "power": 30.4,
+      "calendar": "D vs LES",
+      "diffClass": "diff-hard"
     },
     {
       "rank": 9,
       "team": "star",
-      "elo": 1436.9,
-      "movement": -26.9,
-      "record": "0-2",
+      "elo": 1402.9,
+      "movement": -34.0,
+      "record": "0-3",
       "power": 0.0,
-      "calendar": "D vs Pythons",
+      "calendar": "D x3",
       "diffClass": "diff-hard"
     }
   ],
@@ -1309,12 +1355,27 @@
       1523.8,
       1550.7
     ],
+    "deme": [
+      1500,
+      1518.4,
+      1485.1,
+      1510.6,
+      1539.0
+    ],
     "copa": [
       1500,
       1516.4,
       1485.8,
       1516.9,
-      1490.3
+      1490.3,
+      1462.0
+    ],
+    "gint": [
+      1500,
+      1481.6,
+      1450.5,
+      1475.6,
+      1509.6
     ],
     "loup": [
       1500,
@@ -1322,23 +1383,11 @@
       1571.5,
       1546.3
     ],
-    "deme": [
-      1500,
-      1518.4,
-      1485.1,
-      1510.6
-    ],
     "rhin": [
       1500,
       1483.6,
       1516.9,
       1482.1
-    ],
-    "gint": [
-      1500,
-      1481.6,
-      1450.5,
-      1475.6
     ],
     "alam": [
       1500,
@@ -1353,7 +1402,8 @@
     "star": [
       1500,
       1463.8,
-      1436.9
+      1436.9,
+      1402.9
     ]
   },
   "evolutionData": {
@@ -1368,15 +1418,36 @@
         ],
         "rank": 1
       },
+      "deme": {
+        "points": [
+          0,
+          3,
+          4,
+          7,
+          10
+        ],
+        "rank": 2
+      },
       "copa": {
         "points": [
           0,
           3,
           4,
           7,
+          9,
+          10
+        ],
+        "rank": 3
+      },
+      "gint": {
+        "points": [
+          0,
+          2,
+          3,
+          6,
           9
         ],
-        "rank": 2
+        "rank": 4
       },
       "loup": {
         "points": [
@@ -1385,31 +1456,13 @@
           6,
           8
         ],
-        "rank": 3
-      },
-      "deme": {
-        "points": [
-          0,
-          3,
-          4,
-          7
-        ],
-        "rank": 4
+        "rank": 5
       },
       "rhin": {
         "points": [
           0,
           2,
           5,
-          6
-        ],
-        "rank": 5
-      },
-      "gint": {
-        "points": [
-          0,
-          2,
-          3,
           6
         ],
         "rank": 6
@@ -1434,7 +1487,8 @@
         "points": [
           0,
           1,
-          2
+          2,
+          3
         ],
         "rank": 9
       }

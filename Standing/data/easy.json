@@ -5,7 +5,7 @@
     "name": "Easy",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/16",
-    "lastUpdated": "2026-12-01T00:22:39",
+    "lastUpdated": "2026-12-02T23:04:19",
     "teamCount": 8,
     "matchesPlayed": 13,
     "matchesUpcoming": 43
@@ -81,7 +81,7 @@
         "D",
         "D",
         "D",
-        "P",
+        "D",
         "P",
         "P",
         "P"
@@ -149,7 +149,7 @@
         "D",
         "D",
         "D",
-        "P",
+        "D",
         "P",
         "P",
         "P"
@@ -940,13 +940,6 @@
     },
     {
       "date": "29/03/2027",
-      "home": "coc2",
-      "away": "ours",
-      "status": "Sem. 11",
-      "time": "20:00"
-    },
-    {
-      "date": "29/03/2027",
       "home": "daiq",
       "away": "coco",
       "status": "Sem. 11",
@@ -1013,6 +1006,13 @@
       "home": "gail",
       "away": "fata",
       "status": "Sem. 13",
+      "time": "20:00"
+    },
+    {
+      "date": "29/04/2027",
+      "home": "coc2",
+      "away": "ours",
+      "status": "Reporté",
       "time": "20:00"
     },
     {
