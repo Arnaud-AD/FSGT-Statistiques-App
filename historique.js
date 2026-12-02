@@ -670,11 +670,14 @@ const StatsRepair = {
                     } else {
                         // Ventilation absente — garder le recalcul (tot+fp+ventilation)
                         // mais copier les P4/P3/P2/P1 de l'original si disponibles
+                        // (V29.98 : toutes ou aucune, pour ne pas mélanger avec les notes recalculées)
                         var rec = repaired[team][name].pass;
-                        if (orig.p4) rec.p4 = orig.p4;
-                        if (orig.p3) rec.p3 = orig.p3;
-                        if (orig.p2) rec.p2 = orig.p2;
-                        if (orig.p1) rec.p1 = orig.p1;
+                        if (orig.p4 || orig.p3 || orig.p2 || orig.p1) {
+                            rec.p4 = orig.p4 || 0;
+                            rec.p3 = orig.p3 || 0;
+                            rec.p2 = orig.p2 || 0;
+                            rec.p1 = orig.p1 || 0;
+                        }
                     }
                 }
             });
@@ -919,6 +922,15 @@ const StatsRepair = {
                         // Passe normale valide — tot seulement (qualite P4/P3/P2/P1 non evaluable sans grille)
                         stats.pass.tot++;
                     }
+                    // V29.98 : noter la passe (P4..P1) comme match-live / Stats Visuelles. Sans cela,
+                    // un joueur présent sur une partie de set seulement (remplacement, permutation)
+                    // n'avait que des passes non notées → axe Passe « – » sur sa carte radar.
+                    var passGrade = 0;
+                    if (!isFP && typeof StatsVisuellesView !== 'undefined') {
+                        passGrade = StatsVisuellesView._passScore(action, rally, i, (set && set.cameraSide) || 'home') || 0;
+                        if (passGrade >= 1 && passGrade <= 4) stats.pass['p' + passGrade]++;
+                        else passGrade = 0;
+                    }
                     // Ventilation passeur/autre si set disponible
                     if (set) {
                         var role = action.role || self._getPlayerRole(player, team, set);
@@ -927,10 +939,12 @@ const StatsRepair = {
                         if (bucket) {
                             bucket.tot++;
                             if (isFP) bucket.fp++;
+                            if (passGrade) bucket['p' + passGrade]++;
                             var ctxBucket = bucket[ctx.context];
                             if (ctxBucket) {
                                 ctxBucket.tot++;
                                 if (isFP) ctxBucket.fp++;
+                                if (passGrade) ctxBucket['p' + passGrade]++;
                             }
                         }
                     }
