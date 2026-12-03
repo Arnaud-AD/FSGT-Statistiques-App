@@ -4,7 +4,7 @@
     "name": "Coupe Ginette",
     "season": "2026-2027",
     "format": "coupe",
-    "lastUpdated": "2026-12-02T23:04:52",
+    "lastUpdated": "2026-12-03T03:10:04",
     "teamCount": 64,
     "matchCount": 32,
     "forfeitCount": 2,
@@ -143,12 +143,12 @@
       "name": "Yip Yip",
       "division": "Elite",
       "divSlug": "elite",
-      "elo": 1905.5,
-      "delta": 27.8,
+      "elo": 1903.2,
+      "delta": 25.5,
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 91.3,
+      "power": 91.0,
       "form": [
         "W"
       ],
@@ -157,7 +157,7 @@
           "opponent": "Marvels 4",
           "result": "W",
           "score": "3-0",
-          "delta": 27.8
+          "delta": 25.5
         }
       ]
     },
@@ -209,24 +209,24 @@
     },
     {
       "rank": 9,
-      "name": "Marvels 4",
+      "name": "RSC Champigny 1",
       "division": "Ultimate",
       "divSlug": "ultimate",
-      "elo": 1839.8,
-      "delta": -27.8,
-      "record": "0-1",
-      "wins": 0,
-      "losses": 1,
-      "power": 82.8,
+      "elo": 1849.6,
+      "delta": 3.9,
+      "record": "1-0",
+      "wins": 1,
+      "losses": 0,
+      "power": 84.1,
       "form": [
-        "L"
+        "W"
       ],
       "matches": [
         {
-          "opponent": "Yip Yip",
-          "result": "L",
-          "score": "0-3",
-          "delta": -27.8
+          "opponent": "Punchline",
+          "result": "W",
+          "score": "3-0",
+          "delta": 3.9
         }
       ]
     },
@@ -278,24 +278,24 @@
     },
     {
       "rank": 12,
-      "name": "RSC Champigny 1",
+      "name": "Marvels 4",
       "division": "Ultimate",
       "divSlug": "ultimate",
-      "elo": 1820.6,
-      "delta": 4.6,
-      "record": "1-0",
-      "wins": 1,
-      "losses": 0,
-      "power": 80.3,
+      "elo": 1812.4,
+      "delta": -25.5,
+      "record": "0-1",
+      "wins": 0,
+      "losses": 1,
+      "power": 79.3,
       "form": [
-        "W"
+        "L"
       ],
       "matches": [
         {
-          "opponent": "Punchline",
-          "result": "W",
-          "score": "3-0",
-          "delta": 4.6
+          "opponent": "Yip Yip",
+          "result": "L",
+          "score": "0-3",
+          "delta": -25.5
         }
       ]
     },
@@ -1293,12 +1293,12 @@
       "name": "Punchline",
       "division": "Easy",
       "divSlug": "easy",
-      "elo": 1367.5,
-      "delta": -4.6,
+      "elo": 1368.2,
+      "delta": -3.9,
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 22.0,
+      "power": 22.1,
       "form": [
         "L"
       ],
@@ -1307,7 +1307,7 @@
           "opponent": "RSC Champigny 1",
           "result": "L",
           "score": "0-3",
-          "delta": -4.6
+          "delta": -3.9
         }
       ]
     },
@@ -1501,7 +1501,7 @@
       "slug": "elite",
       "name": "Elite",
       "teams": 9,
-      "avgElo": 1812.1,
+      "avgElo": 1811.8,
       "maxElo": 1915.5,
       "minElo": 1739.1,
       "wins": 8,
@@ -1512,9 +1512,9 @@
       "slug": "ultimate",
       "name": "Ultimate",
       "teams": 8,
-      "avgElo": 1893.6,
+      "avgElo": 1893.8,
       "maxElo": 1973.4,
-      "minElo": 1820.6,
+      "minElo": 1812.4,
       "wins": 6,
       "losses": 2,
       "winPct": 75.0
@@ -1567,9 +1567,9 @@
       "slug": "easy",
       "name": "Easy",
       "teams": 8,
-      "avgElo": 1493.4,
+      "avgElo": 1493.5,
       "maxElo": 1600.5,
-      "minElo": 1367.5,
+      "minElo": 1368.2,
       "wins": 2,
       "losses": 6,
       "winPct": 25.0
@@ -1636,8 +1636,8 @@
       "awayDivision": "elite",
       "winner": "Yip Yip",
       "forfeit": false,
-      "deltaHome": -27.8,
-      "deltaAway": 27.8,
+      "deltaHome": -25.5,
+      "deltaAway": 25.5,
       "date": "19/11/2026",
       "time": "20:30",
       "venue": "Espace du Sport",
@@ -1694,8 +1694,8 @@
       "awayDivision": "ultimate",
       "winner": "RSC Champigny 1",
       "forfeit": false,
-      "deltaHome": -4.6,
-      "deltaAway": 4.6,
+      "deltaHome": -3.9,
+      "deltaAway": 3.9,
       "date": "16/11/2026",
       "time": "20:00",
       "venue": "Gymnase Pierre de Coubertin",

@@ -5,10 +5,10 @@
     "name": "Ultimate",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/1",
-    "lastUpdated": "2026-12-01T00:21:55",
+    "lastUpdated": "2026-12-03T03:10:03",
     "teamCount": 9,
-    "matchesPlayed": 15,
-    "matchesUpcoming": 57
+    "matchesPlayed": 16,
+    "matchesUpcoming": 56
   },
   "teams": {
     "resc": {
@@ -41,6 +41,11 @@
       "short": "M4",
       "color": "#f39c12"
     },
+    "rsc": {
+      "name": "RSC Champigny 1",
+      "short": "RC",
+      "color": "#1abc9c"
+    },
     "bier": {
       "name": "Bières et le loup",
       "short": "BL",
@@ -50,11 +55,6 @@
       "name": "Kiki Team",
       "short": "KT",
       "color": "#3498db"
-    },
-    "rsc": {
-      "name": "RSC Champigny 1",
-      "short": "RC",
-      "color": "#1abc9c"
     }
   },
   "standings": [
@@ -241,23 +241,23 @@
     {
       "rank": 6,
       "team": "marv",
-      "mj": 3,
+      "mj": 4,
       "g": 1,
-      "p": 2,
-      "setPlus": 5,
-      "setMinus": 8,
-      "ds": -3,
-      "coefSet": "0.62",
-      "ptsPlus": 300,
-      "ptsMinus": 314,
-      "dp": "-14",
-      "coefPts": "0.96",
-      "pts": 6,
+      "p": 3,
+      "setPlus": 6,
+      "setMinus": 11,
+      "ds": -5,
+      "coefSet": "0.55",
+      "ptsPlus": 378,
+      "ptsMinus": 409,
+      "dp": "-31",
+      "coefPts": "0.92",
+      "pts": 7,
       "formAller": [
         "W",
         "L",
         "C",
-        "P",
+        "L",
         "P",
         "P",
         "P",
@@ -276,6 +276,42 @@
     },
     {
       "rank": 7,
+      "team": "rsc",
+      "mj": 4,
+      "g": 1,
+      "p": 3,
+      "setPlus": 5,
+      "setMinus": 10,
+      "ds": -5,
+      "coefSet": "0.50",
+      "ptsPlus": 310,
+      "ptsMinus": 350,
+      "dp": "-40",
+      "coefPts": "0.89",
+      "pts": 6,
+      "formAller": [
+        "L",
+        "L",
+        "D",
+        "L",
+        "W",
+        "P",
+        "P",
+        "P"
+      ],
+      "formRetour": [
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    {
+      "rank": 8,
       "team": "bier",
       "mj": 4,
       "g": 1,
@@ -311,7 +347,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "team": "kiki",
       "mj": 2,
       "g": 1,
@@ -345,45 +381,41 @@
         "P",
         "P"
       ]
-    },
-    {
-      "rank": 9,
-      "team": "rsc",
-      "mj": 3,
-      "g": 0,
-      "p": 3,
-      "setPlus": 2,
-      "setMinus": 9,
-      "ds": -7,
-      "coefSet": "0.22",
-      "ptsPlus": 215,
-      "ptsMinus": 272,
-      "dp": "-57",
-      "coefPts": "0.79",
-      "pts": 3,
-      "formAller": [
-        "L",
-        "L",
-        "D",
-        "L",
-        "P",
-        "P",
-        "P",
-        "P"
-      ],
-      "formRetour": [
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ]
     }
   ],
   "matchesPlayed": [
+    {
+      "date": "02/12/2026",
+      "home": "rsc",
+      "away": "marv",
+      "scoreHome": 3,
+      "scoreAway": 1,
+      "homeWin": true,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          20,
+          25
+        ],
+        [
+          25,
+          20
+        ],
+        [
+          25,
+          15
+        ],
+        [
+          25,
+          18
+        ]
+      ],
+      "total": [
+        95,
+        78
+      ]
+    },
     {
       "date": "30/11/2026",
       "home": "red",
@@ -866,13 +898,6 @@
       "time": "20:00"
     },
     {
-      "date": "02/12/2026",
-      "home": "rsc",
-      "away": "marv",
-      "status": "Sem. 5",
-      "time": "20:00"
-    },
-    {
       "date": "07/12/2026",
       "home": "red",
       "away": "dodo",
@@ -1315,19 +1340,19 @@
       "elo": 1478.7,
       "movement": -28.7,
       "record": "2-3",
-      "power": 37.3,
+      "power": 32.9,
       "calendar": "D vs Jen",
       "diffClass": "diff-hard"
     },
     {
       "rank": 7,
-      "team": "marv",
-      "elo": 1467.6,
-      "movement": -21.7,
-      "record": "1-2",
-      "power": 30.7,
-      "calendar": "D vs Les",
-      "diffClass": "diff-hard"
+      "team": "rsc",
+      "elo": 1445.7,
+      "movement": 29.7,
+      "record": "1-3",
+      "power": 6.3,
+      "calendar": "V vs Marvels",
+      "diffClass": "diff-easy"
     },
     {
       "rank": 8,
@@ -1335,17 +1360,17 @@
       "elo": 1445.6,
       "movement": -19.3,
       "record": "1-3",
-      "power": 17.6,
+      "power": 6.2,
       "calendar": "D vs Dodos",
       "diffClass": "diff-hard"
     },
     {
       "rank": 9,
-      "team": "rsc",
-      "elo": 1416.0,
-      "movement": -21.9,
-      "record": "0-3",
-      "power": 0.0,
+      "team": "marv",
+      "elo": 1437.9,
+      "movement": -29.7,
+      "record": "1-3",
+      "power": 1.0,
       "calendar": "D x3",
       "diffClass": "diff-hard"
     }
@@ -1389,7 +1414,15 @@
       1500,
       1516.0,
       1489.3,
-      1467.6
+      1467.6,
+      1437.9
+    ],
+    "rsc": [
+      1500,
+      1469.3,
+      1437.8,
+      1416.0,
+      1445.7
     ],
     "bier": [
       1500,
@@ -1402,12 +1435,6 @@
       1500,
       1474.1,
       1500.8
-    ],
-    "rsc": [
-      1500,
-      1469.3,
-      1437.8,
-      1416.0
     ]
   },
   "evolutionData": {
@@ -1465,9 +1492,20 @@
           0,
           3,
           4,
-          6
+          6,
+          7
         ],
         "rank": 6
+      },
+      "rsc": {
+        "points": [
+          0,
+          1,
+          2,
+          3,
+          6
+        ],
+        "rank": 7
       },
       "bier": {
         "points": [
@@ -1477,22 +1515,13 @@
           5,
           6
         ],
-        "rank": 7
+        "rank": 8
       },
       "kiki": {
         "points": [
           0,
           1,
           4
-        ],
-        "rank": 8
-      },
-      "rsc": {
-        "points": [
-          0,
-          1,
-          2,
-          3
         ],
         "rank": 9
       }
