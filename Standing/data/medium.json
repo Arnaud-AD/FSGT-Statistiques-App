@@ -5,10 +5,10 @@
     "name": "Medium",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/3",
-    "lastUpdated": "2026-12-02T23:04:08",
+    "lastUpdated": "2026-12-04T06:56:51",
     "teamCount": 8,
-    "matchesPlayed": 14,
-    "matchesUpcoming": 42
+    "matchesPlayed": 15,
+    "matchesUpcoming": 41
   },
   "teams": {
     "agen": {
@@ -31,19 +31,19 @@
       "short": "BB",
       "color": "#f39c12"
     },
+    "tigr": {
+      "name": "Les Tigres & Gorilles",
+      "short": "T&",
+      "color": "#9b59b6"
+    },
     "mars": {
       "name": "Les Marsupilamyyy",
       "short": "MA",
-      "color": "#9b59b6"
+      "color": "#1abc9c"
     },
     "boit": {
       "name": "Boîte de 4",
       "short": "B4",
-      "color": "#1abc9c"
-    },
-    "tigr": {
-      "name": "Les Tigres & Gorilles",
-      "short": "T&",
       "color": "#e67e22"
     },
     "ryoi": {
@@ -191,19 +191,53 @@
     },
     {
       "rank": 5,
-      "team": "mars",
+      "team": "tigr",
       "mj": 3,
+      "g": 2,
+      "p": 1,
+      "setPlus": 7,
+      "setMinus": 4,
+      "ds": 3,
+      "coefSet": "1.75",
+      "ptsPlus": 253,
+      "ptsMinus": 243,
+      "dp": "+10",
+      "coefPts": "1.04",
+      "pts": 7,
+      "formAller": [
+        "D",
+        "D",
+        "L",
+        "W",
+        "D",
+        "D",
+        "D"
+      ],
+      "formRetour": [
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "W"
+      ]
+    },
+    {
+      "rank": 6,
+      "team": "mars",
+      "mj": 4,
       "g": 1,
-      "p": 2,
-      "setPlus": 4,
-      "setMinus": 6,
-      "ds": -2,
-      "coefSet": "0.67",
-      "ptsPlus": 232,
-      "ptsMinus": 230,
-      "dp": "+2",
+      "p": 3,
+      "setPlus": 5,
+      "setMinus": 9,
+      "ds": -4,
+      "coefSet": "0.56",
+      "ptsPlus": 322,
+      "ptsMinus": 319,
+      "dp": "+3",
       "coefPts": "1.01",
-      "pts": 5,
+      "pts": 6,
       "formAller": [
         "L",
         "L",
@@ -220,11 +254,11 @@
         "D",
         "D",
         "D",
-        "P"
+        "L"
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "team": "boit",
       "mj": 5,
       "g": 0,
@@ -244,40 +278,6 @@
         "L",
         "L",
         "L",
-        "D",
-        "D"
-      ],
-      "formRetour": [
-        "D",
-        "D",
-        "D",
-        "D",
-        "D",
-        "D",
-        "P"
-      ]
-    },
-    {
-      "rank": 7,
-      "team": "tigr",
-      "mj": 2,
-      "g": 1,
-      "p": 1,
-      "setPlus": 4,
-      "setMinus": 3,
-      "ds": 1,
-      "coefSet": "1.33",
-      "ptsPlus": 164,
-      "ptsMinus": 153,
-      "dp": "+11",
-      "coefPts": "1.07",
-      "pts": 4,
-      "formAller": [
-        "D",
-        "D",
-        "L",
-        "W",
-        "D",
         "D",
         "D"
       ],
@@ -389,6 +389,38 @@
       "total": [
         76,
         98
+      ]
+    },
+    {
+      "date": "02/12/2026",
+      "home": "mars",
+      "away": "tigr",
+      "scoreHome": 1,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          21,
+          25
+        ],
+        [
+          25,
+          14
+        ],
+        [
+          23,
+          25
+        ],
+        [
+          21,
+          25
+        ]
+      ],
+      "total": [
+        90,
+        89
       ]
     },
     {
@@ -765,13 +797,6 @@
       "time": "20:45"
     },
     {
-      "date": "02/12/2026",
-      "home": "mars",
-      "away": "tigr",
-      "status": "Sem. 14",
-      "time": "20:00"
-    },
-    {
       "date": "07/12/2026",
       "home": "ryoi",
       "away": "boit",
@@ -1075,22 +1100,22 @@
     },
     {
       "rank": 3,
+      "team": "tigr",
+      "elo": 1544.2,
+      "movement": 28.6,
+      "record": "2-1",
+      "power": 84.3,
+      "calendar": "V vs Les",
+      "diffClass": "diff-easy"
+    },
+    {
+      "rank": 4,
       "team": "bats",
       "elo": 1527.1,
       "movement": 20.9,
       "record": "2-1",
       "power": 71.0,
       "calendar": "V vs Boîte",
-      "diffClass": "diff-easy"
-    },
-    {
-      "rank": 4,
-      "team": "tigr",
-      "elo": 1515.6,
-      "movement": 38.1,
-      "record": "1-1",
-      "power": 62.1,
-      "calendar": "V vs Morts",
       "diffClass": "diff-easy"
     },
     {
@@ -1116,12 +1141,12 @@
     {
       "rank": 7,
       "team": "mars",
-      "elo": 1483.6,
-      "movement": 37.4,
-      "record": "1-2",
-      "power": 44.2,
-      "calendar": "V vs Boîte",
-      "diffClass": "diff-easy"
+      "elo": 1455.0,
+      "movement": -28.6,
+      "record": "1-3",
+      "power": 34.2,
+      "calendar": "D vs Les",
+      "diffClass": "diff-hard"
     },
     {
       "rank": 8,
@@ -1164,11 +1189,18 @@
       1506.2,
       1527.1
     ],
+    "tigr": [
+      1500,
+      1477.5,
+      1515.6,
+      1544.2
+    ],
     "mars": [
       1500,
       1470.0,
       1446.3,
-      1483.6
+      1483.6,
+      1455.0
     ],
     "boit": [
       1500,
@@ -1177,11 +1209,6 @@
       1403.6,
       1378.7,
       1357.8
-    ],
-    "tigr": [
-      1500,
-      1477.5,
-      1515.6
     ],
     "ryoi": [
       1500,
@@ -1231,14 +1258,24 @@
         ],
         "rank": 4
       },
+      "tigr": {
+        "points": [
+          0,
+          1,
+          4,
+          7
+        ],
+        "rank": 5
+      },
       "mars": {
         "points": [
           0,
           1,
           2,
-          5
+          5,
+          6
         ],
-        "rank": 5
+        "rank": 6
       },
       "boit": {
         "points": [
@@ -1248,14 +1285,6 @@
           3,
           4,
           5
-        ],
-        "rank": 6
-      },
-      "tigr": {
-        "points": [
-          0,
-          1,
-          4
         ],
         "rank": 7
       },

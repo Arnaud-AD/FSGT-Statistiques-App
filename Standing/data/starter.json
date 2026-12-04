@@ -5,10 +5,10 @@
     "name": "Starter",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/17",
-    "lastUpdated": "2026-12-02T23:04:29",
+    "lastUpdated": "2026-12-04T06:57:12",
     "teamCount": 8,
-    "matchesPlayed": 16,
-    "matchesUpcoming": 40
+    "matchesPlayed": 17,
+    "matchesUpcoming": 39
   },
   "teams": {
     "clod": {
@@ -21,24 +21,24 @@
       "short": "FF",
       "color": "#3498db"
     },
-    "file": {
-      "name": "Les Filets O'Fish",
-      "short": "FO",
+    "krok": {
+      "name": "Krokeur Squad",
+      "short": "KS",
       "color": "#2ecc71"
-    },
-    "gold": {
-      "name": "Gold Digger",
-      "short": "GD",
-      "color": "#f39c12"
     },
     "bler": {
       "name": "Les blérots",
       "short": "BL",
+      "color": "#f39c12"
+    },
+    "file": {
+      "name": "Les Filets O'Fish",
+      "short": "FO",
       "color": "#9b59b6"
     },
-    "krok": {
-      "name": "Krokeur Squad",
-      "short": "KS",
+    "gold": {
+      "name": "Gold Digger",
+      "short": "GD",
       "color": "#1abc9c"
     },
     "los": {
@@ -123,6 +123,74 @@
     },
     {
       "rank": 3,
+      "team": "krok",
+      "mj": 4,
+      "g": 3,
+      "p": 1,
+      "setPlus": 9,
+      "setMinus": 7,
+      "ds": 2,
+      "coefSet": "1.29",
+      "ptsPlus": 340,
+      "ptsMinus": 321,
+      "dp": "+19",
+      "coefPts": "1.06",
+      "pts": 10,
+      "formAller": [
+        "W",
+        "L",
+        "W",
+        "D",
+        "W",
+        "P",
+        "P"
+      ],
+      "formRetour": [
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    {
+      "rank": 4,
+      "team": "bler",
+      "mj": 5,
+      "g": 2,
+      "p": 3,
+      "setPlus": 9,
+      "setMinus": 11,
+      "ds": -2,
+      "coefSet": "0.82",
+      "ptsPlus": 433,
+      "ptsMinus": 445,
+      "dp": "-12",
+      "coefPts": "0.97",
+      "pts": 10,
+      "formAller": [
+        "L",
+        "W",
+        "W",
+        "L",
+        "C",
+        "P",
+        "P"
+      ],
+      "formRetour": [
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    {
+      "rank": 5,
       "team": "file",
       "mj": 4,
       "g": 2,
@@ -156,7 +224,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 6,
       "team": "gold",
       "mj": 4,
       "g": 2,
@@ -176,74 +244,6 @@
         "C",
         "D",
         "W",
-        "P",
-        "P"
-      ],
-      "formRetour": [
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ]
-    },
-    {
-      "rank": 5,
-      "team": "bler",
-      "mj": 4,
-      "g": 2,
-      "p": 2,
-      "setPlus": 7,
-      "setMinus": 8,
-      "ds": -1,
-      "coefSet": "0.88",
-      "ptsPlus": 334,
-      "ptsMinus": 337,
-      "dp": "-3",
-      "coefPts": "0.99",
-      "pts": 8,
-      "formAller": [
-        "L",
-        "W",
-        "W",
-        "L",
-        "P",
-        "P",
-        "P"
-      ],
-      "formRetour": [
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ]
-    },
-    {
-      "rank": 6,
-      "team": "krok",
-      "mj": 3,
-      "g": 2,
-      "p": 1,
-      "setPlus": 6,
-      "setMinus": 5,
-      "ds": 1,
-      "coefSet": "1.20",
-      "ptsPlus": 232,
-      "ptsMinus": 222,
-      "dp": "+10",
-      "coefPts": "1.05",
-      "pts": 7,
-      "formAller": [
-        "W",
-        "L",
-        "W",
-        "D",
-        "P",
         "P",
         "P"
       ],
@@ -327,6 +327,42 @@
     }
   ],
   "matchesPlayed": [
+    {
+      "date": "03/12/2026",
+      "home": "krok",
+      "away": "bler",
+      "scoreHome": 3,
+      "scoreAway": 2,
+      "homeWin": true,
+      "status": "Terminé",
+      "time": "20:20",
+      "sets": [
+        [
+          25,
+          14
+        ],
+        [
+          17,
+          25
+        ],
+        [
+          25,
+          22
+        ],
+        [
+          26,
+          28
+        ],
+        [
+          15,
+          10
+        ]
+      ],
+      "total": [
+        108,
+        99
+      ]
+    },
     {
       "date": "02/12/2026",
       "home": "gold",
@@ -697,34 +733,6 @@
     },
     {
       "date": "14/10/2026",
-      "home": "gold",
-      "away": "bler",
-      "scoreHome": 3,
-      "scoreAway": 0,
-      "homeWin": true,
-      "status": "Terminé",
-      "time": "20:00",
-      "sets": [
-        [
-          25,
-          19
-        ],
-        [
-          25,
-          16
-        ],
-        [
-          25,
-          22
-        ]
-      ],
-      "total": [
-        75,
-        57
-      ]
-    },
-    {
-      "date": "14/10/2026",
       "home": "choi",
       "away": "krok",
       "scoreHome": 0,
@@ -749,6 +757,34 @@
       "total": [
         50,
         75
+      ]
+    },
+    {
+      "date": "14/10/2026",
+      "home": "gold",
+      "away": "bler",
+      "scoreHome": 3,
+      "scoreAway": 0,
+      "homeWin": true,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          25,
+          19
+        ],
+        [
+          25,
+          16
+        ],
+        [
+          25,
+          22
+        ]
+      ],
+      "total": [
+        75,
+        57
       ]
     },
     {
@@ -817,13 +853,6 @@
     }
   ],
   "matchesUpcoming": [
-    {
-      "date": "03/12/2026",
-      "home": "krok",
-      "away": "bler",
-      "status": "Sem. 5",
-      "time": "20:20"
-    },
     {
       "date": "04/12/2026",
       "home": "choi",
@@ -938,17 +967,17 @@
     },
     {
       "date": "08/03/2027",
-      "home": "los",
-      "away": "gold",
-      "status": "Sem. 9",
-      "time": "20:00"
-    },
-    {
-      "date": "08/03/2027",
       "home": "choi",
       "away": "bler",
       "status": "Sem. 9",
       "time": null
+    },
+    {
+      "date": "08/03/2027",
+      "home": "los",
+      "away": "gold",
+      "status": "Sem. 9",
+      "time": "20:00"
     },
     {
       "date": "12/03/2027",
@@ -1122,10 +1151,10 @@
     {
       "rank": 3,
       "team": "krok",
-      "elo": 1525.6,
-      "movement": 19.1,
-      "record": "2-1",
-      "power": 64.8,
+      "elo": 1543.5,
+      "movement": 17.9,
+      "record": "3-1",
+      "power": 75.2,
       "calendar": "V vs Les",
       "diffClass": "diff-easy"
     },
@@ -1141,16 +1170,6 @@
     },
     {
       "rank": 5,
-      "team": "bler",
-      "elo": 1498.9,
-      "movement": -26.7,
-      "record": "2-2",
-      "power": 49.5,
-      "calendar": "D vs Les",
-      "diffClass": "diff-hard"
-    },
-    {
-      "rank": 6,
       "team": "gold",
       "elo": 1495.8,
       "movement": 21.3,
@@ -1158,6 +1177,16 @@
       "power": 48.2,
       "calendar": "V vs Los",
       "diffClass": "diff-easy"
+    },
+    {
+      "rank": 6,
+      "team": "bler",
+      "elo": 1481.0,
+      "movement": -17.9,
+      "record": "2-3",
+      "power": 41.9,
+      "calendar": "D vs Krokeur",
+      "diffClass": "diff-hard"
     },
     {
       "rank": 7,
@@ -1196,6 +1225,21 @@
       1558.7,
       1582.5
     ],
+    "krok": [
+      1500,
+      1539.1,
+      1506.5,
+      1525.6,
+      1543.5
+    ],
+    "bler": [
+      1500,
+      1468.8,
+      1501.1,
+      1525.6,
+      1498.9,
+      1481.0
+    ],
     "file": [
       1500,
       1477.2,
@@ -1209,19 +1253,6 @@
       1489.7,
       1474.5,
       1495.8
-    ],
-    "bler": [
-      1500,
-      1468.8,
-      1501.1,
-      1525.6,
-      1498.9
-    ],
-    "krok": [
-      1500,
-      1539.1,
-      1506.5,
-      1525.6
     ],
     "los": [
       1500,
@@ -1261,6 +1292,27 @@
         ],
         "rank": 2
       },
+      "krok": {
+        "points": [
+          0,
+          3,
+          4,
+          7,
+          10
+        ],
+        "rank": 3
+      },
+      "bler": {
+        "points": [
+          0,
+          1,
+          4,
+          7,
+          8,
+          10
+        ],
+        "rank": 4
+      },
       "file": {
         "points": [
           0,
@@ -1269,7 +1321,7 @@
           6,
           9
         ],
-        "rank": 3
+        "rank": 5
       },
       "gold": {
         "points": [
@@ -1278,25 +1330,6 @@
           4,
           6,
           9
-        ],
-        "rank": 4
-      },
-      "bler": {
-        "points": [
-          0,
-          1,
-          4,
-          7,
-          8
-        ],
-        "rank": 5
-      },
-      "krok": {
-        "points": [
-          0,
-          3,
-          4,
-          7
         ],
         "rank": 6
       },
