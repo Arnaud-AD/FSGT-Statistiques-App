@@ -1402,7 +1402,7 @@ function renderGinette() {
         '<span class="ginette-meta-item">' + meta.teamCount + ' \u00e9quipes</span>' +
         '<span class="ginette-meta-item">' + meta.matchCount + ' matchs</span>' +
         '<span class="ginette-meta-item">' + meta.rounds.length + ' tours</span>' +
-        '<span class="ginette-meta-item">Mis \u00e0 jour : ' + meta.lastUpdated.split('T')[0] + '</span>' +
+        '<span class="ginette-meta-item">Mis \u00e0 jour : ' + meta.lastUpdated.split('T')[0].split('-').reverse().join('/') + '</span>' +
     '</div>';
 
     container.innerHTML = metaHtml + rankingHtml + divStatsHtml + upsetsHtml;
