@@ -4,7 +4,7 @@
     "name": "Coupe Ginette",
     "season": "2026-2027",
     "format": "coupe",
-    "lastUpdated": "2026-12-04T06:57:35",
+    "lastUpdated": "2026-12-05T01:58:51",
     "teamCount": 64,
     "matchCount": 32,
     "forfeitCount": 2,
@@ -74,8 +74,8 @@
       "name": "Dodos 4 ever",
       "division": "Ultimate",
       "divSlug": "ultimate",
-      "elo": 1932.3,
-      "delta": 1.2,
+      "elo": 1932.2,
+      "delta": 1.1,
       "record": "1-0",
       "wins": 1,
       "losses": 0,
@@ -88,7 +88,7 @@
           "opponent": "Choisy 4TW",
           "result": "W",
           "score": "3-0",
-          "delta": 1.2
+          "delta": 1.1
         }
       ]
     },
@@ -373,12 +373,12 @@
       "name": "SUCY N'EST PAS TROMPÉ",
       "division": "Elite",
       "divSlug": "elite",
-      "elo": 1751.4,
-      "delta": 22.7,
+      "elo": 1754.2,
+      "delta": 25.5,
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 71.4,
+      "power": 71.8,
       "form": [
         "W"
       ],
@@ -387,7 +387,7 @@
           "opponent": "Bachateam",
           "result": "W",
           "score": "3-0",
-          "delta": 22.7
+          "delta": 25.5
         }
       ]
     },
@@ -442,12 +442,12 @@
       "name": "Padnom",
       "division": "Elite",
       "divSlug": "elite",
-      "elo": 1739.1,
-      "delta": -20.2,
+      "elo": 1737.4,
+      "delta": -21.9,
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 69.8,
+      "power": 69.6,
       "form": [
         "L"
       ],
@@ -456,35 +456,12 @@
           "opponent": "Alambic",
           "result": "L",
           "score": "2-3",
-          "delta": -20.2
+          "delta": -21.9
         }
       ]
     },
     {
       "rank": 20,
-      "name": "Alambic",
-      "division": "Hard",
-      "divSlug": "hard",
-      "elo": 1726.6,
-      "delta": 20.2,
-      "record": "1-0",
-      "wins": 1,
-      "losses": 0,
-      "power": 68.2,
-      "form": [
-        "W"
-      ],
-      "matches": [
-        {
-          "opponent": "Padnom",
-          "result": "W",
-          "score": "3-2",
-          "delta": 20.2
-        }
-      ]
-    },
-    {
-      "rank": 21,
       "name": "No s(o)ucy",
       "division": "Or 6x6",
       "divSlug": "or6x6",
@@ -507,7 +484,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 21,
       "name": "Ginto",
       "division": "Hard",
       "divSlug": "hard",
@@ -530,7 +507,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 22,
       "name": "LES DÉMENTS",
       "division": "Hard",
       "divSlug": "hard",
@@ -553,16 +530,16 @@
       ]
     },
     {
-      "rank": 24,
+      "rank": 23,
       "name": "Bachateam",
       "division": "Hard",
       "divSlug": "hard",
-      "elo": 1678.4,
-      "delta": -22.7,
+      "elo": 1712.7,
+      "delta": -25.5,
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 62.0,
+      "power": 66.4,
       "form": [
         "L"
       ],
@@ -571,7 +548,30 @@
           "opponent": "SUCY N'EST PAS TROMPÉ",
           "result": "L",
           "score": "0-3",
-          "delta": -22.7
+          "delta": -25.5
+        }
+      ]
+    },
+    {
+      "rank": 24,
+      "name": "Alambic",
+      "division": "Hard",
+      "divSlug": "hard",
+      "elo": 1691.1,
+      "delta": 21.9,
+      "record": "1-0",
+      "wins": 1,
+      "losses": 0,
+      "power": 63.6,
+      "form": [
+        "W"
+      ],
+      "matches": [
+        {
+          "opponent": "Padnom",
+          "result": "W",
+          "score": "3-2",
+          "delta": 21.9
         }
       ]
     },
@@ -810,12 +810,12 @@
       "name": "StarPAFF",
       "division": "Hard",
       "divSlug": "hard",
-      "elo": 1619.3,
-      "delta": 16.4,
+      "elo": 1620.0,
+      "delta": 17.1,
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 54.4,
+      "power": 54.5,
       "form": [
         "W"
       ],
@@ -824,7 +824,7 @@
           "opponent": "Clodo d'Ivry",
           "result": "W",
           "score": "3-0",
-          "delta": 16.4
+          "delta": 17.1
         }
       ]
     },
@@ -1037,6 +1037,29 @@
     },
     {
       "rank": 45,
+      "name": "Clodo d'Ivry",
+      "division": "Starter",
+      "divSlug": "starter",
+      "elo": 1479.4,
+      "delta": -17.1,
+      "record": "0-1",
+      "wins": 0,
+      "losses": 1,
+      "power": 36.4,
+      "form": [
+        "L"
+      ],
+      "matches": [
+        {
+          "opponent": "StarPAFF",
+          "result": "L",
+          "score": "0-3",
+          "delta": -17.1
+        }
+      ]
+    },
+    {
+      "rank": 46,
       "name": "Daïquibrie",
       "division": "Easy",
       "divSlug": "easy",
@@ -1059,7 +1082,7 @@
       ]
     },
     {
-      "rank": 46,
+      "rank": 47,
       "name": "Miel In Black",
       "division": "Easy",
       "divSlug": "easy",
@@ -1078,29 +1101,6 @@
           "result": "W",
           "score": "3-1",
           "delta": 13.9
-        }
-      ]
-    },
-    {
-      "rank": 47,
-      "name": "Clodo d'Ivry",
-      "division": "Starter",
-      "divSlug": "starter",
-      "elo": 1469.8,
-      "delta": -16.4,
-      "record": "0-1",
-      "wins": 0,
-      "losses": 1,
-      "power": 35.1,
-      "form": [
-        "L"
-      ],
-      "matches": [
-        {
-          "opponent": "StarPAFF",
-          "result": "L",
-          "score": "0-3",
-          "delta": -16.4
         }
       ]
     },
@@ -1431,12 +1431,12 @@
       "name": "Choisy 4TW",
       "division": "Starter",
       "divSlug": "starter",
-      "elo": 1281.1,
-      "delta": -1.2,
+      "elo": 1271.0,
+      "delta": -1.1,
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 10.8,
+      "power": 9.5,
       "form": [
         "L"
       ],
@@ -1445,7 +1445,7 @@
           "opponent": "Dodos 4 ever",
           "result": "L",
           "score": "0-3",
-          "delta": -1.2
+          "delta": -1.1
         }
       ]
     },
@@ -1501,9 +1501,9 @@
       "slug": "elite",
       "name": "Elite",
       "teams": 9,
-      "avgElo": 1811.7,
+      "avgElo": 1811.8,
       "maxElo": 1915.5,
-      "minElo": 1739.1,
+      "minElo": 1737.4,
       "wins": 8,
       "losses": 1,
       "winPct": 88.9
@@ -1523,9 +1523,9 @@
       "slug": "hard",
       "name": "Hard",
       "teams": 8,
-      "avgElo": 1705.0,
+      "avgElo": 1704.9,
       "maxElo": 1778.9,
-      "minElo": 1619.3,
+      "minElo": 1620.0,
       "wins": 5,
       "losses": 3,
       "winPct": 62.5
@@ -1558,7 +1558,7 @@
       "teams": 7,
       "avgElo": 1400.5,
       "maxElo": 1502.0,
-      "minElo": 1281.1,
+      "minElo": 1271.0,
       "wins": 2,
       "losses": 5,
       "winPct": 28.6
@@ -1607,8 +1607,8 @@
       "awayDivision": "starter",
       "winner": "StarPAFF",
       "forfeit": false,
-      "deltaHome": 16.4,
-      "deltaAway": -16.4,
+      "deltaHome": 17.1,
+      "deltaAway": -17.1,
       "date": "16/11/2026",
       "time": "20:00",
       "venue": "Alice Milliat",
@@ -1985,8 +1985,8 @@
       "awayDivision": "hard",
       "winner": "Alambic",
       "forfeit": false,
-      "deltaHome": -20.2,
-      "deltaAway": 20.2,
+      "deltaHome": -21.9,
+      "deltaAway": 21.9,
       "date": "17/11/2026",
       "time": "20:00",
       "venue": "Mistral",
@@ -2131,8 +2131,8 @@
       "awayDivision": "starter",
       "winner": "Dodos 4 ever",
       "forfeit": false,
-      "deltaHome": 1.2,
-      "deltaAway": -1.2,
+      "deltaHome": 1.1,
+      "deltaAway": -1.1,
       "date": "16/11/2026",
       "time": "20:30",
       "venue": "Venise Gosnat",
@@ -2394,8 +2394,8 @@
       "awayDivision": "hard",
       "winner": "SUCY N'EST PAS TROMPÉ",
       "forfeit": false,
-      "deltaHome": 22.7,
-      "deltaAway": -22.7,
+      "deltaHome": 25.5,
+      "deltaAway": -25.5,
       "date": "16/11/2026",
       "time": "20:30",
       "venue": "Gymnase du Piple",

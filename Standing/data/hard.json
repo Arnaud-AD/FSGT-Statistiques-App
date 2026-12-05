@@ -5,10 +5,10 @@
     "name": "Hard",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/15",
-    "lastUpdated": "2026-12-04T06:56:40",
+    "lastUpdated": "2026-12-05T01:57:57",
     "teamCount": 9,
-    "matchesPlayed": 16,
-    "matchesUpcoming": 56
+    "matchesPlayed": 17,
+    "matchesUpcoming": 55
   },
   "teams": {
     "loup": {
@@ -41,14 +41,14 @@
       "short": "RF",
       "color": "#1abc9c"
     },
-    "alam": {
-      "name": "Alambic",
-      "short": "AL",
-      "color": "#e67e22"
-    },
     "bach": {
       "name": "Bachateam",
       "short": "BA",
+      "color": "#e67e22"
+    },
+    "alam": {
+      "name": "Alambic",
+      "short": "AL",
       "color": "#f1c40f"
     },
     "star": {
@@ -276,25 +276,25 @@
     },
     {
       "rank": 7,
-      "team": "alam",
-      "mj": 2,
-      "g": 1,
+      "team": "bach",
+      "mj": 3,
+      "g": 2,
       "p": 1,
-      "setPlus": 3,
-      "setMinus": 3,
-      "ds": 0,
-      "coefSet": "1.00",
-      "ptsPlus": 131,
-      "ptsMinus": 135,
-      "dp": "-4",
-      "coefPts": "0.97",
-      "pts": 4,
+      "setPlus": 7,
+      "setMinus": 5,
+      "ds": 2,
+      "coefSet": "1.40",
+      "ptsPlus": 255,
+      "ptsMinus": 234,
+      "dp": "+21",
+      "coefPts": "1.09",
+      "pts": 7,
       "formAller": [
         "D",
         "L",
-        "D",
         "W",
-        "D",
+        "W",
+        "P",
         "P",
         "P",
         "P"
@@ -312,25 +312,25 @@
     },
     {
       "rank": 8,
-      "team": "bach",
-      "mj": 2,
+      "team": "alam",
+      "mj": 3,
       "g": 1,
-      "p": 1,
-      "setPlus": 4,
-      "setMinus": 5,
-      "ds": -1,
-      "coefSet": "0.80",
-      "ptsPlus": 178,
-      "ptsMinus": 174,
-      "dp": "+4",
-      "coefPts": "1.02",
-      "pts": 4,
+      "p": 2,
+      "setPlus": 3,
+      "setMinus": 6,
+      "ds": -3,
+      "coefSet": "0.50",
+      "ptsPlus": 191,
+      "ptsMinus": 212,
+      "dp": "-21",
+      "coefPts": "0.90",
+      "pts": 5,
       "formAller": [
         "D",
         "L",
-        "W",
         "D",
-        "P",
+        "W",
+        "L",
         "P",
         "P",
         "P"
@@ -478,6 +478,34 @@
       "total": [
         54,
         75
+      ]
+    },
+    {
+      "date": "02/12/2026",
+      "home": "alam",
+      "away": "bach",
+      "scoreHome": 0,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          20,
+          25
+        ],
+        [
+          15,
+          25
+        ],
+        [
+          25,
+          27
+        ]
+      ],
+      "total": [
+        60,
+        77
       ]
     },
     {
@@ -890,13 +918,6 @@
     }
   ],
   "matchesUpcoming": [
-    {
-      "date": "02/12/2026",
-      "home": "alam",
-      "away": "bach",
-      "status": "Reporté",
-      "time": "20:00"
-    },
     {
       "date": "07/12/2026",
       "home": "gint",
@@ -1316,6 +1337,16 @@
     },
     {
       "rank": 4,
+      "team": "bach",
+      "elo": 1538.2,
+      "movement": 37.1,
+      "record": "2-1",
+      "power": 80.4,
+      "calendar": "V vs Alambic",
+      "diffClass": "diff-easy"
+    },
+    {
+      "rank": 5,
       "team": "gint",
       "elo": 1509.6,
       "movement": 34.0,
@@ -1325,24 +1356,14 @@
       "diffClass": "diff-easy"
     },
     {
-      "rank": 5,
-      "team": "alam",
-      "elo": 1506.4,
-      "movement": 34.8,
-      "record": "1-1",
-      "power": 55.1,
-      "calendar": "V vs Rhinos",
-      "diffClass": "diff-easy"
-    },
-    {
       "rank": 6,
-      "team": "bach",
-      "elo": 1501.1,
-      "movement": 26.6,
-      "record": "1-1",
-      "power": 50.9,
-      "calendar": "V vs Copains",
-      "diffClass": "diff-easy"
+      "team": "alam",
+      "elo": 1469.2,
+      "movement": -37.1,
+      "record": "1-2",
+      "power": 34.1,
+      "calendar": "D vs Bachateam",
+      "diffClass": "diff-hard"
     },
     {
       "rank": 7,
@@ -1420,15 +1441,17 @@
       1482.1,
       1465.5
     ],
-    "alam": [
-      1500,
-      1471.6,
-      1506.4
-    ],
     "bach": [
       1500,
       1474.5,
-      1501.1
+      1501.1,
+      1538.2
+    ],
+    "alam": [
+      1500,
+      1471.6,
+      1506.4,
+      1469.2
     ],
     "star": [
       1500,
@@ -1500,19 +1523,21 @@
         ],
         "rank": 6
       },
-      "alam": {
-        "points": [
-          0,
-          1,
-          4
-        ],
-        "rank": 7
-      },
       "bach": {
         "points": [
           0,
           1,
-          4
+          4,
+          7
+        ],
+        "rank": 7
+      },
+      "alam": {
+        "points": [
+          0,
+          1,
+          4,
+          5
         ],
         "rank": 8
       },

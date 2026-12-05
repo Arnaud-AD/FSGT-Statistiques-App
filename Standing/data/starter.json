@@ -5,10 +5,10 @@
     "name": "Starter",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/17",
-    "lastUpdated": "2026-12-04T06:57:12",
+    "lastUpdated": "2026-12-05T01:58:30",
     "teamCount": 8,
-    "matchesPlayed": 17,
-    "matchesUpcoming": 39
+    "matchesPlayed": 18,
+    "matchesUpcoming": 38
   },
   "teams": {
     "clod": {
@@ -56,24 +56,24 @@
     {
       "rank": 1,
       "team": "clod",
-      "mj": 4,
-      "g": 4,
+      "mj": 5,
+      "g": 5,
       "p": 0,
-      "setPlus": 11,
-      "setMinus": 5,
+      "setPlus": 13,
+      "setMinus": 7,
       "ds": 6,
-      "coefSet": "2.20",
-      "ptsPlus": 352,
-      "ptsMinus": 303,
-      "dp": "+49",
+      "coefSet": "1.86",
+      "ptsPlus": 438,
+      "ptsMinus": 378,
+      "dp": "+60",
       "coefPts": "1.16",
-      "pts": 12,
+      "pts": 15,
       "formAller": [
         "W",
         "W",
         "W",
         "W",
-        "P",
+        "W",
         "P",
         "P"
       ],
@@ -294,24 +294,24 @@
     {
       "rank": 8,
       "team": "choi",
-      "mj": 4,
+      "mj": 5,
       "g": 0,
-      "p": 4,
-      "setPlus": 1,
-      "setMinus": 12,
+      "p": 5,
+      "setPlus": 3,
+      "setMinus": 14,
       "ds": -11,
-      "coefSet": "0.08",
-      "ptsPlus": 227,
-      "ptsMinus": 316,
-      "dp": "-89",
-      "coefPts": "0.72",
-      "pts": 4,
+      "coefSet": "0.21",
+      "ptsPlus": 302,
+      "ptsMinus": 402,
+      "dp": "-100",
+      "coefPts": "0.75",
+      "pts": 6,
       "formAller": [
         "L",
         "L",
         "L",
         "L",
-        "P",
+        "C",
         "P",
         "P"
       ],
@@ -327,6 +327,38 @@
     }
   ],
   "matchesPlayed": [
+    {
+      "date": "04/12/2026",
+      "home": "choi",
+      "away": "clod",
+      "scoreHome": 2,
+      "scoreAway": 2,
+      "homeWin": false,
+      "status": "Clodo pts",
+      "time": "20:00",
+      "sets": [
+        [
+          25,
+          23
+        ],
+        [
+          12,
+          25
+        ],
+        [
+          24,
+          26
+        ],
+        [
+          14,
+          12
+        ]
+      ],
+      "total": [
+        75,
+        86
+      ]
+    },
     {
       "date": "03/12/2026",
       "home": "krok",
@@ -854,13 +886,6 @@
   ],
   "matchesUpcoming": [
     {
-      "date": "04/12/2026",
-      "home": "choi",
-      "away": "clod",
-      "status": "Sem. 5",
-      "time": "20:00"
-    },
-    {
       "date": "07/12/2026",
       "home": "clod",
       "away": "file",
@@ -1131,11 +1156,11 @@
     {
       "rank": 1,
       "team": "clod",
-      "elo": 1586.2,
-      "movement": 22.6,
-      "record": "4-0",
+      "elo": 1596.5,
+      "movement": 10.2,
+      "record": "5-0",
       "power": 100.0,
-      "calendar": "V x4",
+      "calendar": "V x5",
       "diffClass": "diff-easy"
     },
     {
@@ -1144,7 +1169,7 @@
       "elo": 1582.5,
       "movement": 23.8,
       "record": "3-1",
-      "power": 97.9,
+      "power": 92.7,
       "calendar": "V x3",
       "diffClass": "diff-easy"
     },
@@ -1154,7 +1179,7 @@
       "elo": 1543.5,
       "movement": 17.9,
       "record": "3-1",
-      "power": 75.2,
+      "power": 72.5,
       "calendar": "V vs Les",
       "diffClass": "diff-easy"
     },
@@ -1164,7 +1189,7 @@
       "elo": 1515.0,
       "movement": 26.7,
       "record": "2-2",
-      "power": 58.7,
+      "power": 57.8,
       "calendar": "V vs Les",
       "diffClass": "diff-easy"
     },
@@ -1174,7 +1199,7 @@
       "elo": 1495.8,
       "movement": 21.3,
       "record": "2-2",
-      "power": 48.2,
+      "power": 48.4,
       "calendar": "V vs Los",
       "diffClass": "diff-easy"
     },
@@ -1184,7 +1209,7 @@
       "elo": 1481.0,
       "movement": -17.9,
       "record": "2-3",
-      "power": 41.9,
+      "power": 42.6,
       "calendar": "D vs Krokeur",
       "diffClass": "diff-hard"
     },
@@ -1194,18 +1219,18 @@
       "elo": 1413.6,
       "movement": -21.3,
       "record": "1-4",
-      "power": 13.3,
+      "power": 16.2,
       "calendar": "D x4",
       "diffClass": "diff-hard"
     },
     {
       "rank": 8,
       "team": "choi",
-      "elo": 1382.3,
-      "movement": -23.8,
-      "record": "0-4",
+      "elo": 1372.1,
+      "movement": -10.2,
+      "record": "0-5",
       "power": 0.0,
-      "calendar": "D x4",
+      "calendar": "D x5",
       "diffClass": "diff-hard"
     }
   ],
@@ -1216,7 +1241,8 @@
       1515.9,
       1548.5,
       1563.7,
-      1586.2
+      1586.2,
+      1596.5
     ],
     "futs": [
       1500,
@@ -1267,7 +1293,8 @@
       1460.9,
       1430.6,
       1406.2,
-      1382.3
+      1382.3,
+      1372.1
     ]
   },
   "evolutionData": {
@@ -1278,7 +1305,8 @@
           3,
           6,
           9,
-          12
+          12,
+          15
         ],
         "rank": 1
       },
@@ -1350,7 +1378,8 @@
           1,
           2,
           3,
-          4
+          4,
+          6
         ],
         "rank": 8
       }
