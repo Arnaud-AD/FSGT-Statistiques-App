@@ -4,7 +4,7 @@
     "name": "Coupe Ginette",
     "season": "2026-2027",
     "format": "coupe",
-    "lastUpdated": "2026-12-05T01:58:51",
+    "lastUpdated": "2026-12-07T19:14:25",
     "teamCount": 64,
     "matchCount": 32,
     "forfeitCount": 2,
@@ -117,29 +117,6 @@
     },
     {
       "rank": 5,
-      "name": "Kiki Team",
-      "division": "Ultimate",
-      "divSlug": "ultimate",
-      "elo": 1912.4,
-      "delta": 11.6,
-      "record": "1-0",
-      "wins": 1,
-      "losses": 0,
-      "power": 92.2,
-      "form": [
-        "W"
-      ],
-      "matches": [
-        {
-          "opponent": "Smash or Pass",
-          "result": "W",
-          "score": "3-0",
-          "delta": 11.6
-        }
-      ]
-    },
-    {
-      "rank": 6,
       "name": "Yip Yip",
       "division": "Elite",
       "divSlug": "elite",
@@ -158,6 +135,29 @@
           "result": "W",
           "score": "3-0",
           "delta": 25.5
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "name": "Kiki Team",
+      "division": "Ultimate",
+      "divSlug": "ultimate",
+      "elo": 1899.1,
+      "delta": 12.4,
+      "record": "1-0",
+      "wins": 1,
+      "losses": 0,
+      "power": 90.4,
+      "form": [
+        "W"
+      ],
+      "matches": [
+        {
+          "opponent": "Smash or Pass",
+          "result": "W",
+          "score": "3-0",
+          "delta": 12.4
         }
       ]
     },
@@ -580,12 +580,12 @@
       "name": "Smash or Pass",
       "division": "Or 6x6",
       "divSlug": "or6x6",
-      "elo": 1670.7,
-      "delta": -11.6,
+      "elo": 1669.9,
+      "delta": -12.4,
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 61.0,
+      "power": 60.9,
       "form": [
         "L"
       ],
@@ -594,7 +594,7 @@
           "opponent": "Kiki Team",
           "result": "L",
           "score": "0-3",
-          "delta": -11.6
+          "delta": -12.4
         }
       ]
     },
@@ -1512,7 +1512,7 @@
       "slug": "ultimate",
       "name": "Ultimate",
       "teams": 8,
-      "avgElo": 1893.8,
+      "avgElo": 1892.2,
       "maxElo": 1973.4,
       "minElo": 1812.4,
       "wins": 6,
@@ -1534,7 +1534,7 @@
       "slug": "or6x6",
       "name": "Or 6x6",
       "teams": 7,
-      "avgElo": 1637.6,
+      "avgElo": 1637.5,
       "maxElo": 1724.7,
       "minElo": 1587.9,
       "wins": 4,
@@ -2013,8 +2013,8 @@
       "awayDivision": "or6x6",
       "winner": "Kiki Team",
       "forfeit": false,
-      "deltaHome": 11.6,
-      "deltaAway": -11.6,
+      "deltaHome": 12.4,
+      "deltaAway": -12.4,
       "date": "16/11/2026",
       "time": "20:30",
       "venue": "Gymnase Marie-Amélie Le Fur",
