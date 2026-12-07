@@ -5,7 +5,7 @@
     "name": "Starter",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/17",
-    "lastUpdated": "2026-12-05T01:58:30",
+    "lastUpdated": "2026-12-07T19:14:03",
     "teamCount": 8,
     "matchesPlayed": 18,
     "matchesUpcoming": 38
@@ -74,7 +74,7 @@
         "W",
         "W",
         "W",
-        "P",
+        "D",
         "P"
       ],
       "formRetour": [
@@ -210,7 +210,7 @@
         "C",
         "W",
         "D",
-        "P",
+        "D",
         "P"
       ],
       "formRetour": [
@@ -244,7 +244,7 @@
         "C",
         "D",
         "W",
-        "P",
+        "D",
         "P"
       ],
       "formRetour": [
@@ -312,7 +312,7 @@
         "L",
         "L",
         "C",
-        "P",
+        "D",
         "P"
       ],
       "formRetour": [
@@ -886,25 +886,11 @@
   ],
   "matchesUpcoming": [
     {
-      "date": "07/12/2026",
-      "home": "clod",
-      "away": "file",
-      "status": "Sem. 6",
-      "time": "20:30"
-    },
-    {
       "date": "09/12/2026",
       "home": "futs",
       "away": "bler",
       "status": "Sem. 6",
       "time": "20:45"
-    },
-    {
-      "date": "09/12/2026",
-      "home": "gold",
-      "away": "choi",
-      "status": "Sem. 6",
-      "time": "20:00"
     },
     {
       "date": "10/12/2026",
@@ -942,6 +928,13 @@
       "time": "20:30"
     },
     {
+      "date": "18/01/2027",
+      "home": "clod",
+      "away": "file",
+      "status": "Reporté",
+      "time": "20:30"
+    },
+    {
       "date": "28/01/2027",
       "home": "krok",
       "away": "gold",
@@ -954,6 +947,13 @@
       "away": "futs",
       "status": "Reporté",
       "time": "20:30"
+    },
+    {
+      "date": "24/02/2027",
+      "home": "gold",
+      "away": "choi",
+      "status": "Reporté",
+      "time": "20:00"
     },
     {
       "date": "01/03/2027",
