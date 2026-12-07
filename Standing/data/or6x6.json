@@ -5,10 +5,10 @@
     "name": "Or 6x6",
     "format": "6x6",
     "url": "https://volley-fsgt94.fr/championnat/4",
-    "lastUpdated": "2026-12-07T19:14:14",
+    "lastUpdated": "2026-12-07T23:10:51",
     "teamCount": 11,
-    "matchesPlayed": 22,
-    "matchesUpcoming": 88
+    "matchesPlayed": 23,
+    "matchesUpcoming": 87
   },
   "teams": {
     "cout": {
@@ -71,25 +71,25 @@
     {
       "rank": 1,
       "team": "cout",
-      "mj": 5,
-      "g": 5,
+      "mj": 6,
+      "g": 6,
       "p": 0,
-      "setPlus": 14,
-      "setMinus": 1,
-      "ds": 13,
-      "coefSet": "14.00",
-      "ptsPlus": 375,
-      "ptsMinus": 211,
-      "dp": "+164",
-      "coefPts": "1.78",
-      "pts": 15,
+      "setPlus": 17,
+      "setMinus": 2,
+      "ds": 15,
+      "coefSet": "8.50",
+      "ptsPlus": 470,
+      "ptsMinus": 285,
+      "dp": "+185",
+      "coefPts": "1.65",
+      "pts": 18,
       "formAller": [
         "W",
         "W",
         "W",
         "W",
         "W",
-        "P",
+        "W",
         "P",
         "P",
         "P",
@@ -151,24 +151,24 @@
     {
       "rank": 3,
       "team": "marv",
-      "mj": 4,
+      "mj": 5,
       "g": 3,
-      "p": 1,
-      "setPlus": 9,
-      "setMinus": 6,
-      "ds": 3,
-      "coefSet": "1.50",
-      "ptsPlus": 321,
-      "ptsMinus": 309,
-      "dp": "+12",
-      "coefPts": "1.04",
-      "pts": 10,
+      "p": 2,
+      "setPlus": 10,
+      "setMinus": 9,
+      "ds": 1,
+      "coefSet": "1.11",
+      "ptsPlus": 395,
+      "ptsMinus": 404,
+      "dp": "-9",
+      "coefPts": "0.98",
+      "pts": 11,
       "formAller": [
         "W",
         "L",
         "W",
         "W",
-        "P",
+        "L",
         "P",
         "P",
         "P",
@@ -510,6 +510,38 @@
     }
   ],
   "matchesPlayed": [
+    {
+      "date": "07/12/2026",
+      "home": "cout",
+      "away": "marv",
+      "scoreHome": 3,
+      "scoreAway": 1,
+      "homeWin": true,
+      "status": "Terminé",
+      "time": "20:30",
+      "sets": [
+        [
+          25,
+          17
+        ],
+        [
+          25,
+          13
+        ],
+        [
+          20,
+          25
+        ],
+        [
+          25,
+          19
+        ]
+      ],
+      "total": [
+        95,
+        74
+      ]
+    },
     {
       "date": "03/12/2026",
       "home": "marv",
@@ -1182,13 +1214,6 @@
   "matchesUpcoming": [
     {
       "date": "07/12/2026",
-      "home": "cout",
-      "away": "marv",
-      "status": "Sem. 6",
-      "time": "20:30"
-    },
-    {
-      "date": "07/12/2026",
       "home": "smas",
       "away": "inar",
       "status": "Sem. 6",
@@ -1801,11 +1826,11 @@
     {
       "rank": 1,
       "team": "cout",
-      "elo": 1624.2,
-      "movement": 26.0,
-      "record": "5-0",
+      "elo": 1644.7,
+      "movement": 20.4,
+      "record": "6-0",
       "power": 100.0,
-      "calendar": "V x5",
+      "calendar": "V x6",
       "diffClass": "diff-easy"
     },
     {
@@ -1814,29 +1839,29 @@
       "elo": 1567.8,
       "movement": -22.7,
       "record": "4-1",
-      "power": 77.3,
+      "power": 73.4,
       "calendar": "D vs Marvels",
       "diffClass": "diff-hard"
     },
     {
       "rank": 3,
-      "team": "marv",
-      "elo": 1550.8,
-      "movement": 22.7,
-      "record": "3-1",
-      "power": 70.5,
-      "calendar": "V vs No",
-      "diffClass": "diff-easy"
-    },
-    {
-      "rank": 4,
       "team": "smas",
       "elo": 1532.3,
       "movement": 39.7,
       "record": "2-1",
-      "power": 63.0,
+      "power": 61.2,
       "calendar": "V vs Marvels",
       "diffClass": "diff-easy"
+    },
+    {
+      "rank": 4,
+      "team": "marv",
+      "elo": 1530.4,
+      "movement": -20.4,
+      "record": "3-2",
+      "power": 60.5,
+      "calendar": "D vs Coutiao",
+      "diffClass": "diff-hard"
     },
     {
       "rank": 5,
@@ -1844,7 +1869,7 @@
       "elo": 1515.9,
       "movement": 32.5,
       "record": "2-2",
-      "power": 56.4,
+      "power": 55.5,
       "calendar": "V vs Block",
       "diffClass": "diff-easy"
     },
@@ -1917,7 +1942,8 @@
       1562.9,
       1576.8,
       1598.2,
-      1624.2
+      1624.2,
+      1644.7
     ],
     "no": [
       1500,
@@ -1932,7 +1958,8 @@
       1526.2,
       1486.5,
       1528.1,
-      1550.8
+      1550.8,
+      1530.4
     ],
     "neui": [
       1500,
@@ -1998,7 +2025,8 @@
           6,
           9,
           12,
-          15
+          15,
+          18
         ],
         "rank": 1
       },
@@ -2019,7 +2047,8 @@
           3,
           4,
           7,
-          10
+          10,
+          11
         ],
         "rank": 3
       },

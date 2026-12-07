@@ -5,10 +5,10 @@
     "name": "Elite",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/2",
-    "lastUpdated": "2026-12-07T19:13:20",
+    "lastUpdated": "2026-12-07T23:09:56",
     "teamCount": 9,
-    "matchesPlayed": 19,
-    "matchesUpcoming": 53
+    "matchesPlayed": 20,
+    "matchesUpcoming": 52
   },
   "teams": {
     "punc": {
@@ -41,14 +41,14 @@
       "short": "OB",
       "color": "#1abc9c"
     },
-    "team": {
-      "name": "Team Glouglou",
-      "short": "TG",
-      "color": "#e67e22"
-    },
     "sucy": {
       "name": "SUCY N'EST PAS TROMPÉ",
       "short": "SN",
+      "color": "#e67e22"
+    },
+    "team": {
+      "name": "Team Glouglou",
+      "short": "TG",
       "color": "#f1c40f"
     },
     "go": {
@@ -276,25 +276,25 @@
     },
     {
       "rank": 7,
-      "team": "team",
+      "team": "sucy",
       "mj": 4,
-      "g": 0,
-      "p": 4,
-      "setPlus": 6,
-      "setMinus": 12,
-      "ds": -6,
-      "coefSet": "0.50",
-      "ptsPlus": 334,
-      "ptsMinus": 397,
-      "dp": "-63",
-      "coefPts": "0.84",
-      "pts": 6,
+      "g": 1,
+      "p": 3,
+      "setPlus": 7,
+      "setMinus": 9,
+      "ds": -2,
+      "coefSet": "0.78",
+      "ptsPlus": 310,
+      "ptsMinus": 347,
+      "dp": "-37",
+      "coefPts": "0.89",
+      "pts": 8,
       "formAller": [
         "C",
+        "D",
         "L",
         "C",
-        "L",
-        "P",
+        "W",
         "P",
         "P",
         "P"
@@ -312,25 +312,25 @@
     },
     {
       "rank": 8,
-      "team": "sucy",
-      "mj": 3,
+      "team": "team",
+      "mj": 5,
       "g": 0,
-      "p": 3,
-      "setPlus": 4,
-      "setMinus": 9,
-      "ds": -5,
-      "coefSet": "0.44",
-      "ptsPlus": 234,
-      "ptsMinus": 289,
-      "dp": "-55",
-      "coefPts": "0.81",
-      "pts": 5,
+      "p": 5,
+      "setPlus": 6,
+      "setMinus": 15,
+      "ds": -9,
+      "coefSet": "0.40",
+      "ptsPlus": 392,
+      "ptsMinus": 473,
+      "dp": "-81",
+      "coefPts": "0.83",
+      "pts": 7,
       "formAller": [
         "C",
-        "D",
         "L",
         "C",
-        "P",
+        "L",
+        "L",
         "P",
         "P",
         "P"
@@ -384,6 +384,34 @@
     }
   ],
   "matchesPlayed": [
+    {
+      "date": "07/12/2026",
+      "home": "team",
+      "away": "sucy",
+      "scoreHome": 0,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          24,
+          26
+        ],
+        [
+          18,
+          25
+        ],
+        [
+          16,
+          25
+        ]
+      ],
+      "total": [
+        58,
+        76
+      ]
+    },
     {
       "date": "01/12/2026",
       "home": "neku",
@@ -1003,13 +1031,6 @@
   ],
   "matchesUpcoming": [
     {
-      "date": "07/12/2026",
-      "home": "team",
-      "away": "sucy",
-      "status": "Sem. 6",
-      "time": "20:00"
-    },
-    {
       "date": "08/12/2026",
       "home": "padn",
       "away": "olym",
@@ -1421,22 +1442,32 @@
       "elo": 1484.8,
       "movement": -34.4,
       "record": "2-2",
-      "power": 40.5,
+      "power": 43.5,
       "calendar": "D vs Cochonou",
       "diffClass": "diff-hard"
     },
     {
       "rank": 6,
-      "team": "padn",
-      "elo": 1459.3,
-      "movement": 20.9,
-      "record": "2-3",
-      "power": 24.6,
-      "calendar": "V vs SUCY",
+      "team": "sucy",
+      "elo": 1464.8,
+      "movement": 36.1,
+      "record": "1-3",
+      "power": 34.9,
+      "calendar": "V vs Team",
       "diffClass": "diff-easy"
     },
     {
       "rank": 7,
+      "team": "padn",
+      "elo": 1459.3,
+      "movement": 20.9,
+      "record": "2-3",
+      "power": 32.5,
+      "calendar": "V vs SUCY",
+      "diffClass": "diff-easy"
+    },
+    {
+      "rank": 8,
       "team": "go",
       "elo": 1430.3,
       "movement": -18.8,
@@ -1446,23 +1477,13 @@
       "diffClass": "diff-hard"
     },
     {
-      "rank": 8,
-      "team": "sucy",
-      "elo": 1428.7,
-      "movement": -20.9,
-      "record": "0-3",
-      "power": 0.0,
-      "calendar": "D x3",
-      "diffClass": "diff-hard"
-    },
-    {
       "rank": 9,
       "team": "team",
-      "elo": 1419.9,
-      "movement": -13.8,
-      "record": "0-4",
+      "elo": 1383.8,
+      "movement": -36.1,
+      "record": "0-5",
       "power": 0.0,
-      "calendar": "D x4",
+      "calendar": "D x5",
       "diffClass": "diff-hard"
     }
   ],
@@ -1514,18 +1535,20 @@
       1519.2,
       1484.8
     ],
+    "sucy": [
+      1500,
+      1477.9,
+      1449.6,
+      1428.7,
+      1464.8
+    ],
     "team": [
       1500,
       1478.3,
       1454.0,
       1433.7,
-      1419.9
-    ],
-    "sucy": [
-      1500,
-      1477.9,
-      1449.6,
-      1428.7
+      1419.9,
+      1383.8
     ],
     "go": [
       1500,
@@ -1600,22 +1623,24 @@
         ],
         "rank": 6
       },
+      "sucy": {
+        "points": [
+          0,
+          2,
+          3,
+          5,
+          8
+        ],
+        "rank": 7
+      },
       "team": {
         "points": [
           0,
           2,
           3,
           5,
-          6
-        ],
-        "rank": 7
-      },
-      "sucy": {
-        "points": [
-          0,
-          2,
-          3,
-          5
+          6,
+          7
         ],
         "rank": 8
       },
