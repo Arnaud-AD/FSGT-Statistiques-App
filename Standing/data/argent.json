@@ -5,35 +5,35 @@
     "name": "Argent",
     "format": "6x6",
     "url": "https://volley-fsgt94.fr/championnat/5",
-    "lastUpdated": "2026-12-07T23:11:02",
+    "lastUpdated": "2026-12-09T01:24:44",
     "teamCount": 11,
-    "matchesPlayed": 26,
-    "matchesUpcoming": 84
+    "matchesPlayed": 28,
+    "matchesUpcoming": 82
   },
   "teams": {
-    "bryc": {
-      "name": "Les Bry-Colo",
-      "short": "BR",
-      "color": "#e74c3c"
-    },
-    "vend": {
-      "name": "Les Vendangeurs",
-      "short": "VE",
-      "color": "#3498db"
-    },
-    "vill": {
-      "name": "Villyé-ball",
-      "short": "VI",
-      "color": "#2ecc71"
-    },
     "go": {
       "name": "GO ELAN",
       "short": "GE",
-      "color": "#f39c12"
+      "color": "#e74c3c"
     },
     "smas": {
       "name": "Smashmallow",
       "short": "SM",
+      "color": "#3498db"
+    },
+    "bryc": {
+      "name": "Les Bry-Colo",
+      "short": "BR",
+      "color": "#2ecc71"
+    },
+    "vend": {
+      "name": "Les Vendangeurs",
+      "short": "VE",
+      "color": "#f39c12"
+    },
+    "vill": {
+      "name": "Villyé-ball",
+      "short": "VI",
       "color": "#9b59b6"
     },
     "ball": {
@@ -70,6 +70,86 @@
   "standings": [
     {
       "rank": 1,
+      "team": "go",
+      "mj": 5,
+      "g": 5,
+      "p": 0,
+      "setPlus": 15,
+      "setMinus": 4,
+      "ds": 11,
+      "coefSet": "3.75",
+      "ptsPlus": 443,
+      "ptsMinus": 368,
+      "dp": "+75",
+      "coefPts": "1.20",
+      "pts": 15,
+      "formAller": [
+        "W",
+        "W",
+        "W",
+        "W",
+        "D",
+        "W",
+        "P",
+        "P",
+        "P",
+        "P"
+      ],
+      "formRetour": [
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    {
+      "rank": 2,
+      "team": "smas",
+      "mj": 5,
+      "g": 5,
+      "p": 0,
+      "setPlus": 14,
+      "setMinus": 6,
+      "ds": 8,
+      "coefSet": "2.33",
+      "ptsPlus": 434,
+      "ptsMinus": 387,
+      "dp": "+47",
+      "coefPts": "1.12",
+      "pts": 15,
+      "formAller": [
+        "W",
+        "W",
+        "W",
+        "W",
+        "D",
+        "W",
+        "P",
+        "P",
+        "P",
+        "P"
+      ],
+      "formRetour": [
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    {
+      "rank": 3,
       "team": "bryc",
       "mj": 5,
       "g": 4,
@@ -109,7 +189,7 @@
       ]
     },
     {
-      "rank": 2,
+      "rank": 4,
       "team": "vend",
       "mj": 5,
       "g": 4,
@@ -149,7 +229,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 5,
       "team": "vill",
       "mj": 6,
       "g": 3,
@@ -189,86 +269,6 @@
       ]
     },
     {
-      "rank": 4,
-      "team": "go",
-      "mj": 4,
-      "g": 4,
-      "p": 0,
-      "setPlus": 12,
-      "setMinus": 4,
-      "ds": 8,
-      "coefSet": "3.00",
-      "ptsPlus": 368,
-      "ptsMinus": 317,
-      "dp": "+51",
-      "coefPts": "1.16",
-      "pts": 12,
-      "formAller": [
-        "W",
-        "W",
-        "W",
-        "W",
-        "D",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ],
-      "formRetour": [
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ]
-    },
-    {
-      "rank": 5,
-      "team": "smas",
-      "mj": 4,
-      "g": 4,
-      "p": 0,
-      "setPlus": 11,
-      "setMinus": 5,
-      "ds": 6,
-      "coefSet": "2.20",
-      "ptsPlus": 352,
-      "ptsMinus": 312,
-      "dp": "+40",
-      "coefPts": "1.13",
-      "pts": 12,
-      "formAller": [
-        "W",
-        "W",
-        "W",
-        "W",
-        "D",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ],
-      "formRetour": [
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ]
-    },
-    {
       "rank": 6,
       "team": "ball",
       "mj": 5,
@@ -289,7 +289,7 @@
         "L",
         "C",
         "W",
-        "P",
+        "D",
         "P",
         "P",
         "P",
@@ -391,24 +391,24 @@
     {
       "rank": 9,
       "team": "bier",
-      "mj": 4,
+      "mj": 5,
       "g": 1,
-      "p": 3,
-      "setPlus": 4,
-      "setMinus": 10,
-      "ds": -6,
-      "coefSet": "0.40",
-      "ptsPlus": 278,
-      "ptsMinus": 333,
-      "dp": "-55",
-      "coefPts": "0.83",
-      "pts": 6,
+      "p": 4,
+      "setPlus": 5,
+      "setMinus": 13,
+      "ds": -8,
+      "coefSet": "0.38",
+      "ptsPlus": 353,
+      "ptsMinus": 415,
+      "dp": "-62",
+      "coefPts": "0.85",
+      "pts": 7,
       "formAller": [
         "L",
         "W",
         "L",
         "L",
-        "P",
+        "L",
         "P",
         "P",
         "P",
@@ -448,7 +448,7 @@
         "L",
         "L",
         "C",
-        "P",
+        "D",
         "P",
         "P",
         "P",
@@ -471,24 +471,24 @@
     {
       "rank": 11,
       "team": "affr",
-      "mj": 4,
+      "mj": 5,
       "g": 0,
-      "p": 4,
+      "p": 5,
       "setPlus": 1,
-      "setMinus": 12,
-      "ds": -11,
-      "coefSet": "0.08",
-      "ptsPlus": 202,
-      "ptsMinus": 318,
-      "dp": "-116",
+      "setMinus": 15,
+      "ds": -14,
+      "coefSet": "0.07",
+      "ptsPlus": 253,
+      "ptsMinus": 393,
+      "dp": "-140",
       "coefPts": "0.64",
-      "pts": 4,
+      "pts": 5,
       "formAller": [
         "L",
         "L",
         "L",
         "L",
-        "P",
+        "L",
         "P",
         "P",
         "P",
@@ -510,6 +510,66 @@
     }
   ],
   "matchesPlayed": [
+    {
+      "date": "08/12/2026",
+      "home": "go",
+      "away": "affr",
+      "scoreHome": 3,
+      "scoreAway": 0,
+      "homeWin": true,
+      "status": "Terminé",
+      "time": "19:30",
+      "sets": [
+        [
+          25,
+          21
+        ],
+        [
+          25,
+          19
+        ],
+        [
+          25,
+          11
+        ]
+      ],
+      "total": [
+        75,
+        51
+      ]
+    },
+    {
+      "date": "08/12/2026",
+      "home": "smas",
+      "away": "bier",
+      "scoreHome": 3,
+      "scoreAway": 1,
+      "homeWin": true,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          27,
+          25
+        ],
+        [
+          20,
+          25
+        ],
+        [
+          25,
+          16
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "total": [
+        82,
+        75
+      ]
+    },
     {
       "date": "07/12/2026",
       "home": "vill",
@@ -732,6 +792,42 @@
     },
     {
       "date": "23/11/2026",
+      "home": "vill",
+      "away": "smas",
+      "scoreHome": 2,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:15",
+      "sets": [
+        [
+          22,
+          25
+        ],
+        [
+          25,
+          17
+        ],
+        [
+          25,
+          22
+        ],
+        [
+          23,
+          25
+        ],
+        [
+          5,
+          15
+        ]
+      ],
+      "total": [
+        100,
+        104
+      ]
+    },
+    {
+      "date": "23/11/2026",
       "home": "eagl",
       "away": "bryc",
       "scoreHome": 0,
@@ -788,42 +884,6 @@
       "total": [
         94,
         77
-      ]
-    },
-    {
-      "date": "23/11/2026",
-      "home": "vill",
-      "away": "smas",
-      "scoreHome": 2,
-      "scoreAway": 3,
-      "homeWin": false,
-      "status": "Terminé",
-      "time": "20:15",
-      "sets": [
-        [
-          22,
-          25
-        ],
-        [
-          25,
-          17
-        ],
-        [
-          25,
-          22
-        ],
-        [
-          23,
-          25
-        ],
-        [
-          5,
-          15
-        ]
-      ],
-      "total": [
-        100,
-        104
       ]
     },
     {
@@ -1228,6 +1288,34 @@
     },
     {
       "date": "13/10/2026",
+      "home": "go",
+      "away": "bier",
+      "scoreHome": 3,
+      "scoreAway": 0,
+      "homeWin": true,
+      "status": "Terminé",
+      "time": "19:30",
+      "sets": [
+        [
+          25,
+          14
+        ],
+        [
+          26,
+          24
+        ],
+        [
+          25,
+          16
+        ]
+      ],
+      "total": [
+        76,
+        54
+      ]
+    },
+    {
+      "date": "13/10/2026",
       "home": "vend",
       "away": "vil2",
       "scoreHome": 3,
@@ -1256,34 +1344,6 @@
       "total": [
         102,
         89
-      ]
-    },
-    {
-      "date": "13/10/2026",
-      "home": "go",
-      "away": "bier",
-      "scoreHome": 3,
-      "scoreAway": 0,
-      "homeWin": true,
-      "status": "Terminé",
-      "time": "19:30",
-      "sets": [
-        [
-          25,
-          14
-        ],
-        [
-          26,
-          24
-        ],
-        [
-          25,
-          16
-        ]
-      ],
-      "total": [
-        76,
-        54
       ]
     },
     {
@@ -1321,24 +1381,10 @@
   ],
   "matchesUpcoming": [
     {
-      "date": "08/12/2026",
-      "home": "go",
-      "away": "affr",
-      "status": "Sem. 6",
-      "time": "19:30"
-    },
-    {
-      "date": "08/12/2026",
-      "home": "smas",
-      "away": "bier",
-      "status": "Sem. 6",
-      "time": "20:00"
-    },
-    {
       "date": "10/12/2026",
       "home": "ping",
       "away": "ball",
-      "status": "Sem. 6",
+      "status": "Reporté",
       "time": "20:00"
     },
     {
@@ -1378,15 +1424,15 @@
     },
     {
       "date": "11/01/2027",
-      "home": "bryc",
-      "away": "bier",
+      "home": "vend",
+      "away": "smas",
       "status": "Sem. 8",
       "time": "20:30"
     },
     {
       "date": "11/01/2027",
-      "home": "vend",
-      "away": "smas",
+      "home": "bryc",
+      "away": "bier",
       "status": "Sem. 8",
       "time": "20:30"
     },
@@ -1413,17 +1459,17 @@
     },
     {
       "date": "18/01/2027",
-      "home": "bryc",
-      "away": "ping",
-      "status": "Sem. 9",
-      "time": "20:30"
-    },
-    {
-      "date": "18/01/2027",
       "home": "vil2",
       "away": "go",
       "status": "Sem. 9",
       "time": "20:15"
+    },
+    {
+      "date": "18/01/2027",
+      "home": "bryc",
+      "away": "ping",
+      "status": "Sem. 9",
+      "time": "20:30"
     },
     {
       "date": "18/01/2027",
@@ -1553,15 +1599,15 @@
     },
     {
       "date": "08/03/2027",
-      "home": "vend",
-      "away": "vill",
+      "home": "ball",
+      "away": "go",
       "status": "Sem. 13",
       "time": "20:30"
     },
     {
       "date": "08/03/2027",
-      "home": "ball",
-      "away": "go",
+      "home": "vend",
+      "away": "vill",
       "status": "Sem. 13",
       "time": "20:30"
     },
@@ -1588,15 +1634,15 @@
     },
     {
       "date": "15/03/2027",
-      "home": "vill",
-      "away": "ping",
+      "home": "vil2",
+      "away": "smas",
       "status": "Sem. 14",
       "time": "20:15"
     },
     {
       "date": "15/03/2027",
-      "home": "vil2",
-      "away": "smas",
+      "home": "vill",
+      "away": "ping",
       "status": "Sem. 14",
       "time": "20:15"
     },
@@ -1735,17 +1781,17 @@
     },
     {
       "date": "10/05/2027",
-      "home": "vill",
-      "away": "eagl",
-      "status": "Sem. 18",
-      "time": "20:15"
-    },
-    {
-      "date": "10/05/2027",
       "home": "ball",
       "away": "smas",
       "status": "Sem. 18",
       "time": "20:30"
+    },
+    {
+      "date": "10/05/2027",
+      "home": "vill",
+      "away": "eagl",
+      "status": "Sem. 18",
+      "time": "20:15"
     },
     {
       "date": "11/05/2027",
@@ -1770,17 +1816,17 @@
     },
     {
       "date": "17/05/2027",
-      "home": "vil2",
-      "away": "vill",
-      "status": "Sem. 19",
-      "time": "20:15"
-    },
-    {
-      "date": "17/05/2027",
       "home": "eagl",
       "away": "go",
       "status": "Sem. 19",
       "time": null
+    },
+    {
+      "date": "17/05/2027",
+      "home": "vil2",
+      "away": "vill",
+      "status": "Sem. 19",
+      "time": "20:15"
     },
     {
       "date": "18/05/2027",
@@ -1840,17 +1886,17 @@
     },
     {
       "date": "31/05/2027",
-      "home": "bryc",
-      "away": "vend",
-      "status": "Sem. 21",
-      "time": "20:30"
-    },
-    {
-      "date": "31/05/2027",
       "home": "vill",
       "away": "go",
       "status": "Sem. 21",
       "time": "20:15"
+    },
+    {
+      "date": "31/05/2027",
+      "home": "bryc",
+      "away": "vend",
+      "status": "Sem. 21",
+      "time": "20:30"
     },
     {
       "date": "31/05/2027",
@@ -1923,21 +1969,21 @@
     {
       "rank": 2,
       "team": "go",
-      "elo": 1592.2,
-      "movement": 13.8,
-      "record": "4-0",
-      "power": 90.6,
-      "calendar": "V x4",
+      "elo": 1606.2,
+      "movement": 14.0,
+      "record": "5-0",
+      "power": 96.8,
+      "calendar": "V x5",
       "diffClass": "diff-easy"
     },
     {
       "rank": 3,
       "team": "smas",
-      "elo": 1590.2,
-      "movement": 20.6,
-      "record": "4-0",
-      "power": 89.7,
-      "calendar": "V x4",
+      "elo": 1603.9,
+      "movement": 13.7,
+      "record": "5-0",
+      "power": 95.8,
+      "calendar": "V x5",
       "diffClass": "diff-easy"
     },
     {
@@ -1976,7 +2022,7 @@
       "elo": 1469.1,
       "movement": -22.3,
       "record": "2-3",
-      "power": 37.4,
+      "power": 38.7,
       "calendar": "D vs Villiers",
       "diffClass": "diff-hard"
     },
@@ -1986,18 +2032,18 @@
       "elo": 1442.9,
       "movement": 22.3,
       "record": "2-4",
-      "power": 26.8,
+      "power": 29.1,
       "calendar": "V vs Eagle+4à6",
       "diffClass": "diff-easy"
     },
     {
       "rank": 9,
       "team": "bier",
-      "elo": 1438.5,
-      "movement": -32.9,
-      "record": "1-3",
-      "power": 25.0,
-      "calendar": "D vs BALLES",
+      "elo": 1424.8,
+      "movement": -13.7,
+      "record": "1-4",
+      "power": 22.5,
+      "calendar": "D x3",
       "diffClass": "diff-hard"
     },
     {
@@ -2013,16 +2059,32 @@
     {
       "rank": 11,
       "team": "affr",
-      "elo": 1377.2,
-      "movement": -27.4,
-      "record": "0-4",
+      "elo": 1363.2,
+      "movement": -14.0,
+      "record": "0-5",
       "power": 0.0,
-      "calendar": "D x4",
+      "calendar": "D x5",
       "diffClass": "diff-hard"
     }
   ],
   "prPlayers": [],
   "eloHistory": {
+    "go": [
+      1500,
+      1532.1,
+      1555.9,
+      1578.4,
+      1592.2,
+      1606.2
+    ],
+    "smas": [
+      1500,
+      1531.9,
+      1553.2,
+      1569.6,
+      1590.2,
+      1603.9
+    ],
     "bryc": [
       1500,
       1532.9,
@@ -2047,20 +2109,6 @@
       1519.1,
       1546.6,
       1511.3
-    ],
-    "go": [
-      1500,
-      1532.1,
-      1555.9,
-      1578.4,
-      1592.2
-    ],
-    "smas": [
-      1500,
-      1531.9,
-      1553.2,
-      1569.6,
-      1590.2
     ],
     "ball": [
       1500,
@@ -2092,7 +2140,8 @@
       1467.9,
       1494.4,
       1471.4,
-      1438.5
+      1438.5,
+      1424.8
     ],
     "ping": [
       1500,
@@ -2106,11 +2155,34 @@
       1467.1,
       1431.6,
       1404.7,
-      1377.2
+      1377.2,
+      1363.2
     ]
   },
   "evolutionData": {
     "teams": {
+      "go": {
+        "points": [
+          0,
+          3,
+          6,
+          9,
+          12,
+          15
+        ],
+        "rank": 1
+      },
+      "smas": {
+        "points": [
+          0,
+          3,
+          6,
+          9,
+          12,
+          15
+        ],
+        "rank": 2
+      },
       "bryc": {
         "points": [
           0,
@@ -2120,7 +2192,7 @@
           11,
           14
         ],
-        "rank": 1
+        "rank": 3
       },
       "vend": {
         "points": [
@@ -2131,7 +2203,7 @@
           11,
           14
         ],
-        "rank": 2
+        "rank": 4
       },
       "vill": {
         "points": [
@@ -2142,26 +2214,6 @@
           10,
           13,
           14
-        ],
-        "rank": 3
-      },
-      "go": {
-        "points": [
-          0,
-          3,
-          6,
-          9,
-          12
-        ],
-        "rank": 4
-      },
-      "smas": {
-        "points": [
-          0,
-          3,
-          6,
-          9,
-          12
         ],
         "rank": 5
       },
@@ -2205,7 +2257,8 @@
           1,
           4,
           5,
-          6
+          6,
+          7
         ],
         "rank": 9
       },
@@ -2225,7 +2278,8 @@
           1,
           2,
           3,
-          4
+          4,
+          5
         ],
         "rank": 11
       }

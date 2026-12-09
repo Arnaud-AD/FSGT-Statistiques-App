@@ -5,10 +5,10 @@
     "name": "Medium",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/3",
-    "lastUpdated": "2026-12-07T23:10:18",
+    "lastUpdated": "2026-12-09T01:24:00",
     "teamCount": 8,
-    "matchesPlayed": 15,
-    "matchesUpcoming": 41
+    "matchesPlayed": 18,
+    "matchesUpcoming": 38
   },
   "teams": {
     "agen": {
@@ -21,14 +21,14 @@
       "short": "RH",
       "color": "#3498db"
     },
-    "mort": {
-      "name": "Morts de Soif",
-      "short": "MS",
-      "color": "#2ecc71"
-    },
     "bats": {
       "name": "Batstreet Back",
       "short": "BB",
+      "color": "#2ecc71"
+    },
+    "mort": {
+      "name": "Morts de Soif",
+      "short": "MS",
       "color": "#f39c12"
     },
     "tigr": {
@@ -56,25 +56,25 @@
     {
       "rank": 1,
       "team": "agen",
-      "mj": 5,
-      "g": 4,
+      "mj": 6,
+      "g": 5,
       "p": 1,
-      "setPlus": 12,
-      "setMinus": 7,
-      "ds": 5,
-      "coefSet": "1.71",
-      "ptsPlus": 447,
-      "ptsMinus": 436,
-      "dp": "+11",
+      "setPlus": 15,
+      "setMinus": 9,
+      "ds": 6,
+      "coefSet": "1.67",
+      "ptsPlus": 551,
+      "ptsMinus": 535,
+      "dp": "+16",
       "coefPts": "1.03",
-      "pts": 13,
+      "pts": 16,
       "formAller": [
         "L",
         "W",
         "W",
         "W",
         "W",
-        "D",
+        "W",
         "D"
       ],
       "formRetour": [
@@ -90,25 +90,25 @@
     {
       "rank": 2,
       "team": "rhum",
-      "mj": 4,
+      "mj": 5,
       "g": 3,
-      "p": 1,
-      "setPlus": 10,
-      "setMinus": 6,
-      "ds": 4,
-      "coefSet": "1.67",
-      "ptsPlus": 367,
-      "ptsMinus": 345,
-      "dp": "+22",
-      "coefPts": "1.06",
-      "pts": 11,
+      "p": 2,
+      "setPlus": 12,
+      "setMinus": 9,
+      "ds": 3,
+      "coefSet": "1.33",
+      "ptsPlus": 468,
+      "ptsMinus": 451,
+      "dp": "+17",
+      "coefPts": "1.04",
+      "pts": 13,
       "formAller": [
         "W",
         "C",
         "W",
         "D",
         "W",
-        "D",
+        "C",
         "D"
       ],
       "formRetour": [
@@ -123,26 +123,26 @@
     },
     {
       "rank": 3,
-      "team": "mort",
+      "team": "bats",
       "mj": 4,
-      "g": 2,
-      "p": 2,
-      "setPlus": 8,
+      "g": 3,
+      "p": 1,
+      "setPlus": 11,
       "setMinus": 5,
-      "ds": 3,
-      "coefSet": "1.60",
-      "ptsPlus": 304,
-      "ptsMinus": 279,
-      "dp": "+25",
-      "coefPts": "1.09",
-      "pts": 9,
+      "ds": 6,
+      "coefSet": "2.20",
+      "ptsPlus": 380,
+      "ptsMinus": 332,
+      "dp": "+48",
+      "coefPts": "1.14",
+      "pts": 11,
       "formAller": [
         "W",
-        "W",
         "D",
-        "L",
         "C",
         "D",
+        "W",
+        "W",
         "D"
       ],
       "formRetour": [
@@ -157,26 +157,26 @@
     },
     {
       "rank": 4,
-      "team": "bats",
-      "mj": 3,
+      "team": "mort",
+      "mj": 5,
       "g": 2,
-      "p": 1,
-      "setPlus": 8,
-      "setMinus": 4,
-      "ds": 4,
-      "coefSet": "2.00",
-      "ptsPlus": 285,
-      "ptsMinus": 247,
-      "dp": "+38",
-      "coefPts": "1.15",
-      "pts": 8,
+      "p": 3,
+      "setPlus": 9,
+      "setMinus": 8,
+      "ds": 1,
+      "coefSet": "1.12",
+      "ptsPlus": 389,
+      "ptsMinus": 374,
+      "dp": "+15",
+      "coefPts": "1.04",
+      "pts": 10,
       "formAller": [
         "W",
-        "D",
-        "C",
-        "D",
         "W",
         "D",
+        "L",
+        "C",
+        "L",
         "D"
       ],
       "formRetour": [
@@ -192,25 +192,25 @@
     {
       "rank": 5,
       "team": "tigr",
-      "mj": 3,
+      "mj": 4,
       "g": 2,
-      "p": 1,
-      "setPlus": 7,
-      "setMinus": 4,
-      "ds": 3,
-      "coefSet": "1.75",
-      "ptsPlus": 253,
-      "ptsMinus": 243,
-      "dp": "+10",
-      "coefPts": "1.04",
-      "pts": 7,
+      "p": 2,
+      "setPlus": 9,
+      "setMinus": 7,
+      "ds": 2,
+      "coefSet": "1.29",
+      "ptsPlus": 352,
+      "ptsMinus": 347,
+      "dp": "+5",
+      "coefPts": "1.01",
+      "pts": 9,
       "formAller": [
         "D",
         "D",
         "L",
         "W",
         "D",
-        "D",
+        "C",
         "D"
       ],
       "formRetour": [
@@ -226,25 +226,25 @@
     {
       "rank": 6,
       "team": "mars",
-      "mj": 4,
-      "g": 1,
+      "mj": 5,
+      "g": 2,
       "p": 3,
-      "setPlus": 5,
-      "setMinus": 9,
-      "ds": -4,
-      "coefSet": "0.56",
-      "ptsPlus": 322,
-      "ptsMinus": 319,
-      "dp": "+3",
-      "coefPts": "1.01",
-      "pts": 6,
+      "setPlus": 8,
+      "setMinus": 11,
+      "ds": -3,
+      "coefSet": "0.73",
+      "ptsPlus": 428,
+      "ptsMinus": 420,
+      "dp": "+8",
+      "coefPts": "1.02",
+      "pts": 9,
       "formAller": [
         "L",
         "L",
         "W",
         "D",
         "D",
-        "D",
+        "W",
         "D"
       ],
       "formRetour": [
@@ -327,6 +327,110 @@
     }
   ],
   "matchesPlayed": [
+    {
+      "date": "08/12/2026",
+      "home": "tigr",
+      "away": "agen",
+      "scoreHome": 2,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:45",
+      "sets": [
+        [
+          25,
+          23
+        ],
+        [
+          21,
+          25
+        ],
+        [
+          25,
+          16
+        ],
+        [
+          19,
+          25
+        ],
+        [
+          9,
+          15
+        ]
+      ],
+      "total": [
+        99,
+        104
+      ]
+    },
+    {
+      "date": "08/12/2026",
+      "home": "rhum",
+      "away": "mars",
+      "scoreHome": 2,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:30",
+      "sets": [
+        [
+          25,
+          18
+        ],
+        [
+          25,
+          23
+        ],
+        [
+          19,
+          25
+        ],
+        [
+          19,
+          25
+        ],
+        [
+          13,
+          15
+        ]
+      ],
+      "total": [
+        101,
+        106
+      ]
+    },
+    {
+      "date": "08/12/2026",
+      "home": "bats",
+      "away": "mort",
+      "scoreHome": 3,
+      "scoreAway": 1,
+      "homeWin": true,
+      "status": "Terminé",
+      "time": "20:45",
+      "sets": [
+        [
+          25,
+          22
+        ],
+        [
+          20,
+          25
+        ],
+        [
+          25,
+          16
+        ],
+        [
+          25,
+          22
+        ]
+      ],
+      "total": [
+        95,
+        85
+      ]
+    },
     {
       "date": "02/12/2026",
       "home": "mort",
@@ -790,13 +894,6 @@
   ],
   "matchesUpcoming": [
     {
-      "date": "N/C",
-      "home": "ryoi",
-      "away": "boit",
-      "status": "Reporté",
-      "time": null
-    },
-    {
       "date": "11/05/2026",
       "home": "tigr",
       "away": "mars",
@@ -804,30 +901,16 @@
       "time": "20:45"
     },
     {
-      "date": "08/12/2026",
-      "home": "tigr",
-      "away": "agen",
-      "status": "Reporté",
-      "time": "20:45"
-    },
-    {
-      "date": "08/12/2026",
-      "home": "rhum",
-      "away": "mars",
-      "status": "Reporté",
-      "time": "20:30"
-    },
-    {
-      "date": "08/12/2026",
-      "home": "bats",
-      "away": "mort",
-      "status": "Reporté",
-      "time": "20:45"
-    },
-    {
       "date": "09/12/2026",
       "home": "ryoi",
       "away": "mars",
+      "status": "Reporté",
+      "time": "20:00"
+    },
+    {
+      "date": "15/12/2026",
+      "home": "ryoi",
+      "away": "boit",
       "status": "Reporté",
       "time": "20:00"
     },
@@ -840,17 +923,17 @@
     },
     {
       "date": "06/01/2027",
-      "home": "mort",
-      "away": "mars",
-      "status": "Reporté",
-      "time": "20:45"
-    },
-    {
-      "date": "06/01/2027",
       "home": "ryoi",
       "away": "bats",
       "status": "Reporté",
       "time": "20:00"
+    },
+    {
+      "date": "06/01/2027",
+      "home": "mort",
+      "away": "mars",
+      "status": "Reporté",
+      "time": "20:45"
     },
     {
       "date": "06/01/2027",
@@ -1081,55 +1164,45 @@
     {
       "rank": 1,
       "team": "agen",
-      "elo": 1564.5,
-      "movement": 22.5,
-      "record": "4-1",
+      "elo": 1585.8,
+      "movement": 21.3,
+      "record": "5-1",
       "power": 100.0,
-      "calendar": "V x4",
+      "calendar": "V x5",
       "diffClass": "diff-easy"
     },
     {
       "rank": 2,
-      "team": "rhum",
-      "elo": 1549.8,
-      "movement": 18.1,
+      "team": "bats",
+      "elo": 1550.0,
+      "movement": 22.8,
       "record": "3-1",
-      "power": 88.6,
+      "power": 79.1,
       "calendar": "V vs Morts",
       "diffClass": "diff-easy"
     },
     {
       "rank": 3,
       "team": "tigr",
-      "elo": 1544.2,
-      "movement": 28.6,
-      "record": "2-1",
-      "power": 84.3,
-      "calendar": "V vs Les",
-      "diffClass": "diff-easy"
+      "elo": 1522.8,
+      "movement": -21.3,
+      "record": "2-2",
+      "power": 63.3,
+      "calendar": "D vs Agent",
+      "diffClass": "diff-hard"
     },
     {
       "rank": 4,
-      "team": "bats",
-      "elo": 1527.1,
-      "movement": 20.9,
-      "record": "2-1",
-      "power": 71.0,
-      "calendar": "V vs Boîte",
-      "diffClass": "diff-easy"
-    },
-    {
-      "rank": 5,
-      "team": "mort",
-      "elo": 1507.0,
-      "movement": -18.1,
-      "record": "2-2",
-      "power": 55.4,
+      "team": "rhum",
+      "elo": 1522.0,
+      "movement": -27.9,
+      "record": "3-2",
+      "power": 62.8,
       "calendar": "D vs Les",
       "diffClass": "diff-hard"
     },
     {
-      "rank": 6,
+      "rank": 5,
       "team": "ryoi",
       "elo": 1494.6,
       "movement": -22.5,
@@ -1139,14 +1212,24 @@
       "diffClass": "diff-hard"
     },
     {
+      "rank": 6,
+      "team": "mort",
+      "elo": 1484.1,
+      "movement": -22.8,
+      "record": "2-3",
+      "power": 44.4,
+      "calendar": "D x3",
+      "diffClass": "diff-hard"
+    },
+    {
       "rank": 7,
       "team": "mars",
-      "elo": 1455.0,
-      "movement": -28.6,
-      "record": "1-3",
-      "power": 34.2,
-      "calendar": "D vs Les",
-      "diffClass": "diff-hard"
+      "elo": 1482.9,
+      "movement": 27.9,
+      "record": "2-3",
+      "power": 44.0,
+      "calendar": "V vs Les",
+      "diffClass": "diff-easy"
     },
     {
       "rank": 8,
@@ -1167,40 +1250,46 @@
       1493.3,
       1517.1,
       1541.9,
-      1564.5
+      1564.5,
+      1585.8
     ],
     "rhum": [
       1500,
       1526.4,
       1509.2,
       1531.7,
-      1549.8
+      1549.8,
+      1522.0
+    ],
+    "bats": [
+      1500,
+      1530.0,
+      1506.2,
+      1527.1,
+      1550.0
     ],
     "mort": [
       1500,
       1530.5,
       1563.2,
       1525.1,
-      1507.0
-    ],
-    "bats": [
-      1500,
-      1530.0,
-      1506.2,
-      1527.1
+      1507.0,
+      1484.1
     ],
     "tigr": [
       1500,
       1477.5,
       1515.6,
-      1544.2
+      1544.2,
+      1522.8
     ],
     "mars": [
       1500,
       1470.0,
       1446.3,
       1483.6,
-      1455.0
+      1455.0,
+      1482.9
     ],
     "boit": [
       1500,
@@ -1225,7 +1314,8 @@
           4,
           7,
           10,
-          13
+          13,
+          16
         ],
         "rank": 1
       },
@@ -1235,9 +1325,20 @@
           3,
           5,
           8,
-          11
+          11,
+          13
         ],
         "rank": 2
+      },
+      "bats": {
+        "points": [
+          0,
+          3,
+          5,
+          8,
+          11
+        ],
+        "rank": 3
       },
       "mort": {
         "points": [
@@ -1245,16 +1346,8 @@
           3,
           6,
           7,
-          9
-        ],
-        "rank": 3
-      },
-      "bats": {
-        "points": [
-          0,
-          3,
-          5,
-          8
+          9,
+          10
         ],
         "rank": 4
       },
@@ -1263,7 +1356,8 @@
           0,
           1,
           4,
-          7
+          7,
+          9
         ],
         "rank": 5
       },
@@ -1273,7 +1367,8 @@
           1,
           2,
           5,
-          6
+          6,
+          9
         ],
         "rank": 6
       },

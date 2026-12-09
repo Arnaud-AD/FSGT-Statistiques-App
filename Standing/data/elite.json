@@ -5,10 +5,10 @@
     "name": "Elite",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/2",
-    "lastUpdated": "2026-12-07T23:09:56",
+    "lastUpdated": "2026-12-09T01:23:38",
     "teamCount": 9,
-    "matchesPlayed": 20,
-    "matchesUpcoming": 52
+    "matchesPlayed": 21,
+    "matchesUpcoming": 51
   },
   "teams": {
     "punc": {
@@ -21,24 +21,24 @@
       "short": "CO",
       "color": "#3498db"
     },
+    "olym": {
+      "name": "Olympe BB volley",
+      "short": "OB",
+      "color": "#2ecc71"
+    },
     "yip": {
       "name": "Yip Yip",
       "short": "YY",
-      "color": "#2ecc71"
+      "color": "#f39c12"
     },
     "neku": {
       "name": "Nekutā",
       "short": "NE",
-      "color": "#f39c12"
+      "color": "#9b59b6"
     },
     "padn": {
       "name": "Padnom",
       "short": "PA",
-      "color": "#9b59b6"
-    },
-    "olym": {
-      "name": "Olympe BB volley",
-      "short": "OB",
       "color": "#1abc9c"
     },
     "sucy": {
@@ -132,6 +132,42 @@
     },
     {
       "rank": 3,
+      "team": "olym",
+      "mj": 5,
+      "g": 3,
+      "p": 2,
+      "setPlus": 11,
+      "setMinus": 11,
+      "ds": 0,
+      "coefSet": "1.00",
+      "ptsPlus": 446,
+      "ptsMinus": 439,
+      "dp": "+7",
+      "coefPts": "1.02",
+      "pts": 12,
+      "formAller": [
+        "C",
+        "W",
+        "W",
+        "L",
+        "W",
+        "P",
+        "P",
+        "P"
+      ],
+      "formRetour": [
+        "D",
+        "D",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    {
+      "rank": 4,
       "team": "yip",
       "mj": 4,
       "g": 3,
@@ -167,7 +203,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "team": "neku",
       "mj": 5,
       "g": 3,
@@ -203,70 +239,34 @@
       ]
     },
     {
-      "rank": 5,
-      "team": "padn",
-      "mj": 5,
-      "g": 2,
-      "p": 3,
-      "setPlus": 9,
-      "setMinus": 13,
-      "ds": -4,
-      "coefSet": "0.69",
-      "ptsPlus": 463,
-      "ptsMinus": 486,
-      "dp": "-23",
-      "coefPts": "0.95",
-      "pts": 10,
-      "formAller": [
-        "W",
-        "L",
-        "C",
-        "L",
-        "W",
-        "P",
-        "P",
-        "P"
-      ],
-      "formRetour": [
-        "D",
-        "D",
-        "D",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ]
-    },
-    {
       "rank": 6,
-      "team": "olym",
-      "mj": 4,
+      "team": "padn",
+      "mj": 6,
       "g": 2,
-      "p": 2,
-      "setPlus": 8,
-      "setMinus": 10,
-      "ds": -2,
-      "coefSet": "0.80",
-      "ptsPlus": 349,
-      "ptsMinus": 375,
-      "dp": "-26",
-      "coefPts": "0.93",
-      "pts": 9,
+      "p": 4,
+      "setPlus": 10,
+      "setMinus": 16,
+      "ds": -6,
+      "coefSet": "0.62",
+      "ptsPlus": 527,
+      "ptsMinus": 583,
+      "dp": "-56",
+      "coefPts": "0.90",
+      "pts": 11,
       "formAller": [
-        "C",
-        "W",
         "W",
         "L",
-        "P",
-        "P",
+        "C",
+        "L",
+        "W",
+        "L",
         "P",
         "P"
       ],
       "formRetour": [
         "D",
         "D",
-        "P",
+        "D",
         "P",
         "P",
         "P",
@@ -384,6 +384,38 @@
     }
   ],
   "matchesPlayed": [
+    {
+      "date": "08/12/2026",
+      "home": "padn",
+      "away": "olym",
+      "scoreHome": 1,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          10,
+          25
+        ],
+        [
+          25,
+          22
+        ],
+        [
+          16,
+          25
+        ],
+        [
+          13,
+          25
+        ]
+      ],
+      "total": [
+        64,
+        97
+      ]
+    },
     {
       "date": "07/12/2026",
       "home": "team",
@@ -598,42 +630,6 @@
     },
     {
       "date": "23/11/2026",
-      "home": "team",
-      "away": "neku",
-      "scoreHome": 2,
-      "scoreAway": 3,
-      "homeWin": false,
-      "status": "Terminé",
-      "time": "20:00",
-      "sets": [
-        [
-          15,
-          25
-        ],
-        [
-          25,
-          22
-        ],
-        [
-          25,
-          19
-        ],
-        [
-          16,
-          25
-        ],
-        [
-          9,
-          15
-        ]
-      ],
-      "total": [
-        90,
-        106
-      ]
-    },
-    {
-      "date": "23/11/2026",
       "home": "go",
       "away": "olym",
       "scoreHome": 2,
@@ -666,6 +662,42 @@
       "total": [
         104,
         104
+      ]
+    },
+    {
+      "date": "23/11/2026",
+      "home": "team",
+      "away": "neku",
+      "scoreHome": 2,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          15,
+          25
+        ],
+        [
+          25,
+          22
+        ],
+        [
+          25,
+          19
+        ],
+        [
+          16,
+          25
+        ],
+        [
+          9,
+          15
+        ]
+      ],
+      "total": [
+        90,
+        106
       ]
     },
     {
@@ -1031,13 +1063,6 @@
   ],
   "matchesUpcoming": [
     {
-      "date": "08/12/2026",
-      "home": "padn",
-      "away": "olym",
-      "status": "Sem. 6",
-      "time": "20:00"
-    },
-    {
       "date": "09/12/2026",
       "home": "yip",
       "away": "punc",
@@ -1060,6 +1085,13 @@
     },
     {
       "date": "04/01/2027",
+      "home": "olym",
+      "away": "team",
+      "status": "Sem. 7",
+      "time": "20:00"
+    },
+    {
+      "date": "04/01/2027",
       "home": "sucy",
       "away": "yip",
       "status": "Sem. 7",
@@ -1069,13 +1101,6 @@
       "date": "04/01/2027",
       "home": "go",
       "away": "padn",
-      "status": "Sem. 7",
-      "time": "20:00"
-    },
-    {
-      "date": "04/01/2027",
-      "home": "olym",
-      "away": "team",
       "status": "Sem. 7",
       "time": "20:00"
     },
@@ -1116,15 +1141,15 @@
     },
     {
       "date": "18/01/2027",
-      "home": "go",
-      "away": "yip",
+      "home": "olym",
+      "away": "neku",
       "status": "Sem. 9",
       "time": "20:00"
     },
     {
       "date": "18/01/2027",
-      "home": "olym",
-      "away": "neku",
+      "home": "go",
+      "away": "yip",
       "status": "Sem. 9",
       "time": "20:00"
     },
@@ -1428,22 +1453,22 @@
     },
     {
       "rank": 4,
+      "team": "olym",
+      "elo": 1516.2,
+      "movement": 31.4,
+      "record": "3-2",
+      "power": 57.2,
+      "calendar": "V vs Padnom",
+      "diffClass": "diff-easy"
+    },
+    {
+      "rank": 5,
       "team": "neku",
       "elo": 1502.6,
       "movement": -34.9,
       "record": "3-2",
       "power": 51.1,
       "calendar": "D vs Yip",
-      "diffClass": "diff-hard"
-    },
-    {
-      "rank": 5,
-      "team": "olym",
-      "elo": 1484.8,
-      "movement": -34.4,
-      "record": "2-2",
-      "power": 43.5,
-      "calendar": "D vs Cochonou",
       "diffClass": "diff-hard"
     },
     {
@@ -1458,22 +1483,22 @@
     },
     {
       "rank": 7,
-      "team": "padn",
-      "elo": 1459.3,
-      "movement": 20.9,
-      "record": "2-3",
-      "power": 32.5,
-      "calendar": "V vs SUCY",
-      "diffClass": "diff-easy"
-    },
-    {
-      "rank": 8,
       "team": "go",
       "elo": 1430.3,
       "movement": -18.8,
       "record": "0-3",
       "power": 0.0,
       "calendar": "D x3",
+      "diffClass": "diff-hard"
+    },
+    {
+      "rank": 8,
+      "team": "padn",
+      "elo": 1427.9,
+      "movement": -31.4,
+      "record": "2-4",
+      "power": 19.0,
+      "calendar": "D vs Olympe",
       "diffClass": "diff-hard"
     },
     {
@@ -1505,6 +1530,14 @@
       1549.1,
       1583.5
     ],
+    "olym": [
+      1500,
+      1478.3,
+      1500.4,
+      1519.2,
+      1484.8,
+      1516.2
+    ],
     "yip": [
       1500,
       1476.9,
@@ -1526,14 +1559,8 @@
       1480.1,
       1457.4,
       1438.4,
-      1459.3
-    ],
-    "olym": [
-      1500,
-      1478.3,
-      1500.4,
-      1519.2,
-      1484.8
+      1459.3,
+      1427.9
     ],
     "sucy": [
       1500,
@@ -1581,6 +1608,17 @@
         ],
         "rank": 2
       },
+      "olym": {
+        "points": [
+          0,
+          2,
+          5,
+          8,
+          9,
+          12
+        ],
+        "rank": 3
+      },
       "yip": {
         "points": [
           0,
@@ -1589,7 +1627,7 @@
           8,
           11
         ],
-        "rank": 3
+        "rank": 4
       },
       "neku": {
         "points": [
@@ -1600,7 +1638,7 @@
           10,
           11
         ],
-        "rank": 4
+        "rank": 5
       },
       "padn": {
         "points": [
@@ -1609,17 +1647,8 @@
           4,
           6,
           7,
-          10
-        ],
-        "rank": 5
-      },
-      "olym": {
-        "points": [
-          0,
-          2,
-          5,
-          8,
-          9
+          10,
+          11
         ],
         "rank": 6
       },

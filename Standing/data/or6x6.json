@@ -5,10 +5,10 @@
     "name": "Or 6x6",
     "format": "6x6",
     "url": "https://volley-fsgt94.fr/championnat/4",
-    "lastUpdated": "2026-12-07T23:10:51",
+    "lastUpdated": "2026-12-09T01:24:33",
     "teamCount": 11,
-    "matchesPlayed": 23,
-    "matchesUpcoming": 87
+    "matchesPlayed": 24,
+    "matchesUpcoming": 86
   },
   "teams": {
     "cout": {
@@ -26,24 +26,24 @@
       "short": "M6",
       "color": "#2ecc71"
     },
-    "neui": {
-      "name": "Neuilly Sa Mère",
-      "short": "N2",
-      "color": "#f39c12"
-    },
     "inar": {
       "name": "Inarizaki",
       "short": "IN",
-      "color": "#9b59b6"
-    },
-    "oss": {
-      "name": "Oss 226",
-      "short": "O2",
-      "color": "#1abc9c"
+      "color": "#f39c12"
     },
     "smas": {
       "name": "Smash or Pass",
       "short": "SO",
+      "color": "#9b59b6"
+    },
+    "neui": {
+      "name": "Neuilly Sa Mère",
+      "short": "N2",
+      "color": "#1abc9c"
+    },
+    "oss": {
+      "name": "Oss 226",
+      "short": "O2",
       "color": "#e67e22"
     },
     "raia": {
@@ -190,6 +190,86 @@
     },
     {
       "rank": 4,
+      "team": "inar",
+      "mj": 5,
+      "g": 2,
+      "p": 3,
+      "setPlus": 8,
+      "setMinus": 10,
+      "ds": -2,
+      "coefSet": "0.80",
+      "ptsPlus": 374,
+      "ptsMinus": 403,
+      "dp": "-29",
+      "coefPts": "0.93",
+      "pts": 11,
+      "formAller": [
+        "W",
+        "D",
+        "W",
+        "L",
+        "C",
+        "C",
+        "P",
+        "P",
+        "P",
+        "P"
+      ],
+      "formRetour": [
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    {
+      "rank": 5,
+      "team": "smas",
+      "mj": 4,
+      "g": 3,
+      "p": 1,
+      "setPlus": 8,
+      "setMinus": 7,
+      "ds": 1,
+      "coefSet": "1.14",
+      "ptsPlus": 332,
+      "ptsMinus": 298,
+      "dp": "+34",
+      "coefPts": "1.11",
+      "pts": 10,
+      "formAller": [
+        "L",
+        "W",
+        "W",
+        "D",
+        "W",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P"
+      ],
+      "formRetour": [
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    {
+      "rank": 6,
       "team": "neui",
       "mj": 5,
       "g": 1,
@@ -229,47 +309,7 @@
       ]
     },
     {
-      "rank": 5,
-      "team": "inar",
-      "mj": 4,
-      "g": 2,
-      "p": 2,
-      "setPlus": 6,
-      "setMinus": 8,
-      "ds": -2,
-      "coefSet": "0.75",
-      "ptsPlus": 295,
-      "ptsMinus": 313,
-      "dp": "-18",
-      "coefPts": "0.94",
-      "pts": 9,
-      "formAller": [
-        "W",
-        "D",
-        "W",
-        "L",
-        "C",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ],
-      "formRetour": [
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ]
-    },
-    {
-      "rank": 6,
+      "rank": 7,
       "team": "oss",
       "mj": 5,
       "g": 1,
@@ -289,46 +329,6 @@
         "C",
         "L",
         "L",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ],
-      "formRetour": [
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ]
-    },
-    {
-      "rank": 7,
-      "team": "smas",
-      "mj": 3,
-      "g": 2,
-      "p": 1,
-      "setPlus": 6,
-      "setMinus": 5,
-      "ds": 1,
-      "coefSet": "1.20",
-      "ptsPlus": 242,
-      "ptsMinus": 219,
-      "dp": "+23",
-      "coefPts": "1.11",
-      "pts": 7,
-      "formAller": [
-        "L",
-        "W",
-        "W",
-        "D",
-        "P",
         "P",
         "P",
         "P",
@@ -543,6 +543,38 @@
       ]
     },
     {
+      "date": "07/12/2026",
+      "home": "smas",
+      "away": "inar",
+      "scoreHome": 2,
+      "scoreAway": 2,
+      "homeWin": true,
+      "status": "Smash pts",
+      "time": "20:30",
+      "sets": [
+        [
+          25,
+          21
+        ],
+        [
+          24,
+          26
+        ],
+        [
+          23,
+          25
+        ],
+        [
+          18,
+          7
+        ]
+      ],
+      "total": [
+        90,
+        79
+      ]
+    },
+    {
       "date": "03/12/2026",
       "home": "marv",
       "away": "no",
@@ -580,6 +612,34 @@
     },
     {
       "date": "02/12/2026",
+      "home": "inar",
+      "away": "cret",
+      "scoreHome": 1,
+      "scoreAway": 2,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          19,
+          25
+        ],
+        [
+          18,
+          25
+        ],
+        [
+          25,
+          23
+        ]
+      ],
+      "total": [
+        62,
+        73
+      ]
+    },
+    {
+      "date": "02/12/2026",
       "home": "ivry",
       "away": "neui",
       "scoreHome": 3,
@@ -608,34 +668,6 @@
       "total": [
         87,
         79
-      ]
-    },
-    {
-      "date": "02/12/2026",
-      "home": "inar",
-      "away": "cret",
-      "scoreHome": 1,
-      "scoreAway": 2,
-      "homeWin": false,
-      "status": "Terminé",
-      "time": "20:00",
-      "sets": [
-        [
-          19,
-          25
-        ],
-        [
-          18,
-          25
-        ],
-        [
-          25,
-          23
-        ]
-      ],
-      "total": [
-        62,
-        73
       ]
     },
     {
@@ -1152,34 +1184,6 @@
     },
     {
       "date": "12/10/2026",
-      "home": "oss",
-      "away": "cret",
-      "scoreHome": 3,
-      "scoreAway": 0,
-      "homeWin": true,
-      "status": "Terminé",
-      "time": "20:15",
-      "sets": [
-        [
-          25,
-          19
-        ],
-        [
-          25,
-          21
-        ],
-        [
-          25,
-          15
-        ]
-      ],
-      "total": [
-        75,
-        55
-      ]
-    },
-    {
-      "date": "12/10/2026",
       "home": "smas",
       "away": "raia",
       "scoreHome": 1,
@@ -1209,16 +1213,37 @@
         78,
         82
       ]
+    },
+    {
+      "date": "12/10/2026",
+      "home": "oss",
+      "away": "cret",
+      "scoreHome": 3,
+      "scoreAway": 0,
+      "homeWin": true,
+      "status": "Terminé",
+      "time": "20:15",
+      "sets": [
+        [
+          25,
+          19
+        ],
+        [
+          25,
+          21
+        ],
+        [
+          25,
+          15
+        ]
+      ],
+      "total": [
+        75,
+        55
+      ]
     }
   ],
   "matchesUpcoming": [
-    {
-      "date": "07/12/2026",
-      "home": "smas",
-      "away": "inar",
-      "status": "Sem. 6",
-      "time": "20:30"
-    },
     {
       "date": "09/12/2026",
       "home": "cret",
@@ -1326,17 +1351,17 @@
     },
     {
       "date": "18/01/2027",
-      "home": "oss",
-      "away": "raia",
-      "status": "Sem. 9",
-      "time": "20:15"
-    },
-    {
-      "date": "18/01/2027",
       "home": "smas",
       "away": "bloc",
       "status": "Sem. 9",
       "time": "20:30"
+    },
+    {
+      "date": "18/01/2027",
+      "home": "oss",
+      "away": "raia",
+      "status": "Sem. 9",
+      "time": "20:15"
     },
     {
       "date": "20/01/2027",
@@ -1396,17 +1421,17 @@
     },
     {
       "date": "22/02/2027",
-      "home": "smas",
-      "away": "neui",
-      "status": "Sem. 11",
-      "time": "20:30"
-    },
-    {
-      "date": "22/02/2027",
       "home": "inar",
       "away": "ivry",
       "status": "Sem. 11",
       "time": null
+    },
+    {
+      "date": "22/02/2027",
+      "home": "smas",
+      "away": "neui",
+      "status": "Sem. 11",
+      "time": "20:30"
     },
     {
       "date": "24/02/2027",
@@ -1683,17 +1708,17 @@
     },
     {
       "date": "17/05/2027",
-      "home": "oss",
-      "away": "neui",
-      "status": "Sem. 19",
-      "time": "20:15"
-    },
-    {
-      "date": "17/05/2027",
       "home": "inar",
       "away": "raia",
       "status": "Sem. 19",
       "time": null
+    },
+    {
+      "date": "17/05/2027",
+      "home": "oss",
+      "away": "neui",
+      "status": "Sem. 19",
+      "time": "20:15"
     },
     {
       "date": "19/05/2027",
@@ -1846,11 +1871,11 @@
     {
       "rank": 3,
       "team": "smas",
-      "elo": 1532.3,
-      "movement": 39.7,
-      "record": "2-1",
-      "power": 61.2,
-      "calendar": "V vs Marvels",
+      "elo": 1546.4,
+      "movement": 14.1,
+      "record": "3-1",
+      "power": 66.0,
+      "calendar": "V x3",
       "diffClass": "diff-easy"
     },
     {
@@ -1885,16 +1910,6 @@
     },
     {
       "rank": 7,
-      "team": "inar",
-      "elo": 1471.5,
-      "movement": -28.0,
-      "record": "2-2",
-      "power": 36.8,
-      "calendar": "D vs Cret'1",
-      "diffClass": "diff-hard"
-    },
-    {
-      "rank": 8,
       "team": "cret",
       "elo": 1470.1,
       "movement": 28.0,
@@ -1904,13 +1919,23 @@
       "diffClass": "diff-easy"
     },
     {
-      "rank": 9,
+      "rank": 8,
       "team": "neui",
       "elo": 1459.5,
       "movement": -27.3,
       "record": "1-4",
       "power": 31.2,
       "calendar": "D vs Ivry",
+      "diffClass": "diff-hard"
+    },
+    {
+      "rank": 9,
+      "team": "inar",
+      "elo": 1457.4,
+      "movement": -14.1,
+      "record": "2-3",
+      "power": 30.3,
+      "calendar": "D x3",
       "diffClass": "diff-hard"
     },
     {
@@ -1961,6 +1986,21 @@
       1550.8,
       1530.4
     ],
+    "inar": [
+      1500,
+      1518.9,
+      1541.1,
+      1499.5,
+      1471.5,
+      1457.4
+    ],
+    "smas": [
+      1500,
+      1472.0,
+      1492.6,
+      1532.3,
+      1546.4
+    ],
     "neui": [
       1500,
       1481.1,
@@ -1969,13 +2009,6 @@
       1486.8,
       1459.5
     ],
-    "inar": [
-      1500,
-      1518.9,
-      1541.1,
-      1499.5,
-      1471.5
-    ],
     "oss": [
       1500,
       1531.6,
@@ -1983,12 +2016,6 @@
       1488.9,
       1469.3,
       1443.3
-    ],
-    "smas": [
-      1500,
-      1472.0,
-      1492.6,
-      1532.3
     ],
     "raia": [
       1500,
@@ -2052,6 +2079,27 @@
         ],
         "rank": 3
       },
+      "inar": {
+        "points": [
+          0,
+          3,
+          6,
+          7,
+          9,
+          11
+        ],
+        "rank": 4
+      },
+      "smas": {
+        "points": [
+          0,
+          1,
+          4,
+          7,
+          10
+        ],
+        "rank": 5
+      },
       "neui": {
         "points": [
           0,
@@ -2061,17 +2109,7 @@
           9,
           10
         ],
-        "rank": 4
-      },
-      "inar": {
-        "points": [
-          0,
-          3,
-          6,
-          7,
-          9
-        ],
-        "rank": 5
+        "rank": 6
       },
       "oss": {
         "points": [
@@ -2081,15 +2119,6 @@
           7,
           8,
           9
-        ],
-        "rank": 6
-      },
-      "smas": {
-        "points": [
-          0,
-          1,
-          4,
-          7
         ],
         "rank": 7
       },
