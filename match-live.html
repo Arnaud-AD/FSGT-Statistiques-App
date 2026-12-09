@@ -814,7 +814,8 @@
                 rel: 0,
                 fs: 1,
                 iv_load_policy: 3,
-                disablekb: 1
+                disablekb: 1,
+                cc_load_policy: 0   // V29.99 : pas de sous-titres (souvent ignoré seul, voir ytDisableCaptions)
             };
 
             // Si playlist, charger via listType/list
@@ -828,7 +829,8 @@
                 playerVars: playerVars,
                 events: {
                     onReady: onYTPlayerReady,
-                    onStateChange: onYTStateChange
+                    onStateChange: onYTStateChange,
+                    onApiChange: onYTApiChange
                 }
             };
 
@@ -840,13 +842,38 @@
             ytPlayer = new YT.Player('youtubePlayer', opts);
         }
 
+        // V29.99 : YouTube active parfois les sous-titres auto par défaut (réglage du compte
+        // ou choix de YouTube) et ignore cc_load_policy=0. On décharge le module captions
+        // à chaque chargement / lecture de vidéo, pour qu'ils soient toujours coupés en stat.
+        function ytDisableCaptions() {
+            if (!ytPlayer || typeof ytPlayer.unloadModule !== 'function') return;
+            try {
+                ytPlayer.setOption('captions', 'track', {});
+                ytPlayer.unloadModule('captions');
+                ytPlayer.unloadModule('cc');
+            } catch (e) { /* module absent : rien à faire */ }
+        }
+
+        // Le module captions vient d'être chargé : on ne le coupe que s'il est présent
+        // (évite une boucle unloadModule → onApiChange → unloadModule).
+        function onYTApiChange() {
+            if (!ytPlayer || typeof ytPlayer.getOptions !== 'function') return;
+            const mods = ytPlayer.getOptions() || [];
+            if (mods.includes('captions') || mods.includes('cc')) ytDisableCaptions();
+        }
+
         function onYTPlayerReady(event) {
             ytReady = true;
+            ytDisableCaptions();
             updateYTTimeDisplay();
             ytTimeInterval = setInterval(updateYTTimeDisplay, 500);
         }
 
         function onYTStateChange(event) {
+            // V29.99 : le module captions se charge au démarrage de la lecture → le recouper
+            if (event.data === YT.PlayerState.PLAYING || event.data === YT.PlayerState.BUFFERING) {
+                ytDisableCaptions();
+            }
             const iconEl = document.getElementById('ytPlayPauseIcon');
             if (!iconEl) return;
             if (event.data === YT.PlayerState.PLAYING) {
