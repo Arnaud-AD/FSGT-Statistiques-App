@@ -1858,6 +1858,14 @@ WorkflowEngine.registerPhase('pass', {
 
             // Le passeur ne peut pas attaquer sa propre passe (double touche).
             // Zone Pointu → le Passeur prend sa place ; autre zone → choix manuel.
+            // V30.00 : la zone droite affiche le Passeur quand le Pointu était le passeur auto
+            // (le Passeur venait de défendre). Si on a choisi un autre passeur (ex. Centre),
+            // l'attaquant de la zone droite est le Pointu, pas le Passeur.
+            const pointu = getPlayerByRole(team, 'Pointu');
+            if (attackerRole === 'Passeur' && pointu && pointu !== selectedPasser) {
+                attackerPlayer = pointu;
+            }
+
             let needManualAttacker = false;
             if (attackerPlayer && attackerPlayer === selectedPasser) {
                 if (attackerRole === 'Pointu' && passeur && passeur !== selectedPasser) {

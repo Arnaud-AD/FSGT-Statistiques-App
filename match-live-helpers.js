@@ -1149,6 +1149,14 @@ function updateOverrideVisuals() {
     const phaseLabel = highlightEl ? highlightEl.textContent : '';
 
     updatePhaseIndicatorWithPlayer(effectivePlayer, role, phaseLabel);
+
+    // V30.00 : en phase passe, les zones d'attaque suivent le passeur choisi.
+    // Ex. le Passeur défend → passe auto au Pointu (zone droite = Passeur) ; si on choisit
+    // le Centre comme passeur, la zone droite doit redevenir le Pointu.
+    if (gameState.phase === 'pass' && effectivePlayer) {
+        const passeur = getPlayerByRole(team, 'Passeur');
+        showAttackZones(team, effectivePlayer !== passeur ? effectivePlayer : null);
+    }
 }
 
 // Helper défense unifié : remplace le pattern if/else renderDefenseZonesOnly/renderPlayerSelection
