@@ -3293,6 +3293,64 @@ const StatsAggregator = {
         });
     },
 
+    // V30.01 : efficacite attendue de l'attaque apres une passe, selon sa note (kills - fautes par passe,
+    // mesuree sur les 5 300 passes de passeur de la ligue, saisons 2024-25 a 2026-27).
+    PASS_OUTCOME_EXPECTED: { 4: 0.29, 3: 0.21, 2: 0.16, 1: 0.07, fp: 0 },
+
+    // V30.01 : resultat des passes d'un set. Pour chaque passe notee : +1 si l'attaque qui suit est
+    // gagnante, -1 si elle est fautive ou contree, 0 sinon (attaque defendue, relance, pas d'attaque),
+    // moins ce que la note de la passe laissait attendre. Retourne { joueur: { n, d } }.
+    // pointFilter(pointIndex) optionnel : ne garder que certains points (intervalles de poste).
+    computeSetPassOutcomes(set, teamKey, pointFilter) {
+        var res = {};
+        if (!set || typeof StatsVisuellesView === 'undefined' || typeof PassAttackAnalyzer === 'undefined') return res;
+        var EXP = this.PASS_OUTCOME_EXPECTED;
+        var oppKey = teamKey === 'home' ? 'away' : 'home';
+        (set.points || []).forEach(function(point, pi) {
+            if (pointFilter && !pointFilter(pi)) return;
+            var rally = point && point.rally;
+            if (!rally) return;
+            var cameraSide = PassAttackAnalyzer._effectiveCameraSide(set, pi);
+            for (var i = 0; i < rally.length; i++) {
+                var a = rally[i];
+                if (a.type !== 'pass' || a.team !== teamKey || !a.player) continue;
+                if (a.passType === 'relance' || a.isDirectReturn) continue;
+                var grade;
+                if (!a.endPos || a.endPos.courtSide === 'net') grade = 'fp';
+                else {
+                    grade = StatsVisuellesView._passScore(a, rally, i, cameraSide) || 0;
+                    if (grade < 1 || grade > 4) continue; // passe non notee
+                }
+                var val = 0;
+                for (var j = i + 1; j < rally.length; j++) {
+                    var b = rally[j];
+                    if (b.team === teamKey && b.type === 'attack') {
+                        if (b.attackType === 'relance') break;
+                        if (b.result === 'point' || b.result === 'bloc_out') val = 1;
+                        else if (b.result === 'blocked' || b.result === 'fault_net' || b.result === 'out' || b.attackType === 'faute') val = -1;
+                        else if (b.result === 'defended') {
+                            var o = PassAttackAnalyzer._analyzeAfterDefended(rally, j, oppKey);
+                            val = o === 'continued' ? 0 : (o === 'blocked' ? -1 : 1);
+                        }
+                        break;
+                    }
+                    if (b.team !== teamKey && b.type !== 'block') break;
+                }
+                var r = res[a.player] || (res[a.player] = { n: 0, d: 0 });
+                r.n++;
+                r.d += val - EXP[grade];
+            }
+        });
+        return res;
+    },
+
+    _addPassOutcome(target, out) {
+        if (!out || !out.n) return;
+        if (!target.pass.out) target.pass.out = { n: 0, d: 0 };
+        target.pass.out.n += out.n;
+        target.pass.out.d += out.d;
+    },
+
     aggregateStats(setsData, teamKey, validPlayers) {
         // V20.287 : reparer les stats manquantes depuis les rallies avant aggregation
         setsData.forEach(function(s) {
@@ -3429,6 +3487,11 @@ const StatsAggregator = {
                 t.block.blcminus += (data.block?.blcminus || 0);
                 t.block.fblc += (data.block?.fblc || 0);
             }
+            // V30.01 : resultat des passes (bonus de l'axe passe)
+            var outcomes = StatsAggregator.computeSetPassOutcomes(s, teamKey);
+            Object.keys(outcomes).forEach(function(name) {
+                if (playerTotals[name]) StatsAggregator._addPassOutcome(playerTotals[name], outcomes[name]);
+            });
         });
         return playerTotals;
     },
@@ -3471,6 +3534,15 @@ const StatsAggregator = {
             var covered = 0;
             intervals.forEach(function(iv) { covered += Math.max(0, Math.min(iv.end, totalPoints) - iv.start); });
             merged._setsPlayed = (merged._setsPlayed || 0) + (totalPoints > 0 ? covered / totalPoints : 1);
+
+            // V30.01 : resultat des passes du joueur sur ses intervalles
+            var outc = self.computeSetPassOutcomes(set, teamKey, function(pi) {
+                for (var k = 0; k < intervals.length; k++) {
+                    if (pi >= intervals[k].start && pi < intervals[k].end) return true;
+                }
+                return false;
+            });
+            self._addPassOutcome(merged, outc[playerName]);
 
             // Optimisation : si intervalle couvre tout le set ET set.stats existe, lire directement
             if (intervals.length === 1 && intervals[0].start === 0 && intervals[0].end >= totalPoints
@@ -3545,6 +3617,7 @@ const StatsAggregator = {
         if (source.pass) {
             var tp = target.pass;
             var sp = source.pass;
+            StatsAggregator._addPassOutcome(target, sp.out); // V30.01
             ['tot', 'p4', 'p3', 'p2', 'p1', 'fp'].forEach(function(k) {
                 tp[k] = (tp[k] || 0) + (sp[k] || 0);
             });
@@ -3614,6 +3687,7 @@ const StatsAggregator = {
             }
             // Passe : champs plats + ventilation
             pKeys.forEach(function(k) { totals.pass[k] += (p.pass?.[k] || 0); });
+            if (p.pass) StatsAggregator._addPassOutcome(totals, p.pass.out); // V30.01
             ['passeur', 'autre'].forEach(function(pType) {
                 if (!p.pass?.[pType]) return;
                 pKeys.forEach(function(k) { totals.pass[pType][k] += (p.pass[pType][k] || 0); });
@@ -5979,6 +6053,7 @@ const BilanView = {
         if (source.pass) {
             var pKeys = ['tot', 'p4', 'p3', 'p2', 'p1', 'fp'];
             pKeys.forEach(function(k) { target.pass[k] += (source.pass[k] || 0); });
+            StatsAggregator._addPassOutcome(target, source.pass.out); // V30.01
             ['passeur', 'autre'].forEach(function(pType) {
                 if (!source.pass[pType]) return;
                 pKeys.forEach(function(k) { target.pass[pType][k] += (source.pass[pType][k] || 0); });
@@ -6257,6 +6332,13 @@ const BilanView = {
         var pasRated = (pas.p4 || 0) + (pas.p3 || 0) + (pas.p2 || 0) + (pas.p1 || 0) + (pas.fp || 0);
         if (pasRated > 0) {
             var passeRaw = (pas.p4 * 100 + pas.p3 * 60 + pas.p2 * 30 + pas.p1 * 10) / pasRated;
+            // V30.01 : passe jugee aussi par son resultat. La note P4-P1 ne voit que l'endroit ou tombe
+            // la passe (ni hauteur, ni vitesse, ni choix du cote). On ajoute l'ecart entre l'efficacite
+            // reelle des attaques qui suivent et celle que les notes laissaient attendre (moyenne ligue),
+            // en points de %, amorti par le volume : bonus = 100 x ecart / (passes + 100).
+            if (pas.out && pas.out.n > 0) {
+                passeRaw += 100 * pas.out.d / (pas.out.n + 100);
+            }
             if (role && role !== 'Passeur') {
                 passeRaw = Math.min(passeRaw, 80); // Non-passeur plafonne a 80
             }
