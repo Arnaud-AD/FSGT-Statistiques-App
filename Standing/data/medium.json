@@ -5,10 +5,10 @@
     "name": "Medium",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/3",
-    "lastUpdated": "2026-12-09T01:24:00",
+    "lastUpdated": "2026-12-10T05:49:07",
     "teamCount": 8,
-    "matchesPlayed": 18,
-    "matchesUpcoming": 38
+    "matchesPlayed": 19,
+    "matchesUpcoming": 37
   },
   "teams": {
     "agen": {
@@ -21,34 +21,34 @@
       "short": "RH",
       "color": "#3498db"
     },
+    "mars": {
+      "name": "Les Marsupilamyyy",
+      "short": "MA",
+      "color": "#2ecc71"
+    },
     "bats": {
       "name": "Batstreet Back",
       "short": "BB",
-      "color": "#2ecc71"
+      "color": "#f39c12"
     },
     "mort": {
       "name": "Morts de Soif",
       "short": "MS",
-      "color": "#f39c12"
+      "color": "#9b59b6"
     },
     "tigr": {
       "name": "Les Tigres & Gorilles",
       "short": "T&",
-      "color": "#9b59b6"
-    },
-    "mars": {
-      "name": "Les Marsupilamyyy",
-      "short": "MA",
       "color": "#1abc9c"
-    },
-    "boit": {
-      "name": "Boîte de 4",
-      "short": "B4",
-      "color": "#e67e22"
     },
     "ryoi": {
       "name": "RYŌIKI TENKAI",
       "short": "RT",
+      "color": "#e67e22"
+    },
+    "boit": {
+      "name": "Boîte de 4",
+      "short": "B4",
       "color": "#f1c40f"
     }
   },
@@ -123,6 +123,40 @@
     },
     {
       "rank": 3,
+      "team": "mars",
+      "mj": 6,
+      "g": 3,
+      "p": 3,
+      "setPlus": 11,
+      "setMinus": 12,
+      "ds": -1,
+      "coefSet": "0.92",
+      "ptsPlus": 515,
+      "ptsMinus": 482,
+      "dp": "+33",
+      "coefPts": "1.07",
+      "pts": 12,
+      "formAller": [
+        "L",
+        "L",
+        "W",
+        "W",
+        "D",
+        "W",
+        "D"
+      ],
+      "formRetour": [
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "L"
+      ]
+    },
+    {
+      "rank": 4,
       "team": "bats",
       "mj": 4,
       "g": 3,
@@ -156,7 +190,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "team": "mort",
       "mj": 5,
       "g": 2,
@@ -190,7 +224,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "team": "tigr",
       "mj": 4,
       "g": 2,
@@ -224,27 +258,27 @@
       ]
     },
     {
-      "rank": 6,
-      "team": "mars",
-      "mj": 5,
-      "g": 2,
-      "p": 3,
-      "setPlus": 8,
-      "setMinus": 11,
-      "ds": -3,
-      "coefSet": "0.73",
-      "ptsPlus": 428,
-      "ptsMinus": 420,
-      "dp": "+8",
-      "coefPts": "1.02",
-      "pts": 9,
+      "rank": 7,
+      "team": "ryoi",
+      "mj": 3,
+      "g": 1,
+      "p": 2,
+      "setPlus": 4,
+      "setMinus": 8,
+      "ds": -4,
+      "coefSet": "0.50",
+      "ptsPlus": 241,
+      "ptsMinus": 275,
+      "dp": "-34",
+      "coefPts": "0.88",
+      "pts": 5,
       "formAller": [
-        "L",
-        "L",
-        "W",
-        "D",
         "D",
         "W",
+        "D",
+        "L",
+        "L",
+        "D",
         "D"
       ],
       "formRetour": [
@@ -254,11 +288,11 @@
         "D",
         "D",
         "D",
-        "L"
+        "P"
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "team": "boit",
       "mj": 5,
       "g": 0,
@@ -290,43 +324,41 @@
         "D",
         "P"
       ]
-    },
-    {
-      "rank": 8,
-      "team": "ryoi",
-      "mj": 2,
-      "g": 1,
-      "p": 1,
-      "setPlus": 3,
-      "setMinus": 5,
-      "ds": -2,
-      "coefSet": "0.60",
-      "ptsPlus": 179,
-      "ptsMinus": 188,
-      "dp": "-9",
-      "coefPts": "0.95",
-      "pts": 4,
-      "formAller": [
-        "D",
-        "W",
-        "D",
-        "D",
-        "L",
-        "D",
-        "D"
-      ],
-      "formRetour": [
-        "D",
-        "D",
-        "D",
-        "D",
-        "D",
-        "D",
-        "P"
-      ]
     }
   ],
   "matchesPlayed": [
+    {
+      "date": "09/12/2026",
+      "home": "ryoi",
+      "away": "mars",
+      "scoreHome": 1,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          7,
+          25
+        ],
+        [
+          17,
+          25
+        ],
+        [
+          25,
+          12
+        ],
+        [
+          13,
+          25
+        ]
+      ],
+      "total": [
+        62,
+        87
+      ]
+    },
     {
       "date": "08/12/2026",
       "home": "tigr",
@@ -465,38 +497,6 @@
     },
     {
       "date": "02/12/2026",
-      "home": "boit",
-      "away": "bats",
-      "scoreHome": 1,
-      "scoreAway": 3,
-      "homeWin": false,
-      "status": "Terminé",
-      "time": "20:30",
-      "sets": [
-        [
-          25,
-          23
-        ],
-        [
-          19,
-          25
-        ],
-        [
-          17,
-          25
-        ],
-        [
-          15,
-          25
-        ]
-      ],
-      "total": [
-        76,
-        98
-      ]
-    },
-    {
-      "date": "02/12/2026",
       "home": "mars",
       "away": "tigr",
       "scoreHome": 1,
@@ -525,6 +525,38 @@
       "total": [
         90,
         89
+      ]
+    },
+    {
+      "date": "02/12/2026",
+      "home": "boit",
+      "away": "bats",
+      "scoreHome": 1,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:30",
+      "sets": [
+        [
+          25,
+          23
+        ],
+        [
+          19,
+          25
+        ],
+        [
+          17,
+          25
+        ],
+        [
+          15,
+          25
+        ]
+      ],
+      "total": [
+        76,
+        98
       ]
     },
     {
@@ -901,13 +933,6 @@
       "time": "20:45"
     },
     {
-      "date": "09/12/2026",
-      "home": "ryoi",
-      "away": "mars",
-      "status": "Reporté",
-      "time": "20:00"
-    },
-    {
       "date": "15/12/2026",
       "home": "ryoi",
       "away": "boit",
@@ -923,17 +948,17 @@
     },
     {
       "date": "06/01/2027",
-      "home": "ryoi",
-      "away": "bats",
-      "status": "Reporté",
-      "time": "20:00"
-    },
-    {
-      "date": "06/01/2027",
       "home": "mort",
       "away": "mars",
       "status": "Reporté",
       "time": "20:45"
+    },
+    {
+      "date": "06/01/2027",
+      "home": "ryoi",
+      "away": "bats",
+      "status": "Reporté",
+      "time": "20:00"
     },
     {
       "date": "06/01/2027",
@@ -1042,17 +1067,17 @@
     },
     {
       "date": "17/03/2027",
-      "home": "ryoi",
-      "away": "mort",
-      "status": "Reporté",
-      "time": "20:00"
-    },
-    {
-      "date": "17/03/2027",
       "home": "boit",
       "away": "mars",
       "status": "Reporté",
       "time": "20:30"
+    },
+    {
+      "date": "17/03/2027",
+      "home": "ryoi",
+      "away": "mort",
+      "status": "Reporté",
+      "time": "20:00"
     },
     {
       "date": "30/03/2027",
@@ -1126,17 +1151,17 @@
     },
     {
       "date": "28/04/2027",
-      "home": "mort",
-      "away": "bats",
-      "status": "Reporté",
-      "time": "20:45"
-    },
-    {
-      "date": "28/04/2027",
       "home": "ryoi",
       "away": "mars",
       "status": "Reporté",
       "time": "20:00"
+    },
+    {
+      "date": "28/04/2027",
+      "home": "mort",
+      "away": "bats",
+      "status": "Reporté",
+      "time": "20:45"
     },
     {
       "date": "11/05/2027",
@@ -1203,13 +1228,13 @@
     },
     {
       "rank": 5,
-      "team": "ryoi",
-      "elo": 1494.6,
-      "movement": -22.5,
-      "record": "1-1",
-      "power": 48.1,
-      "calendar": "D vs Agent",
-      "diffClass": "diff-hard"
+      "team": "mars",
+      "elo": 1516.5,
+      "movement": 33.6,
+      "record": "3-3",
+      "power": 59.6,
+      "calendar": "V vs RYŌIKI",
+      "diffClass": "diff-easy"
     },
     {
       "rank": 6,
@@ -1223,13 +1248,13 @@
     },
     {
       "rank": 7,
-      "team": "mars",
-      "elo": 1482.9,
-      "movement": 27.9,
-      "record": "2-3",
-      "power": 44.0,
-      "calendar": "V vs Les",
-      "diffClass": "diff-easy"
+      "team": "ryoi",
+      "elo": 1461.0,
+      "movement": -33.6,
+      "record": "1-2",
+      "power": 36.3,
+      "calendar": "D vs Les",
+      "diffClass": "diff-hard"
     },
     {
       "rank": 8,
@@ -1261,6 +1286,15 @@
       1549.8,
       1522.0
     ],
+    "mars": [
+      1500,
+      1470.0,
+      1446.3,
+      1483.6,
+      1455.0,
+      1482.9,
+      1516.5
+    ],
     "bats": [
       1500,
       1530.0,
@@ -1283,13 +1317,11 @@
       1544.2,
       1522.8
     ],
-    "mars": [
+    "ryoi": [
       1500,
-      1470.0,
-      1446.3,
-      1483.6,
-      1455.0,
-      1482.9
+      1517.2,
+      1494.6,
+      1461.0
     ],
     "boit": [
       1500,
@@ -1298,11 +1330,6 @@
       1403.6,
       1378.7,
       1357.8
-    ],
-    "ryoi": [
-      1500,
-      1517.2,
-      1494.6
     ]
   },
   "evolutionData": {
@@ -1330,6 +1357,18 @@
         ],
         "rank": 2
       },
+      "mars": {
+        "points": [
+          0,
+          1,
+          2,
+          5,
+          6,
+          9,
+          12
+        ],
+        "rank": 3
+      },
       "bats": {
         "points": [
           0,
@@ -1338,7 +1377,7 @@
           8,
           11
         ],
-        "rank": 3
+        "rank": 4
       },
       "mort": {
         "points": [
@@ -1349,7 +1388,7 @@
           9,
           10
         ],
-        "rank": 4
+        "rank": 5
       },
       "tigr": {
         "points": [
@@ -1359,18 +1398,16 @@
           7,
           9
         ],
-        "rank": 5
+        "rank": 6
       },
-      "mars": {
+      "ryoi": {
         "points": [
           0,
-          1,
-          2,
-          5,
-          6,
-          9
+          3,
+          4,
+          5
         ],
-        "rank": 6
+        "rank": 7
       },
       "boit": {
         "points": [
@@ -1380,14 +1417,6 @@
           3,
           4,
           5
-        ],
-        "rank": 7
-      },
-      "ryoi": {
-        "points": [
-          0,
-          3,
-          4
         ],
         "rank": 8
       }

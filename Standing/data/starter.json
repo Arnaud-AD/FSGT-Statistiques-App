@@ -5,10 +5,10 @@
     "name": "Starter",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/17",
-    "lastUpdated": "2026-12-09T01:24:22",
+    "lastUpdated": "2026-12-10T05:49:28",
     "teamCount": 8,
-    "matchesPlayed": 18,
-    "matchesUpcoming": 38
+    "matchesPlayed": 19,
+    "matchesUpcoming": 37
   },
   "teams": {
     "clod": {
@@ -21,14 +21,14 @@
       "short": "FF",
       "color": "#3498db"
     },
-    "krok": {
-      "name": "Krokeur Squad",
-      "short": "KS",
-      "color": "#2ecc71"
-    },
     "bler": {
       "name": "Les blérots",
       "short": "BL",
+      "color": "#2ecc71"
+    },
+    "krok": {
+      "name": "Krokeur Squad",
+      "short": "KS",
       "color": "#f39c12"
     },
     "file": {
@@ -90,25 +90,25 @@
     {
       "rank": 2,
       "team": "futs",
-      "mj": 4,
-      "g": 3,
+      "mj": 5,
+      "g": 4,
       "p": 1,
-      "setPlus": 11,
+      "setPlus": 14,
       "setMinus": 2,
-      "ds": 9,
-      "coefSet": "5.50",
-      "ptsPlus": 309,
-      "ptsMinus": 249,
-      "dp": "+60",
+      "ds": 12,
+      "coefSet": "7.00",
+      "ptsPlus": 384,
+      "ptsMinus": 310,
+      "dp": "+74",
       "coefPts": "1.24",
-      "pts": 11,
+      "pts": 14,
       "formAller": [
         "C",
         "W",
         "W",
         "W",
         "D",
-        "P",
+        "W",
         "P"
       ],
       "formRetour": [
@@ -123,6 +123,40 @@
     },
     {
       "rank": 3,
+      "team": "bler",
+      "mj": 6,
+      "g": 2,
+      "p": 4,
+      "setPlus": 9,
+      "setMinus": 14,
+      "ds": -5,
+      "coefSet": "0.64",
+      "ptsPlus": 494,
+      "ptsMinus": 520,
+      "dp": "-26",
+      "coefPts": "0.95",
+      "pts": 11,
+      "formAller": [
+        "L",
+        "W",
+        "W",
+        "L",
+        "C",
+        "L",
+        "P"
+      ],
+      "formRetour": [
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    {
+      "rank": 4,
       "team": "krok",
       "mj": 4,
       "g": 3,
@@ -142,40 +176,6 @@
         "W",
         "D",
         "W",
-        "P",
-        "P"
-      ],
-      "formRetour": [
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ]
-    },
-    {
-      "rank": 4,
-      "team": "bler",
-      "mj": 5,
-      "g": 2,
-      "p": 3,
-      "setPlus": 9,
-      "setMinus": 11,
-      "ds": -2,
-      "coefSet": "0.82",
-      "ptsPlus": 433,
-      "ptsMinus": 445,
-      "dp": "-12",
-      "coefPts": "0.97",
-      "pts": 10,
-      "formAller": [
-        "L",
-        "W",
-        "W",
-        "L",
-        "C",
         "P",
         "P"
       ],
@@ -327,6 +327,34 @@
     }
   ],
   "matchesPlayed": [
+    {
+      "date": "09/12/2026",
+      "home": "futs",
+      "away": "bler",
+      "scoreHome": 3,
+      "scoreAway": 0,
+      "homeWin": true,
+      "status": "Terminé",
+      "time": "20:45",
+      "sets": [
+        [
+          25,
+          20
+        ],
+        [
+          25,
+          21
+        ],
+        [
+          25,
+          20
+        ]
+      ],
+      "total": [
+        75,
+        61
+      ]
+    },
     {
       "date": "04/12/2026",
       "home": "choi",
@@ -517,38 +545,6 @@
     },
     {
       "date": "13/11/2026",
-      "home": "file",
-      "away": "krok",
-      "scoreHome": 2,
-      "scoreAway": 2,
-      "homeWin": false,
-      "status": "Krokeur pts",
-      "time": "20:30",
-      "sets": [
-        [
-          25,
-          19
-        ],
-        [
-          18,
-          25
-        ],
-        [
-          19,
-          25
-        ],
-        [
-          19,
-          15
-        ]
-      ],
-      "total": [
-        81,
-        84
-      ]
-    },
-    {
-      "date": "13/11/2026",
       "home": "choi",
       "away": "bler",
       "scoreHome": 1,
@@ -577,6 +573,38 @@
       "total": [
         76,
         91
+      ]
+    },
+    {
+      "date": "13/11/2026",
+      "home": "file",
+      "away": "krok",
+      "scoreHome": 2,
+      "scoreAway": 2,
+      "homeWin": false,
+      "status": "Krokeur pts",
+      "time": "20:30",
+      "sets": [
+        [
+          25,
+          19
+        ],
+        [
+          18,
+          25
+        ],
+        [
+          19,
+          25
+        ],
+        [
+          19,
+          15
+        ]
+      ],
+      "total": [
+        81,
+        84
       ]
     },
     {
@@ -765,34 +793,6 @@
     },
     {
       "date": "14/10/2026",
-      "home": "choi",
-      "away": "krok",
-      "scoreHome": 0,
-      "scoreAway": 3,
-      "homeWin": false,
-      "status": "Terminé",
-      "time": "20:00",
-      "sets": [
-        [
-          16,
-          25
-        ],
-        [
-          17,
-          25
-        ],
-        [
-          17,
-          25
-        ]
-      ],
-      "total": [
-        50,
-        75
-      ]
-    },
-    {
-      "date": "14/10/2026",
       "home": "gold",
       "away": "bler",
       "scoreHome": 3,
@@ -817,6 +817,34 @@
       "total": [
         75,
         57
+      ]
+    },
+    {
+      "date": "14/10/2026",
+      "home": "choi",
+      "away": "krok",
+      "scoreHome": 0,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          16,
+          25
+        ],
+        [
+          17,
+          25
+        ],
+        [
+          17,
+          25
+        ]
+      ],
+      "total": [
+        50,
+        75
       ]
     },
     {
@@ -885,13 +913,6 @@
     }
   ],
   "matchesUpcoming": [
-    {
-      "date": "09/12/2026",
-      "home": "futs",
-      "away": "bler",
-      "status": "Sem. 6",
-      "time": "20:45"
-    },
     {
       "date": "10/12/2026",
       "home": "krok",
@@ -1155,22 +1176,22 @@
   "prTeams": [
     {
       "rank": 1,
-      "team": "clod",
-      "elo": 1596.5,
-      "movement": 10.2,
-      "record": "5-0",
+      "team": "futs",
+      "elo": 1603.6,
+      "movement": 21.1,
+      "record": "4-1",
       "power": 100.0,
-      "calendar": "V x5",
+      "calendar": "V x4",
       "diffClass": "diff-easy"
     },
     {
       "rank": 2,
-      "team": "futs",
-      "elo": 1582.5,
-      "movement": 23.8,
-      "record": "3-1",
-      "power": 92.7,
-      "calendar": "V x3",
+      "team": "clod",
+      "elo": 1596.5,
+      "movement": 10.2,
+      "record": "5-0",
+      "power": 96.6,
+      "calendar": "V x5",
       "diffClass": "diff-easy"
     },
     {
@@ -1179,7 +1200,7 @@
       "elo": 1543.5,
       "movement": 17.9,
       "record": "3-1",
-      "power": 72.5,
+      "power": 71.0,
       "calendar": "V vs Les",
       "diffClass": "diff-easy"
     },
@@ -1189,7 +1210,7 @@
       "elo": 1515.0,
       "movement": 26.7,
       "record": "2-2",
-      "power": 57.8,
+      "power": 57.2,
       "calendar": "V vs Les",
       "diffClass": "diff-easy"
     },
@@ -1206,11 +1227,11 @@
     {
       "rank": 6,
       "team": "bler",
-      "elo": 1481.0,
-      "movement": -17.9,
-      "record": "2-3",
-      "power": 42.6,
-      "calendar": "D vs Krokeur",
+      "elo": 1459.9,
+      "movement": -21.1,
+      "record": "2-4",
+      "power": 34.3,
+      "calendar": "D x3",
       "diffClass": "diff-hard"
     },
     {
@@ -1249,14 +1270,8 @@
       1484.1,
       1525.6,
       1558.7,
-      1582.5
-    ],
-    "krok": [
-      1500,
-      1539.1,
-      1506.5,
-      1525.6,
-      1543.5
+      1582.5,
+      1603.6
     ],
     "bler": [
       1500,
@@ -1264,7 +1279,15 @@
       1501.1,
       1525.6,
       1498.9,
-      1481.0
+      1481.0,
+      1459.9
+    ],
+    "krok": [
+      1500,
+      1539.1,
+      1506.5,
+      1525.6,
+      1543.5
     ],
     "file": [
       1500,
@@ -1316,19 +1339,10 @@
           2,
           5,
           8,
-          11
+          11,
+          14
         ],
         "rank": 2
-      },
-      "krok": {
-        "points": [
-          0,
-          3,
-          4,
-          7,
-          10
-        ],
-        "rank": 3
       },
       "bler": {
         "points": [
@@ -1337,6 +1351,17 @@
           4,
           7,
           8,
+          10,
+          11
+        ],
+        "rank": 3
+      },
+      "krok": {
+        "points": [
+          0,
+          3,
+          4,
+          7,
           10
         ],
         "rank": 4

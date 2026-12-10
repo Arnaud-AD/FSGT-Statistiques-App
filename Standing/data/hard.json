@@ -5,7 +5,7 @@
     "name": "Hard",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/15",
-    "lastUpdated": "2026-12-09T01:23:49",
+    "lastUpdated": "2026-12-10T05:48:56",
     "teamCount": 9,
     "matchesPlayed": 19,
     "matchesUpcoming": 53
@@ -259,7 +259,7 @@
         "C",
         "L",
         "C",
-        "P",
+        "D",
         "P",
         "P"
       ],
@@ -366,7 +366,7 @@
         "L",
         "L",
         "L",
-        "P",
+        "D",
         "P",
         "P",
         "P"
@@ -986,13 +986,6 @@
       "time": "20:00"
     },
     {
-      "date": "11/12/2026",
-      "home": "rhin",
-      "away": "star",
-      "status": "Sem. 6",
-      "time": "20:30"
-    },
-    {
       "date": "04/01/2027",
       "home": "pyth",
       "away": "rhin",
@@ -1089,6 +1082,13 @@
       "away": "star",
       "status": "Reporté",
       "time": "20:00"
+    },
+    {
+      "date": "05/02/2027",
+      "home": "rhin",
+      "away": "star",
+      "status": "Reporté",
+      "time": "20:30"
     },
     {
       "date": "24/02/2027",
