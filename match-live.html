@@ -3048,9 +3048,22 @@
             initSetStats();
 
             // Parcourir tous les points enregistrés
+            // Tie-break : chaque point est rejoué avec le côté caméra en vigueur
+            // à ce point-là (avant/après le switch). Sinon la qualité de passe
+            // (zone + grille, qui dépendent du côté) est fausse pour les points
+            // joués avant le changement de côté.
             if (currentSet.points) {
-                for (const point of currentSet.points) {
-                    updateStatsFromRally(point.rally);
+                const originalSide = currentSet.cameraSide || 'home';
+                const switchAt = currentSet.cameraSwitchAtPointIndex;
+                try {
+                    currentSet.points.forEach((point, idx) => {
+                        cameraSide = (switchAt !== undefined && idx >= switchAt)
+                            ? (originalSide === 'home' ? 'away' : 'home')
+                            : originalSide;
+                        updateStatsFromRally(point.rally);
+                    });
+                } finally {
+                    refreshCameraSideFromState();
                 }
             }
 
