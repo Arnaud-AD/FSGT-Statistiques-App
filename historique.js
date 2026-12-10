@@ -10609,6 +10609,7 @@ const StatsVisuellesView = {
         // Collect points in pixel coords (already SVG coords = court-relative pixels)
         var startPts = [];
         var endPts = [];
+        var netPts = []; // attaques au filet : couche à part, avec sa propre échelle
         receptionTrajs.forEach(function(t) {
             if (t.startPos && (mode === 'start' || mode === 'both') && t.startCourtSide !== 'net') {
                 startPts.push({ x: (t.startPos.x + ox) * dpr, y: (t.startPos.y + oy) * dpr });
@@ -10616,13 +10617,23 @@ const StatsVisuellesView = {
             // Attaque au filet (faute filet ou bloquée) : point au filet, là où le bloc a eu lieu
             var netOk = t.type === 'attack' || t.type === 'relance';
             if (t.endPos && (mode === 'end' || mode === 'both') && (t.endCourtSide !== 'net' || netOk)) {
-                endPts.push({ x: (t.endPos.x + ox) * dpr, y: (t.endPos.y + oy) * dpr });
+                (t.endCourtSide === 'net' ? netPts : endPts).push({ x: (t.endPos.x + ox) * dpr, y: (t.endPos.y + oy) * dpr });
             }
         });
 
         // Tunable params — separate for 'both' vs 'single' modes
         var hmConf = (mode === 'both') ? this._hmBoth : this._hmSingle;
         var radius = Math.round(w * hmConf.radius * dpr);
+        var self = this;
+        // Chaque groupe de points a sa propre échelle de couleur (le filet n'écrase pas le terrain)
+        var drawGroups = function(c2d, cw, ch, groups) {
+            groups.forEach(function(g) {
+                if (!g.length) return;
+                var lyr = self._renderHeatLayer(cw, ch, g, radius);
+                self._colorizeLayerHeat(lyr);
+                c2d.drawImage(lyr.canvas, 0, 0);
+            });
+        };
 
         if (mode === 'both') {
             // Deux terrains côte à côte (même taille) : Départ sur le terrain d'origine,
@@ -10642,20 +10653,11 @@ const StatsVisuellesView = {
                 twin.style.top = canvas.style.top;
                 var tctx = twin.getContext('2d');
                 tctx.clearRect(0, 0, twin.width, twin.height);
-                if (endPts.length > 0) {
-                    var endLayer = this._renderHeatLayer(twin.width, twin.height, endPts, radius);
-                    this._colorizeLayerHeat(endLayer);
-                    tctx.drawImage(endLayer.canvas, 0, 0);
-                }
+                drawGroups(tctx, twin.width, twin.height, [endPts, netPts]);
             }
         } else {
             // Single layer: vibrant heatmap palette
-            var pts = mode === 'start' ? startPts : endPts;
-            if (pts.length > 0) {
-                var layer = this._renderHeatLayer(canvas.width, canvas.height, pts, radius);
-                this._colorizeLayerHeat(layer);
-                ctx.drawImage(layer.canvas, 0, 0);
-            }
+            drawGroups(ctx, canvas.width, canvas.height, mode === 'start' ? [startPts] : [endPts, netPts]);
         }
 
         ctx.restore();
