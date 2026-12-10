@@ -4,7 +4,7 @@
     "name": "Coupe Ginette",
     "season": "2026-2027",
     "format": "coupe",
-    "lastUpdated": "2026-12-09T01:24:44",
+    "lastUpdated": "2026-12-10T05:45:43",
     "teamCount": 64,
     "matchCount": 32,
     "forfeitCount": 2,
@@ -28,8 +28,8 @@
       "name": "Les Indécis",
       "division": "Ultimate",
       "divSlug": "ultimate",
-      "elo": 1973.4,
-      "delta": 5.4,
+      "elo": 1987.7,
+      "delta": 5.0,
       "record": "1-0",
       "wins": 1,
       "losses": 0,
@@ -42,7 +42,7 @@
           "opponent": "Oss 226",
           "result": "W",
           "score": "3-0",
-          "delta": 5.4
+          "delta": 5.0
         }
       ]
     },
@@ -56,7 +56,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 99.3,
+      "power": 97.5,
       "form": [
         "W"
       ],
@@ -79,7 +79,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 97.9,
+      "power": 96.2,
       "form": [
         "W"
       ],
@@ -102,7 +102,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 93.1,
+      "power": 91.4,
       "form": [
         "W"
       ],
@@ -125,7 +125,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 92.6,
+      "power": 90.9,
       "form": [
         "W"
       ],
@@ -148,7 +148,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 90.8,
+      "power": 89.2,
       "form": [
         "W"
       ],
@@ -171,7 +171,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 88.8,
+      "power": 87.2,
       "form": [
         "W"
       ],
@@ -194,7 +194,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 86.3,
+      "power": 84.7,
       "form": [
         "W"
       ],
@@ -217,7 +217,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 81.4,
+      "power": 79.9,
       "form": [
         "W"
       ],
@@ -232,29 +232,6 @@
     },
     {
       "rank": 10,
-      "name": "Bières et le loup",
-      "division": "Ultimate",
-      "divSlug": "ultimate",
-      "elo": 1826.3,
-      "delta": -19.3,
-      "record": "0-1",
-      "wins": 0,
-      "losses": 1,
-      "power": 81.1,
-      "form": [
-        "L"
-      ],
-      "matches": [
-        {
-          "opponent": "Nekutā",
-          "result": "L",
-          "score": "2-3",
-          "delta": -19.3
-        }
-      ]
-    },
-    {
-      "rank": 11,
       "name": "Olympe BB volley",
       "division": "Elite",
       "divSlug": "elite",
@@ -263,7 +240,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 80.8,
+      "power": 79.3,
       "form": [
         "W"
       ],
@@ -277,16 +254,16 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "name": "Nekutā",
       "division": "Elite",
       "divSlug": "elite",
-      "elo": 1821.9,
-      "delta": 19.3,
+      "elo": 1821.1,
+      "delta": 18.5,
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 80.5,
+      "power": 78.9,
       "form": [
         "W"
       ],
@@ -295,7 +272,30 @@
           "opponent": "Bières et le loup",
           "result": "W",
           "score": "3-2",
-          "delta": 19.3
+          "delta": 18.5
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "name": "Bières et le loup",
+      "division": "Ultimate",
+      "divSlug": "ultimate",
+      "elo": 1812.4,
+      "delta": -18.5,
+      "record": "0-1",
+      "wins": 0,
+      "losses": 1,
+      "power": 77.9,
+      "form": [
+        "L"
+      ],
+      "matches": [
+        {
+          "opponent": "Nekutā",
+          "result": "L",
+          "score": "2-3",
+          "delta": -18.5
         }
       ]
     },
@@ -309,7 +309,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 77.3,
+      "power": 75.9,
       "form": [
         "L"
       ],
@@ -332,7 +332,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 76.1,
+      "power": 74.7,
       "form": [
         "W"
       ],
@@ -355,7 +355,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 74.8,
+      "power": 73.5,
       "form": [
         "W"
       ],
@@ -378,7 +378,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 71.8,
+      "power": 70.5,
       "form": [
         "W"
       ],
@@ -401,7 +401,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 71.3,
+      "power": 70.1,
       "form": [
         "W"
       ],
@@ -424,7 +424,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 69.0,
+      "power": 67.7,
       "form": [
         "L"
       ],
@@ -447,7 +447,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 68.1,
+      "power": 66.8,
       "form": [
         "W"
       ],
@@ -470,7 +470,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 67.5,
+      "power": 66.3,
       "form": [
         "W"
       ],
@@ -493,7 +493,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 66.8,
+      "power": 65.6,
       "form": [
         "L"
       ],
@@ -516,7 +516,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 66.2,
+      "power": 65.0,
       "form": [
         "W"
       ],
@@ -539,7 +539,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 65.7,
+      "power": 64.5,
       "form": [
         "L"
       ],
@@ -562,7 +562,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 62.8,
+      "power": 61.7,
       "form": [
         "L"
       ],
@@ -585,7 +585,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 62.3,
+      "power": 61.2,
       "form": [
         "L"
       ],
@@ -608,7 +608,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 61.0,
+      "power": 59.9,
       "form": [
         "W"
       ],
@@ -631,7 +631,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 59.7,
+      "power": 58.6,
       "form": [
         "W"
       ],
@@ -654,7 +654,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 57.8,
+      "power": 56.7,
       "form": [
         "L"
       ],
@@ -677,7 +677,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 56.5,
+      "power": 55.5,
       "form": [
         "W"
       ],
@@ -700,7 +700,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 56.1,
+      "power": 55.1,
       "form": [
         "W"
       ],
@@ -723,7 +723,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 55.2,
+      "power": 54.2,
       "form": [
         "W"
       ],
@@ -746,7 +746,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 54.5,
+      "power": 53.5,
       "form": [
         "W"
       ],
@@ -769,7 +769,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 53.5,
+      "power": 52.6,
       "form": [
         "W"
       ],
@@ -792,7 +792,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 53.4,
+      "power": 52.4,
       "form": [
         "W"
       ],
@@ -815,7 +815,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 53.1,
+      "power": 52.1,
       "form": [
         "L"
       ],
@@ -838,7 +838,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 53.0,
+      "power": 52.0,
       "form": [
         "L"
       ],
@@ -861,7 +861,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 51.5,
+      "power": 50.5,
       "form": [
         "W"
       ],
@@ -884,7 +884,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 51.1,
+      "power": 50.2,
       "form": [
         "L"
       ],
@@ -907,7 +907,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 50.6,
+      "power": 49.7,
       "form": [
         "W"
       ],
@@ -925,12 +925,12 @@
       "name": "Oss 226",
       "division": "Or 6x6",
       "divSlug": "or6x6",
-      "elo": 1587.9,
-      "delta": -5.4,
+      "elo": 1588.3,
+      "delta": -5.0,
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 50.4,
+      "power": 49.5,
       "form": [
         "L"
       ],
@@ -939,7 +939,7 @@
           "opponent": "Les Indécis",
           "result": "L",
           "score": "0-3",
-          "delta": -5.4
+          "delta": -5.0
         }
       ]
     },
@@ -953,7 +953,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 49.2,
+      "power": 48.3,
       "form": [
         "L"
       ],
@@ -976,7 +976,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 43.1,
+      "power": 42.4,
       "form": [
         "L"
       ],
@@ -999,7 +999,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 40.1,
+      "power": 39.4,
       "form": [
         "W"
       ],
@@ -1022,7 +1022,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 39.0,
+      "power": 38.3,
       "form": [
         "W"
       ],
@@ -1045,7 +1045,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 36.4,
+      "power": 35.8,
       "form": [
         "L"
       ],
@@ -1068,7 +1068,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 33.7,
+      "power": 33.1,
       "form": [
         "W"
       ],
@@ -1091,7 +1091,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 33.7,
+      "power": 33.1,
       "form": [
         "L"
       ],
@@ -1114,7 +1114,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 33.5,
+      "power": 32.9,
       "form": [
         "L"
       ],
@@ -1137,7 +1137,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 32.4,
+      "power": 31.8,
       "form": [
         "L"
       ],
@@ -1160,7 +1160,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 30.5,
+      "power": 29.9,
       "form": [
         "L"
       ],
@@ -1183,7 +1183,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 27.6,
+      "power": 27.1,
       "form": [
         "L"
       ],
@@ -1206,7 +1206,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 26.4,
+      "power": 25.9,
       "form": [
         "L"
       ],
@@ -1229,7 +1229,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 26.3,
+      "power": 25.8,
       "form": [
         "L"
       ],
@@ -1252,7 +1252,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 26.1,
+      "power": 25.6,
       "form": [
         "L"
       ],
@@ -1275,7 +1275,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 24.0,
+      "power": 23.5,
       "form": [
         "L"
       ],
@@ -1298,7 +1298,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 20.7,
+      "power": 20.3,
       "form": [
         "L"
       ],
@@ -1321,7 +1321,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 20.1,
+      "power": 19.7,
       "form": [
         "L"
       ],
@@ -1344,7 +1344,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 14.5,
+      "power": 14.2,
       "form": [
         "L"
       ],
@@ -1367,7 +1367,7 @@
       "record": "1-0",
       "wins": 1,
       "losses": 0,
-      "power": 12.7,
+      "power": 12.5,
       "form": [
         "W"
       ],
@@ -1390,7 +1390,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 12.6,
+      "power": 12.4,
       "form": [
         "L"
       ],
@@ -1413,7 +1413,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 12.0,
+      "power": 11.8,
       "form": [
         "L"
       ],
@@ -1436,7 +1436,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 9.6,
+      "power": 9.5,
       "form": [
         "L"
       ],
@@ -1459,7 +1459,7 @@
       "record": "0-1",
       "wins": 0,
       "losses": 1,
-      "power": 5.3,
+      "power": 5.2,
       "form": [
         "L"
       ],
@@ -1501,7 +1501,7 @@
       "slug": "elite",
       "name": "Elite",
       "teams": 9,
-      "avgElo": 1811.8,
+      "avgElo": 1811.7,
       "maxElo": 1916.0,
       "minElo": 1706.5,
       "wins": 8,
@@ -1512,8 +1512,8 @@
       "slug": "ultimate",
       "name": "Ultimate",
       "teams": 8,
-      "avgElo": 1892.2,
-      "maxElo": 1973.4,
+      "avgElo": 1892.3,
+      "maxElo": 1987.7,
       "minElo": 1797.3,
       "wins": 6,
       "losses": 2,
@@ -1534,9 +1534,9 @@
       "slug": "or6x6",
       "name": "Or 6x6",
       "teams": 7,
-      "avgElo": 1637.7,
+      "avgElo": 1637.8,
       "maxElo": 1725.2,
-      "minElo": 1587.9,
+      "minElo": 1588.3,
       "wins": 4,
       "losses": 3,
       "winPct": 57.1
@@ -1778,8 +1778,8 @@
       "awayDivision": "or6x6",
       "winner": "Les Indécis",
       "forfeit": false,
-      "deltaHome": 5.4,
-      "deltaAway": -5.4,
+      "deltaHome": 5.0,
+      "deltaAway": -5.0,
       "date": "18/11/2026",
       "time": "20:45",
       "venue": "Gymnase de la Citadelle",
@@ -2366,8 +2366,8 @@
       "awayDivision": "ultimate",
       "winner": "Nekutā",
       "forfeit": false,
-      "deltaHome": 19.3,
-      "deltaAway": -19.3,
+      "deltaHome": 18.5,
+      "deltaAway": -18.5,
       "date": "19/11/2026",
       "time": "20:20",
       "venue": "Gymnase Georges Pompidou",
