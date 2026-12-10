@@ -10613,7 +10613,9 @@ const StatsVisuellesView = {
             if (t.startPos && (mode === 'start' || mode === 'both') && t.startCourtSide !== 'net') {
                 startPts.push({ x: (t.startPos.x + ox) * dpr, y: (t.startPos.y + oy) * dpr });
             }
-            if (t.endPos && (mode === 'end' || mode === 'both') && t.endCourtSide !== 'net') {
+            // Attaque au filet (faute filet ou bloquée) : point au filet, là où le bloc a eu lieu
+            var netOk = t.type === 'attack' || t.type === 'relance';
+            if (t.endPos && (mode === 'end' || mode === 'both') && (t.endCourtSide !== 'net' || netOk)) {
                 endPts.push({ x: (t.endPos.x + ox) * dpr, y: (t.endPos.y + oy) * dpr });
             }
         });
