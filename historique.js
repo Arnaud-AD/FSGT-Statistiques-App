@@ -6256,7 +6256,9 @@ const BilanView = {
         var pas = s.pass || {};
         var pasRated = (pas.p4 || 0) + (pas.p3 || 0) + (pas.p2 || 0) + (pas.p1 || 0) + (pas.fp || 0);
         if (pasRated > 0) {
-            var passeRaw = (pas.p4 * 100 + pas.p3 * 60 + pas.p2 * 30 + pas.p1 * 10) / pasRated;
+            // V30.01 : bareme P4 110 / P3 70 / P2 20 / P1 -20 / FP 0 (Arnaud, 2026-12-10). Recompense davantage la
+            // passe parfaite et punit vraiment la passe ratee (P1) ; la note reste plafonnee a 100 (clamp ci-dessous).
+            var passeRaw = (pas.p4 * 110 + pas.p3 * 70 + pas.p2 * 20 - pas.p1 * 20) / pasRated;
             if (role && role !== 'Passeur') {
                 passeRaw = Math.min(passeRaw, 80); // Non-passeur plafonne a 80
             }
