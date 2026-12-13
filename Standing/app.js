@@ -1026,6 +1026,11 @@ function renderGinetteMatches() {
         }
         return { ph: ph, ctx: { played: pick(GINETTE_CTX.played), upcoming: pick(GINETTE_CTX.upcoming), teams: GINETTE_CTX.teams } };
     });
+    // 🔥 sur un match du Tour 2 entre deux équipes qui ont gagné au Tour 1 (forfait compris)
+    var t1Winners = {};
+    GINETTE_CTX.played.forEach(function(m) {
+        if (m.round === 'Tour 1') t1Winners[m.homeWin ? m.home : m.away] = true;
+    });
     function body(x) {
         return buildMatchesTab(x.ctx, {
             idPrefix: 'ginette-' + x.ph.id + '-',
@@ -1033,6 +1038,12 @@ function renderGinetteMatches() {
             groupOf: function(m) {
                 var i = GINETTE_ROUND_ORDER.indexOf(m.round);
                 return i === -1 ? null : i;
+            },
+            badgeOf: function(m) {
+                if (m.round === 'Tour 2' && t1Winners[m.home] && t1Winners[m.away]) {
+                    return '<span class="clash-badge" title="Choc de gagnants du Tour 1">\uD83D\uDD25</span>';
+                }
+                return '';
             }
         });
     }

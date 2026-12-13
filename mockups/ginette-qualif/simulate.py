@@ -347,6 +347,7 @@ def main():
             if x["res"]:
                 o["played"] = True
                 o["score"] = "%d-%d" % (x["res"][0], x["res"][1])
+                o["hwin"] = bool(x["hwin"])
             match_out.append(o)
         jen_out = []
         for key in [(True, True), (True, False), (False, True), (False, False)]:
