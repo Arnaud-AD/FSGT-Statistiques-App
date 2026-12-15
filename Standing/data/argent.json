@@ -5,10 +5,10 @@
     "name": "Argent",
     "format": "6x6",
     "url": "https://volley-fsgt94.fr/championnat/5",
-    "lastUpdated": "2026-12-10T05:49:50",
+    "lastUpdated": "2026-12-15T23:57:25",
     "teamCount": 11,
-    "matchesPlayed": 28,
-    "matchesUpcoming": 82
+    "matchesPlayed": 29,
+    "matchesUpcoming": 81
   },
   "teams": {
     "go": {
@@ -271,25 +271,25 @@
     {
       "rank": 6,
       "team": "ball",
-      "mj": 5,
-      "g": 2,
+      "mj": 6,
+      "g": 3,
       "p": 3,
-      "setPlus": 10,
-      "setMinus": 9,
-      "ds": 1,
-      "coefSet": "1.11",
-      "ptsPlus": 404,
-      "ptsMinus": 376,
-      "dp": "+28",
-      "coefPts": "1.07",
-      "pts": 10,
+      "setPlus": 13,
+      "setMinus": 11,
+      "ds": 2,
+      "coefSet": "1.18",
+      "ptsPlus": 508,
+      "ptsMinus": 482,
+      "dp": "+26",
+      "coefPts": "1.05",
+      "pts": 13,
       "formAller": [
         "L",
         "W",
         "L",
         "C",
         "W",
-        "D",
+        "W",
         "P",
         "P",
         "P",
@@ -431,24 +431,24 @@
     {
       "rank": 10,
       "team": "ping",
-      "mj": 4,
+      "mj": 5,
       "g": 0,
-      "p": 4,
-      "setPlus": 3,
-      "setMinus": 12,
-      "ds": -9,
-      "coefSet": "0.25",
-      "ptsPlus": 303,
-      "ptsMinus": 352,
-      "dp": "-49",
-      "coefPts": "0.86",
-      "pts": 5,
+      "p": 5,
+      "setPlus": 5,
+      "setMinus": 15,
+      "ds": -10,
+      "coefSet": "0.33",
+      "ptsPlus": 409,
+      "ptsMinus": 456,
+      "dp": "-47",
+      "coefPts": "0.90",
+      "pts": 7,
       "formAller": [
         "L",
         "L",
         "L",
         "C",
-        "D",
+        "C",
         "P",
         "P",
         "P",
@@ -510,6 +510,42 @@
     }
   ],
   "matchesPlayed": [
+    {
+      "date": "10/12/2026",
+      "home": "ping",
+      "away": "ball",
+      "scoreHome": 2,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          23,
+          25
+        ],
+        [
+          20,
+          25
+        ],
+        [
+          25,
+          16
+        ],
+        [
+          25,
+          23
+        ],
+        [
+          13,
+          15
+        ]
+      ],
+      "total": [
+        106,
+        104
+      ]
+    },
     {
       "date": "08/12/2026",
       "home": "go",
@@ -1381,13 +1417,6 @@
   ],
   "matchesUpcoming": [
     {
-      "date": "10/12/2026",
-      "home": "ping",
-      "away": "ball",
-      "status": "Reporté",
-      "time": "20:00"
-    },
-    {
       "date": "04/01/2027",
       "home": "bryc",
       "away": "go",
@@ -1998,6 +2027,16 @@
     },
     {
       "rank": 5,
+      "team": "ball",
+      "elo": 1517.6,
+      "movement": 16.0,
+      "record": "3-3",
+      "power": 57.8,
+      "calendar": "V vs Les",
+      "diffClass": "diff-easy"
+    },
+    {
+      "rank": 6,
       "team": "vill",
       "elo": 1511.3,
       "movement": -35.3,
@@ -2005,16 +2044,6 @@
       "power": 55.0,
       "calendar": "D vs Les",
       "diffClass": "diff-hard"
-    },
-    {
-      "rank": 6,
-      "team": "ball",
-      "elo": 1501.6,
-      "movement": 32.9,
-      "record": "2-3",
-      "power": 50.7,
-      "calendar": "V vs Bières",
-      "diffClass": "diff-easy"
     },
     {
       "rank": 7,
@@ -2049,11 +2078,11 @@
     {
       "rank": 10,
       "team": "ping",
-      "elo": 1401.4,
-      "movement": -12.2,
-      "record": "0-4",
+      "elo": 1385.4,
+      "movement": -16.0,
+      "record": "0-5",
       "power": 0.0,
-      "calendar": "D x4",
+      "calendar": "D x5",
       "diffClass": "diff-hard"
     },
     {
@@ -2116,7 +2145,8 @@
       1510.7,
       1482.5,
       1468.7,
-      1501.6
+      1501.6,
+      1517.6
     ],
     "eagl": [
       1500,
@@ -2148,7 +2178,8 @@
       1463.8,
       1440.0,
       1413.6,
-      1401.4
+      1401.4,
+      1385.4
     ],
     "affr": [
       1500,
@@ -2224,7 +2255,8 @@
           4,
           5,
           7,
-          10
+          10,
+          13
         ],
         "rank": 6
       },
@@ -2268,7 +2300,8 @@
           1,
           2,
           3,
-          5
+          5,
+          7
         ],
         "rank": 10
       },

@@ -5,10 +5,10 @@
     "name": "Or 6x6",
     "format": "6x6",
     "url": "https://volley-fsgt94.fr/championnat/4",
-    "lastUpdated": "2026-12-10T05:49:39",
+    "lastUpdated": "2026-12-15T23:57:14",
     "teamCount": 11,
-    "matchesPlayed": 26,
-    "matchesUpcoming": 84
+    "matchesPlayed": 27,
+    "matchesUpcoming": 83
   },
   "teams": {
     "cout": {
@@ -21,34 +21,34 @@
       "short": "NS",
       "color": "#3498db"
     },
+    "oss": {
+      "name": "Oss 226",
+      "short": "O2",
+      "color": "#2ecc71"
+    },
     "marv": {
       "name": "Marvels 6",
       "short": "M6",
-      "color": "#2ecc71"
+      "color": "#f39c12"
     },
     "inar": {
       "name": "Inarizaki",
       "short": "IN",
-      "color": "#f39c12"
+      "color": "#9b59b6"
     },
     "raia": {
       "name": "La Raïa",
       "short": "RA",
-      "color": "#9b59b6"
+      "color": "#1abc9c"
     },
     "smas": {
       "name": "Smash or Pass",
       "short": "SO",
-      "color": "#1abc9c"
+      "color": "#e67e22"
     },
     "neui": {
       "name": "Neuilly Sa Mère",
       "short": "N2",
-      "color": "#e67e22"
-    },
-    "oss": {
-      "name": "Oss 226",
-      "short": "O2",
       "color": "#f1c40f"
     },
     "ivry": {
@@ -150,6 +150,46 @@
     },
     {
       "rank": 3,
+      "team": "oss",
+      "mj": 6,
+      "g": 2,
+      "p": 4,
+      "setPlus": 11,
+      "setMinus": 12,
+      "ds": -1,
+      "coefSet": "0.92",
+      "ptsPlus": 458,
+      "ptsMinus": 508,
+      "dp": "-50",
+      "coefPts": "0.90",
+      "pts": 12,
+      "formAller": [
+        "W",
+        "C",
+        "C",
+        "L",
+        "L",
+        "W",
+        "P",
+        "P",
+        "P",
+        "P"
+      ],
+      "formRetour": [
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    {
+      "rank": 4,
       "team": "marv",
       "mj": 5,
       "g": 3,
@@ -189,7 +229,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "team": "inar",
       "mj": 5,
       "g": 2,
@@ -229,7 +269,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "team": "raia",
       "mj": 5,
       "g": 3,
@@ -269,7 +309,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "team": "smas",
       "mj": 4,
       "g": 3,
@@ -309,7 +349,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "team": "neui",
       "mj": 5,
       "g": 1,
@@ -330,46 +370,6 @@
         "W",
         "L",
         "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ],
-      "formRetour": [
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ]
-    },
-    {
-      "rank": 8,
-      "team": "oss",
-      "mj": 5,
-      "g": 1,
-      "p": 4,
-      "setPlus": 8,
-      "setMinus": 11,
-      "ds": -3,
-      "coefSet": "0.73",
-      "ptsPlus": 372,
-      "ptsMinus": 425,
-      "dp": "-53",
-      "coefPts": "0.88",
-      "pts": 9,
-      "formAller": [
-        "W",
-        "C",
-        "C",
-        "L",
-        "L",
-        "D",
         "P",
         "P",
         "P",
@@ -471,24 +471,24 @@
     {
       "rank": 11,
       "team": "bloc",
-      "mj": 3,
+      "mj": 4,
       "g": 0,
-      "p": 3,
-      "setPlus": 0,
-      "setMinus": 9,
-      "ds": -9,
-      "coefSet": "0.00",
-      "ptsPlus": 159,
-      "ptsMinus": 226,
-      "dp": "-67",
-      "coefPts": "0.70",
-      "pts": 3,
+      "p": 4,
+      "setPlus": 1,
+      "setMinus": 12,
+      "ds": -11,
+      "coefSet": "0.08",
+      "ptsPlus": 242,
+      "ptsMinus": 312,
+      "dp": "-70",
+      "coefPts": "0.78",
+      "pts": 4,
       "formAller": [
         "L",
         "D",
         "L",
         "L",
-        "D",
+        "L",
         "P",
         "P",
         "P",
@@ -536,6 +536,38 @@
       "total": [
         65,
         75
+      ]
+    },
+    {
+      "date": "09/12/2026",
+      "home": "bloc",
+      "away": "oss",
+      "scoreHome": 1,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          19,
+          25
+        ],
+        [
+          25,
+          11
+        ],
+        [
+          22,
+          25
+        ],
+        [
+          17,
+          25
+        ]
+      ],
+      "total": [
+        83,
+        86
       ]
     },
     {
@@ -1240,6 +1272,34 @@
     },
     {
       "date": "12/10/2026",
+      "home": "oss",
+      "away": "cret",
+      "scoreHome": 3,
+      "scoreAway": 0,
+      "homeWin": true,
+      "status": "Terminé",
+      "time": "20:15",
+      "sets": [
+        [
+          25,
+          19
+        ],
+        [
+          25,
+          21
+        ],
+        [
+          25,
+          15
+        ]
+      ],
+      "total": [
+        75,
+        55
+      ]
+    },
+    {
+      "date": "12/10/2026",
       "home": "smas",
       "away": "raia",
       "scoreHome": 1,
@@ -1269,44 +1329,9 @@
         78,
         82
       ]
-    },
-    {
-      "date": "12/10/2026",
-      "home": "oss",
-      "away": "cret",
-      "scoreHome": 3,
-      "scoreAway": 0,
-      "homeWin": true,
-      "status": "Terminé",
-      "time": "20:15",
-      "sets": [
-        [
-          25,
-          19
-        ],
-        [
-          25,
-          21
-        ],
-        [
-          25,
-          15
-        ]
-      ],
-      "total": [
-        75,
-        55
-      ]
     }
   ],
   "matchesUpcoming": [
-    {
-      "date": "09/12/2026",
-      "home": "bloc",
-      "away": "oss",
-      "status": "Reporté",
-      "time": "20:00"
-    },
     {
       "date": "16/12/2026",
       "home": "inar",
@@ -1540,17 +1565,17 @@
     },
     {
       "date": "08/03/2027",
-      "home": "inar",
-      "away": "bloc",
-      "status": "Sem. 13",
-      "time": null
-    },
-    {
-      "date": "08/03/2027",
       "home": "oss",
       "away": "smas",
       "status": "Sem. 13",
       "time": "20:15"
+    },
+    {
+      "date": "08/03/2027",
+      "home": "inar",
+      "away": "bloc",
+      "status": "Sem. 13",
+      "time": null
     },
     {
       "date": "11/03/2027",
@@ -1729,17 +1754,17 @@
     },
     {
       "date": "12/05/2027",
-      "home": "bloc",
-      "away": "marv",
-      "status": "Sem. 18",
-      "time": "20:00"
-    },
-    {
-      "date": "12/05/2027",
       "home": "ivry",
       "away": "oss",
       "status": "Sem. 18",
       "time": "20:30"
+    },
+    {
+      "date": "12/05/2027",
+      "home": "bloc",
+      "away": "marv",
+      "status": "Sem. 18",
+      "time": "20:00"
     },
     {
       "date": "13/05/2027",
@@ -1750,17 +1775,17 @@
     },
     {
       "date": "17/05/2027",
-      "home": "inar",
-      "away": "raia",
-      "status": "Sem. 19",
-      "time": null
-    },
-    {
-      "date": "17/05/2027",
       "home": "oss",
       "away": "neui",
       "status": "Sem. 19",
       "time": "20:15"
+    },
+    {
+      "date": "17/05/2027",
+      "home": "inar",
+      "away": "raia",
+      "status": "Sem. 19",
+      "time": null
     },
     {
       "date": "19/05/2027",
@@ -1942,42 +1967,42 @@
     },
     {
       "rank": 6,
+      "team": "oss",
+      "elo": 1467.3,
+      "movement": 24.0,
+      "record": "2-4",
+      "power": 37.6,
+      "calendar": "V vs Block",
+      "diffClass": "diff-easy"
+    },
+    {
+      "rank": 7,
       "team": "neui",
       "elo": 1459.5,
       "movement": -27.3,
       "record": "1-4",
-      "power": 31.2,
+      "power": 34.6,
       "calendar": "D vs Ivry",
       "diffClass": "diff-hard"
     },
     {
-      "rank": 7,
+      "rank": 8,
       "team": "inar",
       "elo": 1457.4,
       "movement": -14.1,
       "record": "2-3",
-      "power": 30.3,
+      "power": 33.9,
       "calendar": "D x3",
       "diffClass": "diff-hard"
     },
     {
-      "rank": 8,
+      "rank": 9,
       "team": "cret",
       "elo": 1444.2,
       "movement": -26.0,
       "record": "1-3",
-      "power": 24.1,
+      "power": 28.8,
       "calendar": "D vs No",
-      "diffClass": "diff-hard"
-    },
-    {
-      "rank": 9,
-      "team": "oss",
-      "elo": 1443.3,
-      "movement": -26.0,
-      "record": "1-4",
-      "power": 23.7,
-      "calendar": "D x4",
       "diffClass": "diff-hard"
     },
     {
@@ -1986,18 +2011,18 @@
       "elo": 1437.8,
       "movement": -34.6,
       "record": "1-3",
-      "power": 21.2,
+      "power": 26.4,
       "calendar": "D vs La",
       "diffClass": "diff-hard"
     },
     {
       "rank": 11,
       "team": "bloc",
-      "elo": 1392.1,
-      "movement": -32.5,
-      "record": "0-3",
+      "elo": 1368.1,
+      "movement": -24.0,
+      "record": "0-4",
       "power": 0.0,
-      "calendar": "D x3",
+      "calendar": "D x4",
       "diffClass": "diff-hard"
     }
   ],
@@ -2020,6 +2045,15 @@
       1590.5,
       1567.8,
       1593.8
+    ],
+    "oss": [
+      1500,
+      1531.6,
+      1511.0,
+      1488.9,
+      1469.3,
+      1443.3,
+      1467.3
     ],
     "marv": [
       1500,
@@ -2060,14 +2094,6 @@
       1486.8,
       1459.5
     ],
-    "oss": [
-      1500,
-      1531.6,
-      1511.0,
-      1488.9,
-      1469.3,
-      1443.3
-    ],
     "ivry": [
       1500,
       1468.9,
@@ -2086,7 +2112,8 @@
       1500,
       1460.9,
       1424.6,
-      1392.1
+      1392.1,
+      1368.1
     ]
   },
   "evolutionData": {
@@ -2115,6 +2142,18 @@
         ],
         "rank": 2
       },
+      "oss": {
+        "points": [
+          0,
+          3,
+          5,
+          7,
+          8,
+          9,
+          12
+        ],
+        "rank": 3
+      },
       "marv": {
         "points": [
           0,
@@ -2124,7 +2163,7 @@
           10,
           11
         ],
-        "rank": 3
+        "rank": 4
       },
       "inar": {
         "points": [
@@ -2135,7 +2174,7 @@
           9,
           11
         ],
-        "rank": 4
+        "rank": 5
       },
       "raia": {
         "points": [
@@ -2146,7 +2185,7 @@
           7,
           10
         ],
-        "rank": 5
+        "rank": 6
       },
       "smas": {
         "points": [
@@ -2156,7 +2195,7 @@
           7,
           10
         ],
-        "rank": 6
+        "rank": 7
       },
       "neui": {
         "points": [
@@ -2166,17 +2205,6 @@
           6,
           9,
           10
-        ],
-        "rank": 7
-      },
-      "oss": {
-        "points": [
-          0,
-          3,
-          5,
-          7,
-          8,
-          9
         ],
         "rank": 8
       },
@@ -2205,7 +2233,8 @@
           0,
           1,
           2,
-          3
+          3,
+          4
         ],
         "rank": 11
       }
