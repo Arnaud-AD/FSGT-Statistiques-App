@@ -4,9 +4,9 @@
     "name": "Coupe Ginette",
     "season": "2026-2027",
     "format": "coupe",
-    "lastUpdated": "2026-12-16T00:02:22",
+    "lastUpdated": "2026-12-16T12:42:21",
     "teamCount": 64,
-    "matchCount": 50,
+    "matchCount": 51,
     "forfeitCount": 2,
     "rounds": [
       "Tour 1",
@@ -350,29 +350,6 @@
     },
     {
       "rank": 13,
-      "name": "Bières et le loup",
-      "division": "Ultimate",
-      "divSlug": "ultimate",
-      "elo": 1812.4,
-      "delta": -18.5,
-      "record": "0-1",
-      "wins": 0,
-      "losses": 1,
-      "power": 77.1,
-      "form": [
-        "L"
-      ],
-      "matches": [
-        {
-          "opponent": "Nekutā",
-          "result": "L",
-          "score": "2-3",
-          "delta": -18.5
-        }
-      ]
-    },
-    {
-      "rank": 14,
       "name": "Les Loups-Phoques",
       "division": "Hard",
       "divSlug": "hard",
@@ -391,6 +368,36 @@
           "result": "W",
           "score": "3-1",
           "delta": 13.5
+        }
+      ]
+    },
+    {
+      "rank": 14,
+      "name": "Bières et le loup",
+      "division": "Ultimate",
+      "divSlug": "ultimate",
+      "elo": 1789.9,
+      "delta": -41.0,
+      "record": "0-2",
+      "wins": 0,
+      "losses": 2,
+      "power": 74.4,
+      "form": [
+        "L",
+        "L"
+      ],
+      "matches": [
+        {
+          "opponent": "Nekutā",
+          "result": "L",
+          "score": "2-3",
+          "delta": -18.5
+        },
+        {
+          "opponent": "Bachateam",
+          "result": "L",
+          "score": "2-3",
+          "delta": -22.6
         }
       ]
     },
@@ -525,6 +532,36 @@
     },
     {
       "rank": 20,
+      "name": "Bachateam",
+      "division": "Hard",
+      "divSlug": "hard",
+      "elo": 1716.3,
+      "delta": 1.5,
+      "record": "1-1",
+      "wins": 1,
+      "losses": 1,
+      "power": 65.4,
+      "form": [
+        "L",
+        "W"
+      ],
+      "matches": [
+        {
+          "opponent": "SUCY N'EST PAS TROMPÉ",
+          "result": "L",
+          "score": "0-3",
+          "delta": -21.1
+        },
+        {
+          "opponent": "Bières et le loup",
+          "result": "W",
+          "score": "3-2",
+          "delta": 22.6
+        }
+      ]
+    },
+    {
+      "rank": 21,
       "name": "Padnom",
       "division": "Elite",
       "divSlug": "elite",
@@ -554,7 +591,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 22,
       "name": "Team Glouglou",
       "division": "Elite",
       "divSlug": "elite",
@@ -584,7 +621,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 23,
       "name": "Pythons Collés",
       "division": "Hard",
       "divSlug": "hard",
@@ -614,7 +651,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 24,
       "name": "Agent K",
       "division": "Medium",
       "divSlug": "medium",
@@ -640,29 +677,6 @@
           "result": "W",
           "score": "3-1",
           "delta": 15.5
-        }
-      ]
-    },
-    {
-      "rank": 24,
-      "name": "Bachateam",
-      "division": "Hard",
-      "divSlug": "hard",
-      "elo": 1693.7,
-      "delta": -21.1,
-      "record": "0-1",
-      "wins": 0,
-      "losses": 1,
-      "power": 62.7,
-      "form": [
-        "L"
-      ],
-      "matches": [
-        {
-          "opponent": "SUCY N'EST PAS TROMPÉ",
-          "result": "L",
-          "score": "0-3",
-          "delta": -21.1
         }
       ]
     },
@@ -1764,12 +1778,12 @@
       "slug": "ultimate",
       "name": "Ultimate",
       "teams": 8,
-      "avgElo": 1903.9,
+      "avgElo": 1901.1,
       "maxElo": 1999.9,
-      "minElo": 1812.4,
+      "minElo": 1789.9,
       "wins": 10,
-      "losses": 2,
-      "winPct": 83.3
+      "losses": 3,
+      "winPct": 76.9
     },
     {
       "slug": "medium",
@@ -1786,12 +1800,12 @@
       "slug": "hard",
       "name": "Hard",
       "teams": 8,
-      "avgElo": 1702.2,
+      "avgElo": 1705.0,
       "maxElo": 1799.8,
       "minElo": 1620.0,
-      "wins": 6,
+      "wins": 7,
       "losses": 4,
-      "winPct": 60.0
+      "winPct": 63.6
     },
     {
       "slug": "or6x6",
@@ -3448,17 +3462,28 @@
       "round": "Tour 2",
       "home": "Bières et le loup",
       "away": "Bachateam",
-      "homeSets": null,
-      "awaySets": null,
-      "homeScores": [],
-      "awayScores": [],
+      "homeSets": 2,
+      "awaySets": 3,
+      "homeScores": [
+        25,
+        25,
+        22,
+        14,
+        13
+      ],
+      "awayScores": [
+        19,
+        18,
+        25,
+        25,
+        15
+      ],
       "homeDivision": "ultimate",
       "awayDivision": "hard",
-      "winner": null,
+      "winner": "Bachateam",
       "forfeit": false,
-      "deltaHome": 0,
-      "deltaAway": 0,
-      "upcoming": true,
+      "deltaHome": -22.6,
+      "deltaAway": 22.6,
       "date": "15/12/2026",
       "time": "20:45",
       "venue": "GYMNASE DELAUNE",
@@ -3595,6 +3620,14 @@
       "loser": "Les Gaillards",
       "loserDiv": "Easy",
       "score": "2-1"
+    },
+    {
+      "gap": 2,
+      "winner": "Bachateam",
+      "winnerDiv": "Hard",
+      "loser": "Bières et le loup",
+      "loserDiv": "Ultimate",
+      "score": "2-3"
     },
     {
       "gap": 1,
