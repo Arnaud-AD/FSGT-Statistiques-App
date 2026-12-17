@@ -4,9 +4,9 @@
     "name": "Coupe Ginette",
     "season": "2026-2027",
     "format": "coupe",
-    "lastUpdated": "2026-12-17T02:24:56",
+    "lastUpdated": "2026-12-17T18:10:49",
     "teamCount": 64,
-    "matchCount": 57,
+    "matchCount": 59,
     "forfeitCount": 3,
     "rounds": [
       "Tour 1",
@@ -484,6 +484,36 @@
     },
     {
       "rank": 17,
+      "name": "LES DÉMENTS",
+      "division": "Hard",
+      "divSlug": "hard",
+      "elo": 1743.0,
+      "delta": -16.3,
+      "record": "1-1",
+      "wins": 1,
+      "losses": 1,
+      "power": 68.7,
+      "form": [
+        "L",
+        "W"
+      ],
+      "matches": [
+        {
+          "opponent": "Team Glouglou",
+          "result": "L",
+          "score": "1-3",
+          "delta": -27.1
+        },
+        {
+          "opponent": "Les Gaillards",
+          "result": "W",
+          "score": "3-0",
+          "delta": 10.8
+        }
+      ]
+    },
+    {
+      "rank": 18,
       "name": "No s(o)ucy",
       "division": "Or 6x6",
       "divSlug": "or6x6",
@@ -513,7 +543,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 19,
       "name": "GO Team Apero",
       "division": "Elite",
       "divSlug": "elite",
@@ -532,29 +562,6 @@
           "result": "W",
           "score": "3-0",
           "delta": 21.7
-        }
-      ]
-    },
-    {
-      "rank": 19,
-      "name": "LES DÉMENTS",
-      "division": "Hard",
-      "divSlug": "hard",
-      "elo": 1732.2,
-      "delta": -27.1,
-      "record": "0-1",
-      "wins": 0,
-      "losses": 1,
-      "power": 67.4,
-      "form": [
-        "L"
-      ],
-      "matches": [
-        {
-          "opponent": "Team Glouglou",
-          "result": "L",
-          "score": "1-3",
-          "delta": -27.1
         }
       ]
     },
@@ -876,6 +883,36 @@
     },
     {
       "rank": 31,
+      "name": "Inarizaki",
+      "division": "Or 6x6",
+      "divSlug": "or6x6",
+      "elo": 1622.2,
+      "delta": 14.8,
+      "record": "2-0",
+      "wins": 2,
+      "losses": 0,
+      "power": 54.0,
+      "form": [
+        "W",
+        "W"
+      ],
+      "matches": [
+        {
+          "opponent": "Agent K",
+          "result": "W",
+          "score": "3-0",
+          "delta": 0
+        },
+        {
+          "opponent": "Clodo d'Ivry",
+          "result": "W",
+          "score": "3-1",
+          "delta": 14.8
+        }
+      ]
+    },
+    {
+      "rank": 32,
       "name": "Les Rhum'Antik",
       "division": "Medium",
       "divSlug": "medium",
@@ -905,7 +942,7 @@
       ]
     },
     {
-      "rank": 32,
+      "rank": 33,
       "name": "Oss 226",
       "division": "Or 6x6",
       "divSlug": "or6x6",
@@ -935,7 +972,7 @@
       ]
     },
     {
-      "rank": 33,
+      "rank": 34,
       "name": "Les Tigres & Gorilles",
       "division": "Medium",
       "divSlug": "medium",
@@ -965,7 +1002,7 @@
       ]
     },
     {
-      "rank": 34,
+      "rank": 35,
       "name": "StarPAFF",
       "division": "Hard",
       "divSlug": "hard",
@@ -995,7 +1032,7 @@
       ]
     },
     {
-      "rank": 35,
+      "rank": 36,
       "name": "Ivry One",
       "division": "Or 6x6",
       "divSlug": "or6x6",
@@ -1021,29 +1058,6 @@
           "result": "W",
           "score": "3-1",
           "delta": 5.3
-        }
-      ]
-    },
-    {
-      "rank": 36,
-      "name": "Inarizaki",
-      "division": "Or 6x6",
-      "divSlug": "or6x6",
-      "elo": 1607.4,
-      "delta": 0.0,
-      "record": "1-0",
-      "wins": 1,
-      "losses": 0,
-      "power": 52.2,
-      "form": [
-        "W"
-      ],
-      "matches": [
-        {
-          "opponent": "Agent K",
-          "result": "W",
-          "score": "3-0",
-          "delta": 0
         }
       ]
     },
@@ -1282,29 +1296,6 @@
     },
     {
       "rank": 45,
-      "name": "Clodo d'Ivry",
-      "division": "Starter",
-      "divSlug": "starter",
-      "elo": 1479.4,
-      "delta": -17.1,
-      "record": "0-1",
-      "wins": 0,
-      "losses": 1,
-      "power": 36.6,
-      "form": [
-        "L"
-      ],
-      "matches": [
-        {
-          "opponent": "StarPAFF",
-          "result": "L",
-          "score": "0-3",
-          "delta": -17.1
-        }
-      ]
-    },
-    {
-      "rank": 46,
       "name": "Krokeur Squad",
       "division": "Starter",
       "divSlug": "starter",
@@ -1323,6 +1314,36 @@
           "result": "W",
           "score": "2-2",
           "delta": 14.0
+        }
+      ]
+    },
+    {
+      "rank": 46,
+      "name": "Clodo d'Ivry",
+      "division": "Starter",
+      "divSlug": "starter",
+      "elo": 1464.6,
+      "delta": -31.9,
+      "record": "0-2",
+      "wins": 0,
+      "losses": 2,
+      "power": 34.8,
+      "form": [
+        "L",
+        "L"
+      ],
+      "matches": [
+        {
+          "opponent": "StarPAFF",
+          "result": "L",
+          "score": "0-3",
+          "delta": -17.1
+        },
+        {
+          "opponent": "Inarizaki",
+          "result": "L",
+          "score": "1-3",
+          "delta": -14.8
         }
       ]
     },
@@ -1354,13 +1375,14 @@
       "name": "Les Gaillards",
       "division": "Easy",
       "divSlug": "easy",
-      "elo": 1456.6,
-      "delta": -26.2,
-      "record": "0-1",
+      "elo": 1445.9,
+      "delta": -36.9,
+      "record": "0-2",
       "wins": 0,
-      "losses": 1,
-      "power": 33.8,
+      "losses": 2,
+      "power": 32.5,
       "form": [
+        "L",
         "L"
       ],
       "matches": [
@@ -1369,6 +1391,12 @@
           "result": "L",
           "score": "1-2",
           "delta": -26.2
+        },
+        {
+          "opponent": "LES DÉMENTS",
+          "result": "L",
+          "score": "0-3",
+          "delta": -10.8
         }
       ]
     },
@@ -1873,12 +1901,12 @@
       "slug": "hard",
       "name": "Hard",
       "teams": 8,
-      "avgElo": 1704.1,
+      "avgElo": 1705.4,
       "maxElo": 1799.8,
       "minElo": 1612.6,
-      "wins": 7,
+      "wins": 8,
       "losses": 5,
-      "winPct": 58.3
+      "winPct": 61.5
     },
     {
       "slug": "medium",
@@ -1895,34 +1923,34 @@
       "slug": "or6x6",
       "name": "Or 6x6",
       "teams": 7,
-      "avgElo": 1633.7,
+      "avgElo": 1635.8,
       "maxElo": 1738.8,
       "minElo": 1584.8,
-      "wins": 6,
+      "wins": 7,
       "losses": 6,
-      "winPct": 50.0
+      "winPct": 53.8
     },
     {
       "slug": "easy",
       "name": "Easy",
       "teams": 8,
-      "avgElo": 1488.5,
+      "avgElo": 1487.1,
       "maxElo": 1635.0,
       "minElo": 1341.6,
       "wins": 4,
-      "losses": 10,
-      "winPct": 28.6
+      "losses": 11,
+      "winPct": 26.7
     },
     {
       "slug": "starter",
       "name": "Starter",
       "teams": 7,
-      "avgElo": 1401.1,
+      "avgElo": 1399.0,
       "maxElo": 1513.1,
       "minElo": 1271.1,
       "wins": 3,
-      "losses": 8,
-      "winPct": 27.3
+      "losses": 9,
+      "winPct": 25.0
     },
     {
       "slug": "argent",
@@ -3399,17 +3427,24 @@
       "round": "Tour 2",
       "home": "Les Gaillards",
       "away": "LES DÉMENTS",
-      "homeSets": null,
-      "awaySets": null,
-      "homeScores": [],
-      "awayScores": [],
+      "homeSets": 0,
+      "awaySets": 3,
+      "homeScores": [
+        14,
+        10,
+        12
+      ],
+      "awayScores": [
+        25,
+        25,
+        25
+      ],
       "homeDivision": "easy",
       "awayDivision": "hard",
-      "winner": null,
+      "winner": "LES DÉMENTS",
       "forfeit": false,
-      "deltaHome": 0,
-      "deltaAway": 0,
-      "upcoming": true,
+      "deltaHome": -10.8,
+      "deltaAway": 10.8,
       "date": "16/12/2026",
       "time": "20:00",
       "venue": "gymnase Eugene Delacroix",
@@ -3724,17 +3759,26 @@
       "round": "Tour 2",
       "home": "Clodo d'Ivry",
       "away": "Inarizaki",
-      "homeSets": null,
-      "awaySets": null,
-      "homeScores": [],
-      "awayScores": [],
+      "homeSets": 1,
+      "awaySets": 3,
+      "homeScores": [
+        18,
+        25,
+        19,
+        22
+      ],
+      "awayScores": [
+        25,
+        18,
+        25,
+        25
+      ],
       "homeDivision": "starter",
       "awayDivision": "or6x6",
-      "winner": null,
+      "winner": "Inarizaki",
       "forfeit": false,
-      "deltaHome": 0,
-      "deltaAway": 0,
-      "upcoming": true,
+      "deltaHome": -14.8,
+      "deltaAway": 14.8,
       "date": "14/12/2026",
       "time": "20:30",
       "venue": "Venise Gosnat",
