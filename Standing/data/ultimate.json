@@ -1441,23 +1441,23 @@
     },
     {
       "rank": 4,
-      "team": "kiki",
-      "elo": 1554.5,
-      "movement": 17.5,
-      "record": "3-1",
-      "power": 83.0,
-      "calendar": "V x3",
-      "diffClass": "diff-easy"
+      "team": "resc",
+      "elo": 1543.7,
+      "movement": 21.7,
+      "record": "3-2",
+      "power": 76.4,
+      "calendar": "D vs Kiki",
+      "diffClass": "diff-hard"
     },
     {
       "rank": 5,
-      "team": "resc",
-      "elo": 1507.5,
-      "movement": -36.2,
-      "record": "3-2",
-      "power": 54.5,
-      "calendar": "D vs Kiki",
-      "diffClass": "diff-hard"
+      "team": "kiki",
+      "elo": 1520.8,
+      "movement": 20.0,
+      "record": "3-1",
+      "power": 62.6,
+      "calendar": "V x3",
+      "diffClass": "diff-easy"
     },
     {
       "rank": 6,
@@ -1482,10 +1482,10 @@
     {
       "rank": 8,
       "team": "rsc",
-      "elo": 1428.1,
-      "movement": -17.5,
+      "elo": 1425.6,
+      "movement": -20.0,
       "record": "1-4",
-      "power": 4.1,
+      "power": 2.6,
       "calendar": "D vs Kiki",
       "diffClass": "diff-hard"
     },
@@ -1528,8 +1528,7 @@
       1530.0,
       1497.6,
       1522.0,
-      1543.7,
-      1507.5
+      1543.7
     ],
     "red": [
       1500,
@@ -1544,8 +1543,7 @@
       1500,
       1474.1,
       1500.8,
-      1537.0,
-      1554.5
+      1520.8
     ],
     "marv": [
       1500,
@@ -1561,7 +1559,7 @@
       1437.8,
       1416.0,
       1445.7,
-      1428.1
+      1425.6
     ],
     "bier": [
       1500,
