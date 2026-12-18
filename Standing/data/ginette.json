@@ -4,9 +4,9 @@
     "name": "Coupe Ginette",
     "season": "2026-2027",
     "format": "coupe",
-    "lastUpdated": "2026-12-17T18:10:49",
+    "lastUpdated": "2026-12-18T01:09:50",
     "teamCount": 64,
-    "matchCount": 59,
+    "matchCount": 62,
     "forfeitCount": 3,
     "rounds": [
       "Tour 1",
@@ -115,6 +115,36 @@
     },
     {
       "rank": 4,
+      "name": "Kiki Team",
+      "division": "Ultimate",
+      "divSlug": "ultimate",
+      "elo": 1943.6,
+      "delta": 22.8,
+      "record": "2-0",
+      "wins": 2,
+      "losses": 0,
+      "power": 93.1,
+      "form": [
+        "W",
+        "W"
+      ],
+      "matches": [
+        {
+          "opponent": "Smash or Pass",
+          "result": "W",
+          "score": "3-0",
+          "delta": 11.3
+        },
+        {
+          "opponent": "Alambic",
+          "result": "W",
+          "score": "3-0",
+          "delta": 11.5
+        }
+      ]
+    },
+    {
+      "rank": 5,
       "name": "Yip Yip",
       "division": "Elite",
       "divSlug": "elite",
@@ -140,29 +170,6 @@
           "result": "W",
           "score": "3-0",
           "delta": 7.4
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "name": "Kiki Team",
-      "division": "Ultimate",
-      "divSlug": "ultimate",
-      "elo": 1932.1,
-      "delta": 11.3,
-      "record": "1-0",
-      "wins": 1,
-      "losses": 0,
-      "power": 91.7,
-      "form": [
-        "W"
-      ],
-      "matches": [
-        {
-          "opponent": "Smash or Pass",
-          "result": "W",
-          "score": "3-0",
-          "delta": 11.3
         }
       ]
     },
@@ -348,6 +355,36 @@
     },
     {
       "rank": 12,
+      "name": "Les Loups-Phoques",
+      "division": "Hard",
+      "divSlug": "hard",
+      "elo": 1821.7,
+      "delta": 35.4,
+      "record": "2-0",
+      "wins": 2,
+      "losses": 0,
+      "power": 78.3,
+      "form": [
+        "W",
+        "W"
+      ],
+      "matches": [
+        {
+          "opponent": "Les Tigres & Gorilles",
+          "result": "W",
+          "score": "3-1",
+          "delta": 13.5
+        },
+        {
+          "opponent": "GO Team Apero",
+          "result": "W",
+          "score": "3-0",
+          "delta": 21.8
+        }
+      ]
+    },
+    {
+      "rank": 13,
       "name": "Marvels 4",
       "division": "Ultimate",
       "divSlug": "ultimate",
@@ -373,29 +410,6 @@
           "result": "W",
           "score": "3-1",
           "delta": 14.0
-        }
-      ]
-    },
-    {
-      "rank": 13,
-      "name": "Les Loups-Phoques",
-      "division": "Hard",
-      "divSlug": "hard",
-      "elo": 1799.8,
-      "delta": 13.5,
-      "record": "1-0",
-      "wins": 1,
-      "losses": 0,
-      "power": 75.6,
-      "form": [
-        "W"
-      ],
-      "matches": [
-        {
-          "opponent": "Les Tigres & Gorilles",
-          "result": "W",
-          "score": "3-1",
-          "delta": 13.5
         }
       ]
     },
@@ -544,29 +558,6 @@
     },
     {
       "rank": 19,
-      "name": "GO Team Apero",
-      "division": "Elite",
-      "divSlug": "elite",
-      "elo": 1734.3,
-      "delta": 21.7,
-      "record": "1-0",
-      "wins": 1,
-      "losses": 0,
-      "power": 67.6,
-      "form": [
-        "W"
-      ],
-      "matches": [
-        {
-          "opponent": "Rhinos Féroces",
-          "result": "W",
-          "score": "3-0",
-          "delta": 21.7
-        }
-      ]
-    },
-    {
-      "rank": 20,
       "name": "Bachateam",
       "division": "Hard",
       "divSlug": "hard",
@@ -596,7 +587,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 20,
       "name": "Padnom",
       "division": "Elite",
       "divSlug": "elite",
@@ -622,6 +613,36 @@
           "result": "W",
           "score": "3-0",
           "delta": 7.4
+        }
+      ]
+    },
+    {
+      "rank": 21,
+      "name": "GO Team Apero",
+      "division": "Elite",
+      "divSlug": "elite",
+      "elo": 1712.4,
+      "delta": -0.2,
+      "record": "1-1",
+      "wins": 1,
+      "losses": 1,
+      "power": 65.0,
+      "form": [
+        "W",
+        "L"
+      ],
+      "matches": [
+        {
+          "opponent": "Rhinos Féroces",
+          "result": "W",
+          "score": "3-0",
+          "delta": 21.7
+        },
+        {
+          "opponent": "Les Loups-Phoques",
+          "result": "L",
+          "score": "0-3",
+          "delta": -21.8
         }
       ]
     },
@@ -750,14 +771,15 @@
       "name": "Alambic",
       "division": "Hard",
       "divSlug": "hard",
-      "elo": 1670.3,
-      "delta": 21.4,
-      "record": "1-0",
+      "elo": 1658.8,
+      "delta": 9.9,
+      "record": "1-1",
       "wins": 1,
-      "losses": 0,
-      "power": 59.8,
+      "losses": 1,
+      "power": 58.4,
       "form": [
-        "W"
+        "W",
+        "L"
       ],
       "matches": [
         {
@@ -765,6 +787,12 @@
           "result": "W",
           "score": "3-2",
           "delta": 21.4
+        },
+        {
+          "opponent": "Kiki Team",
+          "result": "L",
+          "score": "0-3",
+          "delta": -11.5
         }
       ]
     },
@@ -1066,14 +1094,15 @@
       "name": "Neuilly Sa Mère",
       "division": "Or 6x6",
       "divSlug": "or6x6",
-      "elo": 1592.6,
-      "delta": -16.9,
-      "record": "0-1",
-      "wins": 0,
+      "elo": 1608.3,
+      "delta": -1.2,
+      "record": "1-1",
+      "wins": 1,
       "losses": 1,
-      "power": 50.4,
+      "power": 52.3,
       "form": [
-        "L"
+        "L",
+        "W"
       ],
       "matches": [
         {
@@ -1081,6 +1110,12 @@
           "result": "L",
           "score": "1-2",
           "delta": -16.9
+        },
+        {
+          "opponent": "Krokeur Squad",
+          "result": "W",
+          "score": "3-1",
+          "delta": 15.7
         }
       ]
     },
@@ -1296,29 +1331,6 @@
     },
     {
       "rank": 45,
-      "name": "Krokeur Squad",
-      "division": "Starter",
-      "divSlug": "starter",
-      "elo": 1474.0,
-      "delta": 14.0,
-      "record": "1-0",
-      "wins": 1,
-      "losses": 0,
-      "power": 35.9,
-      "form": [
-        "W"
-      ],
-      "matches": [
-        {
-          "opponent": "Daïquibrie",
-          "result": "W",
-          "score": "2-2",
-          "delta": 14.0
-        }
-      ]
-    },
-    {
-      "rank": 46,
       "name": "Clodo d'Ivry",
       "division": "Starter",
       "divSlug": "starter",
@@ -1344,6 +1356,36 @@
           "result": "L",
           "score": "1-3",
           "delta": -14.8
+        }
+      ]
+    },
+    {
+      "rank": 46,
+      "name": "Krokeur Squad",
+      "division": "Starter",
+      "divSlug": "starter",
+      "elo": 1458.4,
+      "delta": -1.6,
+      "record": "1-1",
+      "wins": 1,
+      "losses": 1,
+      "power": 34.0,
+      "form": [
+        "W",
+        "L"
+      ],
+      "matches": [
+        {
+          "opponent": "Daïquibrie",
+          "result": "W",
+          "score": "2-2",
+          "delta": 14.0
+        },
+        {
+          "opponent": "Neuilly Sa Mère",
+          "result": "L",
+          "score": "1-3",
+          "delta": -15.7
         }
       ]
     },
@@ -1879,34 +1921,45 @@
       "slug": "elite",
       "name": "Elite",
       "teams": 9,
-      "avgElo": 1816.0,
+      "avgElo": 1813.6,
       "maxElo": 1938.9,
       "minElo": 1700.2,
       "wins": 14,
-      "losses": 2,
-      "winPct": 87.5
+      "losses": 3,
+      "winPct": 82.4
     },
     {
       "slug": "ultimate",
       "name": "Ultimate",
       "teams": 8,
-      "avgElo": 1898.6,
+      "avgElo": 1900.0,
       "maxElo": 1999.8,
       "minElo": 1789.9,
-      "wins": 12,
+      "wins": 13,
       "losses": 3,
-      "winPct": 80.0
+      "winPct": 81.2
     },
     {
       "slug": "hard",
       "name": "Hard",
       "teams": 8,
-      "avgElo": 1705.4,
-      "maxElo": 1799.8,
+      "avgElo": 1706.7,
+      "maxElo": 1821.7,
       "minElo": 1612.6,
+      "wins": 9,
+      "losses": 6,
+      "winPct": 60.0
+    },
+    {
+      "slug": "or6x6",
+      "name": "Or 6x6",
+      "teams": 7,
+      "avgElo": 1638.0,
+      "maxElo": 1738.8,
+      "minElo": 1584.8,
       "wins": 8,
-      "losses": 5,
-      "winPct": 61.5
+      "losses": 6,
+      "winPct": 57.1
     },
     {
       "slug": "medium",
@@ -1918,17 +1971,6 @@
       "wins": 9,
       "losses": 7,
       "winPct": 56.2
-    },
-    {
-      "slug": "or6x6",
-      "name": "Or 6x6",
-      "teams": 7,
-      "avgElo": 1635.8,
-      "maxElo": 1738.8,
-      "minElo": 1584.8,
-      "wins": 7,
-      "losses": 6,
-      "winPct": 53.8
     },
     {
       "slug": "easy",
@@ -1945,12 +1987,12 @@
       "slug": "starter",
       "name": "Starter",
       "teams": 7,
-      "avgElo": 1399.0,
+      "avgElo": 1396.7,
       "maxElo": 1513.1,
       "minElo": 1271.1,
       "wins": 3,
-      "losses": 9,
-      "winPct": 25.0
+      "losses": 10,
+      "winPct": 23.1
     },
     {
       "slug": "argent",
@@ -3162,17 +3204,26 @@
       "round": "Tour 2",
       "home": "Krokeur Squad",
       "away": "Neuilly Sa Mère",
-      "homeSets": null,
-      "awaySets": null,
-      "homeScores": [],
-      "awayScores": [],
+      "homeSets": 1,
+      "awaySets": 3,
+      "homeScores": [
+        21,
+        11,
+        25,
+        18
+      ],
+      "awayScores": [
+        25,
+        25,
+        11,
+        25
+      ],
       "homeDivision": "starter",
       "awayDivision": "or6x6",
-      "winner": null,
+      "winner": "Neuilly Sa Mère",
       "forfeit": false,
-      "deltaHome": 0,
-      "deltaAway": 0,
-      "upcoming": true,
+      "deltaHome": -15.7,
+      "deltaAway": 15.7,
       "date": "17/12/2026",
       "time": "20:20",
       "venue": "Gymnase Georges Pompidou",
@@ -3272,17 +3323,24 @@
       "round": "Tour 2",
       "home": "Alambic",
       "away": "Kiki Team",
-      "homeSets": null,
-      "awaySets": null,
-      "homeScores": [],
-      "awayScores": [],
+      "homeSets": 0,
+      "awaySets": 3,
+      "homeScores": [
+        11,
+        12,
+        12
+      ],
+      "awayScores": [
+        25,
+        25,
+        25
+      ],
       "homeDivision": "hard",
       "awayDivision": "ultimate",
-      "winner": null,
+      "winner": "Kiki Team",
       "forfeit": false,
-      "deltaHome": 0,
-      "deltaAway": 0,
-      "upcoming": true,
+      "deltaHome": -11.5,
+      "deltaAway": 11.5,
       "date": "16/12/2026",
       "time": "20:00",
       "venue": "Henri Wallon",
@@ -3680,17 +3738,24 @@
       "round": "Tour 2",
       "home": "Les Loups-Phoques",
       "away": "GO Team Apero",
-      "homeSets": null,
-      "awaySets": null,
-      "homeScores": [],
-      "awayScores": [],
+      "homeSets": 3,
+      "awaySets": 0,
+      "homeScores": [
+        25,
+        25,
+        25
+      ],
+      "awayScores": [
+        21,
+        15,
+        14
+      ],
       "homeDivision": "hard",
       "awayDivision": "elite",
-      "winner": null,
+      "winner": "Les Loups-Phoques",
       "forfeit": false,
-      "deltaHome": 0,
-      "deltaAway": 0,
-      "upcoming": true,
+      "deltaHome": 21.8,
+      "deltaAway": -21.8,
       "date": "17/12/2026",
       "time": "20:00",
       "venue": "Lycée Louis Armand 2",
@@ -3857,6 +3922,14 @@
       "winnerDiv": "Argent",
       "loser": "Gold Digger",
       "loserDiv": "Starter",
+      "score": "3-0"
+    },
+    {
+      "gap": 1,
+      "winner": "Les Loups-Phoques",
+      "winnerDiv": "Hard",
+      "loser": "GO Team Apero",
+      "loserDiv": "Elite",
       "score": "3-0"
     },
     {
