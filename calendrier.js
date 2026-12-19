@@ -27,8 +27,8 @@ var GINETTE_WEEKS = [
 
 // Entraînements : créneaux hebdomadaires (day : 0 = dimanche … 6 = samedi), entre `from` et `to`,
 // sauf les jours fériés (automatique) et les périodes `skip` (vacances…). `extra` = séances ponctuelles, `cancel` = séances annulées.
-var GYM_CERDAN = { name: 'Gymnase Cerdan', maps: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x47e613454af30ed9:0xe97264987dbd9e4f' };
-var GYM_PALLUD = { name: 'Gymnase René Pallud', maps: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x47e6120c43676183:0x6109b4620025da87' };
+var GYM_CERDAN = { name: 'Gymnase Cerdan', color: '#7b1fa2', maps: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x47e613454af30ed9:0xe97264987dbd9e4f' };
+var GYM_PALLUD = { name: 'Gymnase René Pallud', color: '#0d9488', maps: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x47e6120c43676183:0x6109b4620025da87' };
 var TRAININGS = {
     weekly: [
         { day: 5, time: '20:00', end: '22:00', gym: GYM_CERDAN },                       // vendredi
@@ -293,12 +293,13 @@ function rowHtml(e, isNext, today) {
         status = '<span class="status-ginette">Ginette</span>';
     } else {
         venue = '<span class="cal-venue cal-venue-training" title="Entraînement">🏐</span>';
-        opp = '<span class="team-name">Entraînement</span>' +
+        var gymColor = e.gym && e.gym.color ? ' style="color:' + esc(e.gym.color) + '"' : '';
+        opp = '<span class="team-name"' + gymColor + '>Entraînement</span>' +
             (e.gym ? (e.gym.maps
                 ? '<a class="cal-place" href="' + esc(e.gym.maps) + '" target="_blank" rel="noopener" title="' + esc(e.gym.name) + ' : ouvrir dans Google Maps">📍 <span class="cal-place-name">' + esc(e.gym.name) + '</span></a>'
                 : '<span class="cal-place">📍 <span class="cal-place-name">' + esc(e.gym.name) + '</span></span>') : '');
         if (e.note) opp += '<span class="cal-note">' + esc(e.note) + '</span>';
-        status = '<span class="status-training">Entraînement</span>';
+        status = '<span class="status-training"' + gymColor + '>Entraînement</span>';
     }
     if (e.date && e.date < today && !e.played) cls += ' cal-past';
     if (isNext) cls += ' cal-next';
