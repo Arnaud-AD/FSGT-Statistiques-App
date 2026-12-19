@@ -69,7 +69,10 @@ body {
 }
 .cal-col + .cal-col .cal-month:first-child,
 .cal-col .cal-month:first-child { border-top: none; }
-.cal-row + .cal-month { border-top: 1px solid var(--border-color); }
+.cal-week + .cal-month, .cal-row + .cal-month { border-top: 1px solid var(--border-color); }
+/* Semaines séparées par un espace */
+.cal-week + .cal-week { border-top: 8px solid var(--bg-header); }
+.cal-week .cal-row:last-child { border-bottom: none; }
 
 .cal-row {
     display: grid;
