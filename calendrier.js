@@ -28,12 +28,12 @@ var GINETTE_WEEKS = [
 // Entraînements : créneaux hebdomadaires (day : 0 = dimanche … 6 = samedi), entre `from` et `to`,
 // sauf les jours fériés (automatique) et les périodes `skip` (vacances…). `extra` = séances ponctuelles, `cancel` = séances annulées.
 var GYM_CERDAN = { name: 'Gymnase Cerdan', maps: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x47e613454af30ed9:0xe97264987dbd9e4f' };
-var GYM_JEUDI = { name: 'Gymnase du jeudi', maps: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x47e6120c43676183:0x6109b4620025da87' };
+var GYM_PALLUD = { name: 'Gymnase René Pallud', maps: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x47e6120c43676183:0x6109b4620025da87' };
 var TRAININGS = {
     weekly: [
         { day: 5, time: '20:00', end: '22:00', gym: GYM_CERDAN },                       // vendredi
         { day: 0, time: '18:00', end: '20:00', gym: GYM_CERDAN },                       // dimanche
-        { day: 4, time: '20:30', end: '22:30', gym: GYM_JEUDI, from: '11/01/2027' }     // jeudi, à partir du 11/01
+        { day: 4, time: '20:30', end: '22:30', gym: GYM_PALLUD, from: '11/01/2027' }     // jeudi, à partir du 11/01
     ],
     from: '19/12/2026',
     to: '05/07/2027',      // fin des entraînements : première semaine de juillet
