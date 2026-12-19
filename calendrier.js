@@ -26,7 +26,7 @@ var GINETTE_WEEKS = [
 ];
 
 // Entraînements : créneaux hebdomadaires (day : 0 = dimanche … 6 = samedi), entre `from` et `to`,
-// sauf les périodes `skip` (vacances…). `extra` = séances ponctuelles, `cancel` = séances annulées.
+// sauf les jours fériés (automatique) et les périodes `skip` (vacances…). `extra` = séances ponctuelles, `cancel` = séances annulées.
 var GYM_CERDAN = { name: 'Gymnase Cerdan', maps: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x47e613454af30ed9:0xe97264987dbd9e4f' };
 var GYM_JEUDI = { name: 'Gymnase du jeudi', maps: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x47e6120c43676183:0x6109b4620025da87' };
 var TRAININGS = {
@@ -162,6 +162,32 @@ function ginetteEvents(g, teamInfo) {
     return out;
 }
 
+// Jours fériés en France (fixes + liés à Pâques), calculés pour toute année
+function easterSunday(y) {
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4,
+        f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30,
+        i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+        month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(y, month - 1, day);
+}
+var HOLIDAY_CACHE = {};
+function isHoliday(d) {
+    var y = d.getFullYear();
+    if (!HOLIDAY_CACHE[y]) {
+        var set = {};
+        [[1, 1], [5, 1], [5, 8], [7, 14], [8, 15], [11, 1], [11, 11], [12, 25]].forEach(function(md) {
+            set[dayKey(new Date(y, md[0] - 1, md[1]))] = true;
+        });
+        var easter = easterSunday(y);
+        // Dimanche + lundi de Pâques, Ascension (+39), dimanche + lundi de Pentecôte (+49, +50)
+        [0, 1, 39, 49, 50].forEach(function(n) {
+            var x = new Date(easter); x.setDate(x.getDate() + n); set[dayKey(x)] = true;
+        });
+        HOLIDAY_CACHE[y] = set;
+    }
+    return !!HOLIDAY_CACHE[y][dayKey(d)];
+}
+
 function inSkip(d) {
     return TRAININGS.skip.some(function(s) {
         var a = parseFrDate(s.from), b = parseFrDate(s.to);
@@ -181,7 +207,7 @@ function trainingEvents() {
             d = new Date(d);
             d.setDate(d.getDate() + ((slot.day - d.getDay() + 7) % 7));
             for (; d <= to; d.setDate(d.getDate() + 7)) {
-                if (inSkip(d) || cancelled[dayKey(d)]) continue;
+                if (inSkip(d) || isHoliday(d) || cancelled[dayKey(d)]) continue;
                 out.push({ type: 'training', date: new Date(d), time: slot.time, end: slot.end, gym: slot.gym });
             }
         });
