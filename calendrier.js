@@ -27,7 +27,7 @@ var GINETTE_WEEKS = [
 
 // Entraînements : créneaux hebdomadaires (day : 0 = dimanche … 6 = samedi), entre `from` et `to`,
 // sauf les jours fériés (automatique) et les périodes `skip` (vacances…). `extra` = séances ponctuelles, `cancel` = séances annulées.
-var GYM_CERDAN = { name: 'Gymnase Cerdan', maps: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x47e613454af30ed9:0xe97264987dbd9e4f' };
+var GYM_CERDAN = { name: 'Gymnase Cerdan', cls: 'cal-gym-cerdan', maps: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x47e613454af30ed9:0xe97264987dbd9e4f' };
 var GYM_PALLUD = { name: 'Gymnase René Pallud', maps: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x47e6120c43676183:0x6109b4620025da87' };
 var TRAININGS = {
     weekly: [
@@ -292,6 +292,7 @@ function rowHtml(e, isNext, today) {
             (end < today ? '' : '<span class="cal-note">tirage à venir</span>');
         status = '<span class="status-ginette">Ginette</span>';
     } else {
+        if (e.gym && e.gym.cls) cls += ' ' + e.gym.cls;
         venue = '<span class="cal-venue cal-venue-training" title="Entraînement">🏐</span>';
         opp = '<span class="team-name">Entraînement</span>' +
             (e.gym ? (e.gym.maps

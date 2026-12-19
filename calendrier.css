@@ -11,7 +11,8 @@
     --close-color: #fa7b17;
     --postponed-color: #fbbc04;
     --ginette: #8b5cf6;
-    --training: #0d9488;
+    --training: #0d9488;         /* entraînement (vert : Pallud) */
+    --training-cerdan: #a21caf;  /* violet, plus rosé que --ginette pour ne pas les confondre */
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
@@ -155,6 +156,7 @@ a.cal-place:hover { color: var(--training); text-decoration: underline; }
 .cal-ginette-week { background: rgba(139, 92, 246, 0.05); }
 .cal-ginette-week .team-name { color: var(--ginette); font-weight: 500; }
 .cal-training .team-name { color: var(--training); }
+.cal-gym-cerdan { --training: var(--training-cerdan); }
 .cal-past { opacity: 0.5; }
 .cal-postponed .team-name { color: var(--text-secondary); }
 .cal-next { background: rgba(26, 115, 232, 0.07); box-shadow: inset 3px 0 0 var(--blue); }
