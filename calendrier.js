@@ -74,6 +74,7 @@ function parseFrDate(d) {
     return new Date(+p[2], p[1] - 1, +p[0]);
 }
 
+function mondayOf(d) { var m = new Date(d); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); return m; }
 function dayKey(d) { return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
 function ddmm(d) { return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); }
 function timeMin(t) {
@@ -341,28 +342,37 @@ function render() {
         return;
     }
 
-    // Groupes par mois
+    // Groupes par mois, puis par semaine (lundi → dimanche). Une semaine à cheval sur deux mois
+    // reste entière, dans le mois de son premier événement.
     var groups = [];
-    var cur = null;
+    var cur = null, week = null;
     list.forEach(function(e, idx) {
-        var k = e.date ? e.date.getFullYear() * 12 + e.date.getMonth() : Infinity;
-        if (!cur || cur.k !== k) {
-            cur = { k: k, title: e.date ? MONTHS[e.date.getMonth()] + ' ' + e.date.getFullYear() : 'Date à fixer', rows: [] };
-            groups.push(cur);
+        var wk = e.date ? dayKey(mondayOf(e.date)) : Infinity;
+        if (!week || week.k !== wk) {
+            var mk = e.date ? e.date.getFullYear() * 12 + e.date.getMonth() : Infinity;
+            if (!cur || cur.k !== mk) {
+                cur = { k: mk, title: e.date ? MONTHS[e.date.getMonth()] + ' ' + e.date.getFullYear() : 'Date à fixer', weeks: [], n: 0 };
+                groups.push(cur);
+            }
+            week = { k: wk, rows: [] };
+            cur.weeks.push(week);
         }
-        cur.rows.push(rowHtml(e, idx === nextIdx, today));
+        week.rows.push(rowHtml(e, idx === nextIdx, today));
+        cur.n++;
     });
 
     // Deux colonnes sur grand écran : coupure au mois le plus proche de la moitié
     var total = list.length + groups.length;
     var acc = 0, cut = groups.length;
     for (var gi = 0; gi < groups.length; gi++) {
-        acc += groups[gi].rows.length + 1;
+        acc += groups[gi].n + 1;
         if (acc >= total / 2) { cut = gi + 1; break; }
     }
     function col(gs) {
         return '<div class="cal-col">' + gs.map(function(g) {
-            return '<div class="cal-month">' + esc(g.title) + '</div>' + g.rows.join('');
+            return '<div class="cal-month">' + esc(g.title) + '</div>' + g.weeks.map(function(w) {
+                return '<div class="cal-week">' + w.rows.join('') + '</div>';
+            }).join('');
         }).join('') + '</div>';
     }
     root.innerHTML = '<div class="cal-grid">' + col(groups.slice(0, cut)) + col(groups.slice(cut)) + '</div>';
