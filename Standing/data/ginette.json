@@ -4,10 +4,10 @@
     "name": "Coupe Ginette",
     "season": "2026-2027",
     "format": "coupe",
-    "lastUpdated": "2026-12-19T01:17:40",
+    "lastUpdated": "2026-12-21T14:56:28",
     "teamCount": 64,
-    "matchCount": 63,
-    "forfeitCount": 3,
+    "matchCount": 64,
+    "forfeitCount": 4,
     "rounds": [
       "Tour 1",
       "Tour 2",
@@ -450,11 +450,12 @@
       "divSlug": "elite",
       "elo": 1785.9,
       "delta": 21.1,
-      "record": "1-0",
-      "wins": 1,
+      "record": "2-0",
+      "wins": 2,
       "losses": 0,
       "power": 73.9,
       "form": [
+        "W",
         "W"
       ],
       "matches": [
@@ -463,6 +464,12 @@
           "result": "W",
           "score": "3-0",
           "delta": 21.1
+        },
+        {
+          "opponent": "Rhinos Féroces",
+          "result": "W",
+          "score": "3-0",
+          "delta": 0
         }
       ]
     },
@@ -833,11 +840,12 @@
       "divSlug": "hard",
       "elo": 1643.8,
       "delta": -21.7,
-      "record": "0-1",
+      "record": "0-2",
       "wins": 0,
-      "losses": 1,
+      "losses": 2,
       "power": 56.6,
       "form": [
+        "L",
         "L"
       ],
       "matches": [
@@ -846,6 +854,12 @@
           "result": "L",
           "score": "0-3",
           "delta": -21.7
+        },
+        {
+          "opponent": "SUCY N'EST PAS TROMPÉ",
+          "result": "L",
+          "score": "0-3",
+          "delta": 0
         }
       ]
     },
@@ -1938,9 +1952,9 @@
       "avgElo": 1813.6,
       "maxElo": 1938.9,
       "minElo": 1700.2,
-      "wins": 14,
+      "wins": 15,
       "losses": 3,
-      "winPct": 82.4
+      "winPct": 83.3
     },
     {
       "slug": "ultimate",
@@ -1954,17 +1968,6 @@
       "winPct": 81.2
     },
     {
-      "slug": "hard",
-      "name": "Hard",
-      "teams": 8,
-      "avgElo": 1706.7,
-      "maxElo": 1821.7,
-      "minElo": 1612.6,
-      "wins": 9,
-      "losses": 6,
-      "winPct": 60.0
-    },
-    {
       "slug": "or6x6",
       "name": "Or 6x6",
       "teams": 7,
@@ -1974,6 +1977,17 @@
       "wins": 8,
       "losses": 6,
       "winPct": 57.1
+    },
+    {
+      "slug": "hard",
+      "name": "Hard",
+      "teams": 8,
+      "avgElo": 1706.7,
+      "maxElo": 1821.7,
+      "minElo": 1612.6,
+      "wins": 9,
+      "losses": 7,
+      "winPct": 56.2
     },
     {
       "slug": "medium",
@@ -3740,17 +3754,24 @@
       "round": "Tour 2",
       "home": "Rhinos Féroces",
       "away": "SUCY N'EST PAS TROMPÉ",
-      "homeSets": null,
-      "awaySets": null,
-      "homeScores": [],
-      "awayScores": [],
+      "homeSets": 0,
+      "awaySets": 3,
+      "homeScores": [
+        0,
+        0,
+        0
+      ],
+      "awayScores": [
+        25,
+        25,
+        25
+      ],
       "homeDivision": "hard",
       "awayDivision": "elite",
-      "winner": null,
-      "forfeit": false,
+      "winner": "SUCY N'EST PAS TROMPÉ",
+      "forfeit": true,
       "deltaHome": 0,
       "deltaAway": 0,
-      "upcoming": true,
       "date": "18/12/2026",
       "time": "20:30",
       "venue": "Lycée Louis Armand 3",
