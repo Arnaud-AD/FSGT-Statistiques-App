@@ -1386,7 +1386,6 @@ function renderGinetteBrackets() {
         }
         var note = '';
         if (!slots[0].some(Boolean)) note = 'Le tirage des 1/8 n’est pas encore publié.';
-        else if (!slots[1].some(Boolean)) note = 'Les 1/4 ne sont pas encore tirés : les 1/8 sont rangés par date, leur place dans le tableau est provisoire.';
         container.innerHTML =
             (note ? '<p class="ginette-standings-note">' + note + '</p>' : '') +
             '<div class="bk">' + side('bk-left', 0) + column(3, slots[3]) + side('bk-right', 1) + '</div>' +
