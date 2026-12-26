@@ -1296,10 +1296,10 @@ function renderGinetteStandings() {
 // Le site tire chaque tour séparément : tant qu'un tour n'est pas tiré, le précédent est rangé par date.
 // Dès qu'il est tiré, chaque match est replacé en face de celui que joue son vainqueur.
 var GINETTE_BRACKET_ROUNDS = [
-    { round: '1/8', label: '1/8', size: 8 },
-    { round: '1/4', label: '1/4', size: 4 },
-    { round: '1/2', label: '1/2', size: 2 },
-    { round: 'Finale', label: 'Finale', size: 1 }
+    { round: '1/8', label: '1/8', title: '1/8 de finale', size: 8 },
+    { round: '1/4', label: '1/4', title: '1/4 de finale', size: 4 },
+    { round: '1/2', label: '1/2', title: '1/2 finale', size: 2 },
+    { round: 'Finale', label: 'Finale', title: 'Finale', size: 1 }
 ];
 
 // → one array of slots per round (match or null); slots 2j and 2j+1 feed slot j of the next round
@@ -1381,8 +1381,73 @@ function renderGinetteBrackets() {
         else if (!slots[1].some(Boolean)) note = 'Les 1/4 ne sont pas encore tirés : les 1/8 sont rangés par date, leur place dans le tableau est provisoire.';
         container.innerHTML =
             (note ? '<p class="ginette-standings-note">' + note + '</p>' : '') +
-            '<div class="bk">' + side('bk-left', 0) + column(3, slots[3]) + side('bk-right', 1) + '</div>';
+            '<div class="bk">' + side('bk-left', 0) + column(3, slots[3]) + side('bk-right', 1) + '</div>' +
+            ginetteBracketMobile(slots, pool);
+        var el = container.querySelector('.bkm');
+        setGinetteBracketRound(el, +el.dataset.round);
+        bindGinetteBracketSwipe(el);
     });
+}
+
+// Mobile : tableau à sens unique, deux tours visibles à la fois (le tour affiché et le suivant).
+// Les flèches ou un glissement du doigt changent de tour ; le tour affiché se resserre, le suivant se centre dessus.
+var GINETTE_BRACKET_LAST = GINETTE_BRACKET_ROUNDS.length - 2;   // dernier écran : 1/2 + finale
+
+function ginetteBracketMobile(slots, pool) {
+    // Ouvre sur le premier tour qui n'est pas entièrement joué
+    var current = slots.findIndex(function(row) {
+        return row.some(function(m) { return !m || m.scoreHome == null; });
+    });
+    if (current === -1 || current > GINETTE_BRACKET_LAST) current = GINETTE_BRACKET_LAST;
+    return '<div class="bkm bk-left" data-round="' + current + '" role="group" aria-label="Tableau ' + pool + '">' +
+        '<div class="bkm-nav">' +
+            '<button type="button" class="bkm-arrow" aria-label="Tour précédent" onclick="stepGinetteBracket(this, -1)">&#8249;</button>' +
+            '<span class="bkm-title" aria-live="polite"></span><span class="bkm-title"></span>' +
+            '<button type="button" class="bkm-arrow" aria-label="Tour suivant" onclick="stepGinetteBracket(this, 1)">&#8250;</button>' +
+        '</div>' +
+        '<div class="bkm-view"><div class="bkm-track">' +
+            slots.map(function(row, r) {
+                return '<div class="bkm-round bk-r' + r + '">' + row.map(function(m) {
+                    return '<div class="bk-slot">' + ginetteBracketCard(m, GINETTE_CTX.teams) + '</div>';
+                }).join('') + '</div>';
+            }).join('') +
+        '</div></div>' +
+    '</div>';
+}
+
+function setGinetteBracketRound(el, round) {
+    round = Math.max(0, Math.min(GINETTE_BRACKET_LAST, round));
+    el.dataset.round = round;
+    el.style.setProperty('--bkm-round', round);
+    el.style.setProperty('--bkm-count', GINETTE_BRACKET_ROUNDS[round].size);
+    el.querySelectorAll('.bkm-round').forEach(function(col, r) {
+        col.style.setProperty('--bkm-span', Math.pow(2, r - round));
+        col.classList.toggle('bkm-off', r < round || r > round + 1);
+    });
+    el.querySelectorAll('.bkm-title').forEach(function(t, i) { t.textContent = GINETTE_BRACKET_ROUNDS[round + i].title; });
+    var arrows = el.querySelectorAll('.bkm-arrow');
+    arrows[0].disabled = round === 0;
+    arrows[1].disabled = round === GINETTE_BRACKET_LAST;
+}
+
+function stepGinetteBracket(btn, step) {
+    var el = btn.closest('.bkm');
+    setGinetteBracketRound(el, +el.dataset.round + step);
+}
+
+function bindGinetteBracketSwipe(el) {
+    var view = el.querySelector('.bkm-view');
+    var start = null;
+    view.addEventListener('touchstart', function(e) {
+        start = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    }, { passive: true });
+    view.addEventListener('touchend', function(e) {
+        if (!start) return;
+        var dx = e.changedTouches[0].clientX - start.x, dy = e.changedTouches[0].clientY - start.y;
+        start = null;
+        if (Math.abs(dx) < 40 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+        setGinetteBracketRound(el, +el.dataset.round + (dx < 0 ? 1 : -1));
+    }, { passive: true });
 }
 
 function renderGinette() {

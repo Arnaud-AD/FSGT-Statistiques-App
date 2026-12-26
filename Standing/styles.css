@@ -1810,16 +1810,41 @@
         .bk-right .bk-slot::after { border-left-width: 1px; }
         .bk .bk-r2 .bk-slot::after, .bk .bk-r3 .bk-slot::after { bottom: auto; border-left-width: 0; border-right-width: 0; }
 
-        /* Narrow screens: first half on top, final in the middle, second half below; 1/8 and 1/4 side by side */
+        /* Narrow screens: one-way bracket, two rounds visible at a time (arrows or swipe) */
+        .bkm { --bk-gap: 24px; --bk-line: #bdc1c6; --bkm-h: 114px; display: none; }
         @media (max-width: 1100px) {
-            .bk { flex-direction: column; gap: 20px; }
-            .bk-side, .bk-right { display: grid; grid-template-columns: 1fr 1fr; gap: 20px var(--bk-gap); }
-            .bk-r2, .bk-r3 { width: 60%; justify-self: center; align-self: center; }
-            .bk-r2 { grid-column: 1 / -1; }
-            .bk-right .bk-r2 { order: -1; }
-            .bk .bk-slot::before { right: 100%; left: auto; }
-            .bk .bk-slot::after { left: 100%; right: auto; }
-            .bk-right .bk-r0 .bk-slot::after { border-left-width: 0; border-right-width: 1px; }
-            .bk .bk-r1 .bk-slot::after, .bk .bk-r2 .bk-slot::before, .bk .bk-r2 .bk-slot::after,
-            .bk .bk-r3 .bk-slot::before, .bk .bk-r3 .bk-slot::after { content: none; }
+            .bk { display: none; }
+            .bkm { display: block; }
+        }
+        .bkm-nav { display: flex; align-items: center; margin-bottom: 8px; }
+        .bkm-title { flex: 1; text-align: center; font-size: 13px; font-weight: 500; }
+        .bkm-arrow {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .bkm-arrow:disabled { opacity: 0.35; cursor: default; }
+        /* 8px (the mobile page gutter) on each side so the lines to the hidden rounds stay visible */
+        .bkm-view { overflow: hidden; margin: 0 -8px; padding: 0 8px; touch-action: pan-y pinch-zoom; }
+        .bkm-track {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--bk-gap);
+            height: calc(var(--bkm-count) * var(--bkm-h));
+            transform: translateX(calc(var(--bkm-round) * -1 * (50% + var(--bk-gap) / 2)));
+            transition: transform 0.3s ease, height 0.3s ease;
+        }
+        .bkm-round { flex: 0 0 calc(50% - var(--bk-gap) / 2); min-width: 0; transition: opacity 0.3s ease, visibility 0.3s; }
+        .bkm-round.bkm-off { opacity: 0; visibility: hidden; }
+        .bkm .bk-slot { height: calc(var(--bkm-span) * var(--bkm-h)); transition: height 0.3s ease; }
+        .bkm .bk-r3 .bk-slot::after { content: none; }
+        @media (prefers-reduced-motion: reduce) {
+            .bkm-track, .bkm-round, .bkm .bk-slot { transition: none; }
         }
