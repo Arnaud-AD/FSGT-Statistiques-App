@@ -1352,7 +1352,7 @@ function ginetteBracketCard(m, teams) {
         var won = played && m.homeWin === isHome;
         return '<div class="bk-team' + (played ? (won ? ' bk-won' : ' bk-lost') : '') + '">' +
             '<span class="team-logo logo-' + esc(key) + '">' + esc(t.short) + '</span>' +
-            '<span class="bk-label-team"><span class="bk-name">' + esc(t.name) + '</span>' + teamDivBadge(t) + '</span>' +
+            '<span class="bk-label-team"><span class="bk-name' + (t.name.length > 18 ? ' bk-long' : '') + '" title="' + esc(t.name) + '">' + esc(t.name) + '</span>' + teamDivBadge(t) + '</span>' +
             (played ? '<span class="bk-score">' + (isHome ? m.scoreHome : m.scoreAway) + '</span>' : '') +
         '</div>';
     }
@@ -1430,6 +1430,7 @@ function setGinetteBracketRound(el, round) {
     el.querySelectorAll('.bkm-round').forEach(function(col, r) {
         col.style.setProperty('--bkm-span', Math.pow(2, r - round));
         col.classList.toggle('bkm-off', r < round || r > round + 1);
+        col.classList.toggle('bkm-next', r > round);
     });
     el.querySelectorAll('.bkm-title').forEach(function(t, i) { t.textContent = GINETTE_BRACKET_ROUNDS[round + i].title; });
     var arrows = el.querySelectorAll('.bkm-arrow');
