@@ -1352,7 +1352,7 @@ function ginetteBracketCard(m, teams) {
         var won = played && m.homeWin === isHome;
         return '<div class="bk-team' + (played ? (won ? ' bk-won' : ' bk-lost') : '') + '">' +
             '<span class="team-logo logo-' + esc(key) + '">' + esc(t.short) + '</span>' +
-            '<span class="bk-name" title="' + esc(t.name + (t.division ? ' (' + (DIV_LABELS_JS[t.division] || t.division) + ')' : '')) + '">' + esc(t.name) + '</span>' +
+            '<span class="bk-label-team"><span class="bk-name">' + esc(t.name) + '</span>' + teamDivBadge(t) + '</span>' +
             (played ? '<span class="bk-score">' + (isHome ? m.scoreHome : m.scoreAway) + '</span>' : '') +
         '</div>';
     }
