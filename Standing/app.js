@@ -20,7 +20,8 @@ var standingsSort = { col: null, asc: true };
 var ASC_DEFAULT_COLS = { p: true, setMinus: true, ptsMinus: true, pp: true, penalty: true };
 
 // Points perdus : ce qu'une équipe a laissé filer sur ses matchs joués (3 par match max)
-function pointsPerdus(s) { return 3 * s.mj - s.pts; }
+// winPts : points d'une victoire (3 en championnat, 2 en Coupe Ginette)
+function pointsPerdus(s) { return (s.winPts || 3) * s.mj - s.pts; }
 
 // Mobile: teams whose detail row is unfolded (team key → true)
 var standingsExpanded = {};
@@ -1084,9 +1085,11 @@ function toggleGinettePhase(phaseId) {
     toggleMatchSection('ginette-phase-' + phaseId);
 }
 
-// Classement après les tours 1 et 2, calculé comme en championnat :
-// victoire 3 pts, défaite serrée (1 set d'écart ou 2-2) 2 pts, défaite 1 pt, forfait 0,
+// Classement après les tours 1 et 2, barème propre à la Coupe Ginette (ancien système FSGT) :
+// victoire 2 pts, défaite 1 pt (pas de bonus de défaite serrée), forfait 0,
 // moins les points de pénalité publiés par le site (penalties : { équipe: points }).
+// Départage : différence de sets (DS), puis différence de points (DP), puis ordre du tirage.
+// Vérifié sur les tirages officiels des 1/8 2025-2026 et 2026-2027.
 // 1-16 → poule principale, 17-32 → poule consolante, au-delà → éliminé.
 function computeGinetteStandings(matches, penalties) {
     var byTeam = {};
@@ -1094,7 +1097,7 @@ function computeGinetteStandings(matches, penalties) {
     function entry(name, division) {
         if (!byTeam[name]) {
             byTeam[name] = { team: name, division: division, drawOrder: order.length, mj: 0, g: 0, p: 0,
-                setPlus: 0, setMinus: 0, ptsPlus: 0, ptsMinus: 0, pts: 0, penalty: 0, results: [] };
+                setPlus: 0, setMinus: 0, ptsPlus: 0, ptsMinus: 0, pts: 0, penalty: 0, winPts: 2, results: [] };
             order.push(name);
         }
         return byTeam[name];
@@ -1121,11 +1124,10 @@ function computeGinetteStandings(matches, penalties) {
             t.ptsPlus += sum(x[3]);
             t.ptsMinus += sum(x[4]);
             var status;
-            if (win) { t.g++; t.pts += 3; status = m.forfeit ? 'FW' : 'W'; }
+            if (win) { t.g++; t.pts += 2; status = m.forfeit ? 'FW' : 'W'; }
             else {
                 t.p++;
                 if (m.forfeit) status = 'F';
-                else if (Math.abs(x[1] - x[2]) <= 1) { t.pts += 2; status = 'C'; }
                 else { t.pts += 1; status = 'L'; }
             }
             t.results.push({ round: round, opponent: x[5], status: status, sets: x[1] + '-' + x[2] });
@@ -1138,13 +1140,14 @@ function computeGinetteStandings(matches, penalties) {
         t.penalty = (penalties && penalties[n]) || 0;
         t.pts -= t.penalty;
         t.ds = t.setPlus - t.setMinus;
+        t.dp = t.ptsPlus - t.ptsMinus;
         t.setAvg = ratio(t.setPlus, t.setMinus);
         t.ptsAvg = ratio(t.ptsPlus, t.ptsMinus);
         return t;
     });
     // Sans résultat, l'ordre reste celui du tirage (comme sur le site)
     list.sort(function(a, b) {
-        return (b.pts - a.pts) || (b.setAvg - a.setAvg) || (b.ptsAvg - a.ptsAvg) || (a.drawOrder - b.drawOrder);
+        return (b.pts - a.pts) || (b.ds - a.ds) || (b.dp - a.dp) || (a.drawOrder - b.drawOrder);
     });
     list.forEach(function(t, i) {
         t.rank = i + 1;
@@ -1192,7 +1195,7 @@ function renderGinetteStandings() {
         list = list.slice().sort(function(a, b) {
             var va = getStandingSortValue(a, sc), vb = getStandingSortValue(b, sc);
             if (va !== vb) return sa ? va - vb : vb - va;
-            if (sc === 'pp' && a.setAvg !== b.setAvg) return b.setAvg - a.setAvg;
+            if (sc === 'pp' && a.ds !== b.ds) return b.ds - a.ds;
             return a.rank - b.rank;
         });
     }
@@ -1227,7 +1230,7 @@ function renderGinetteStandings() {
             '<td class="col-opt">' + fmtAvg(t.setAvg, played) + '</td>' +
             '<td class="col-opt">' + t.ptsPlus + '</td>' +
             '<td class="col-opt">' + t.ptsMinus + '</td>' +
-            '<td class="col-opt">' + fmtAvg(t.ptsAvg, played) + '</td>' +
+            '<td class="col-opt">' + (t.dp > 0 ? '+' : '') + t.dp + '</td>' +
             '<td class="col-opt">' + (t.penalty ? '-' + t.penalty : '0') + '</td>' +
             '<td class="bold-val">' + t.pts + '</td>' +
             '<td class="col-opt"><div class="form-container">' + formItemsHtml(t) + '</div></td>' +
@@ -1245,7 +1248,7 @@ function renderGinetteStandings() {
                     '<span class="detail-label">Points</span>' +
                     '<span class="detail-stat"><em>Pts+</em> ' + t.ptsPlus + '</span>' +
                     '<span class="detail-stat"><em>Pts-</em> ' + t.ptsMinus + '</span>' +
-                    '<span class="detail-stat"><em>Avg</em> ' + fmtAvg(t.ptsAvg, played) + '</span>' +
+                    detailDiffStat('DP', t.dp) +
                     '<span class="detail-stat"><em>Pén.</em> ' + (t.penalty ? '-' + t.penalty : '0') + '</span>' +
                 '</div>' +
                 '<div class="detail-line">' +
@@ -1261,7 +1264,7 @@ function renderGinetteStandings() {
 
     function ginetteThead() {
         var cols = [['MJ', 'mj', ''], ['V', 'g', ''], ['D', 'p', ''], ['Set+', 'setPlus', 'col-opt'], ['Set-', 'setMinus', 'col-opt'],
-            ['DS', 'ds', 'bold-col'], ['Set avg', 'setAvg', 'col-opt'], ['Pts+', 'ptsPlus', 'col-opt'], ['Pts-', 'ptsMinus', 'col-opt'], ['Pts avg', 'ptsAvg', 'col-opt'],
+            ['DS', 'ds', 'bold-col'], ['Set avg', 'setAvg', 'col-opt'], ['Pts+', 'ptsPlus', 'col-opt'], ['Pts-', 'ptsMinus', 'col-opt'], ['DP', 'dp', 'col-opt'],
             ['Pén.', 'penalty', 'col-opt'], ['Pts', 'pts', 'bold-col']];
         var h = '<th class="standings-sortable" data-sort-col="pp" title="Trier par points perdus">Équipe' +
             (standingsSort.col === 'pp' ? standingsSortIcon('pp') : '') + '</th>';

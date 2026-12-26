@@ -10,8 +10,9 @@ Modèle (calé sur 2025-2026) :
 - converti en probabilité de gagner un échange, puis aléa de forme du jour
   (écart-type 0,05 sur cette probabilité, par match) ;
 - sets à 25 (5e set à 15), 2 points d'écart, 3 sets gagnants ;
-- classement 3/2/1/0 (défaite serrée = 1 set d'écart), puis set average,
-  points average, ordre du tirage (comme la page Classement).
+- classement au barème Ginette 2/1/0 (victoire 2, défaite 1, forfait 0, pas de
+  défaite serrée), puis différence de sets, différence de points, ordre du tirage
+  (comme la page Classement ; vérifié sur les tirages des 1/8 2025-26 et 2026-27).
 
 Pur Python (pas de numpy). Usage : python3 mockups/ginette-qualif/simulate.py [--n 10000]
 """
@@ -121,13 +122,12 @@ def play_match(r_base, rng):
 
 
 def match_points(sa, sb, forfeit=False, hwin=None):
+    """Barème Ginette : victoire 2, défaite 1, forfait 0 (pas de bonus de défaite serrée)."""
+    if hwin is None:
+        hwin = sa > sb
     if forfeit:
-        return (3, 0) if sa > sb else (0, 3)
-    if sa == sb:  # 2-2 à la fin du créneau : vainqueur aux points, défaite serrée
-        return (3, 2) if hwin else (2, 3)
-    if sa > sb:
-        return 3, (2 if sa - sb == 1 else 1)
-    return (2 if sb - sa == 1 else 1), 3
+        return (2, 0) if hwin else (0, 2)
+    return (2, 1) if hwin else (1, 2)
 
 
 def real_result(m):
@@ -266,7 +266,7 @@ def main():
             for t, pen in penalties.items():
                 if t in idx:
                     P[idx[t]] -= pen
-            order = sorted(range(T), key=lambda i: (-P[i], -ratio(SP[i], SM[i]), -ratio(PP[i], PM[i]), i))
+            order = sorted(range(T), key=lambda i: (-P[i], -(SP[i] - SM[i]), -(PP[i] - PM[i]), i))
             rank = [0] * T
             for r_, i in enumerate(order):
                 rank[i] = r_ + 1
@@ -357,7 +357,7 @@ def main():
                             "c": round(100.0 * e[2] / e[0], 1) if e[0] else 0.0})
         jen_out.append({"label": "2 victoires 3-0", "prob": pc(jen_30[0]),
                         "p": round(100.0 * jen_30[1] / jen_30[0], 1) if jen_30[0] else 0.0})
-        pts_out = {str(k): round(100.0 * v[1] / v[0], 1) for k, v in sorted(pts_hist.items(), reverse=True) if k in (6, 5, 4)}
+        pts_out = {str(k): round(100.0 * v[1] / v[0], 1) for k, v in sorted(pts_hist.items(), reverse=True) if k in (4, 3, 2)}
         n_div = {}
         for t in teams:
             n_div[div[t]] = n_div.get(div[t], 0) + 1
