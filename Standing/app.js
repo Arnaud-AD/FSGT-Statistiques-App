@@ -72,6 +72,7 @@ async function loadChampionship(slug) {
             buildGinetteCtx();
             renderGinetteStandings();
             renderGinetteBrackets();
+            openDefaultGinetteStandingsTab();
             renderGinetteMatches();
             renderGinette();
         } else {
@@ -258,6 +259,13 @@ function showClassementSubTab(subTabId, btn) {
 function showGinetteStandingsTab(id, btn) {
     document.querySelectorAll('.ginette-sub-tab-content').forEach(function(c) { c.classList.toggle('active', c.id === id); });
     btn.parentElement.querySelectorAll('.sub-tab').forEach(function(t) { t.classList.toggle('active', t === btn); });
+}
+
+// Classement s'ouvre sur Principale dès que les 1/8 sont tirés, sur Tours 1-2 avant
+function openDefaultGinetteStandingsTab() {
+    var drawn = GINETTE_DATA.matches.some(function(m) { return m.round === '1/8 Principale'; });
+    var btns = document.querySelectorAll('#ginette-classement .sub-tab');
+    showGinetteStandingsTab(drawn ? 'ginette-principale' : 'ginette-tours', btns[drawn ? 1 : 0]);
 }
 
 function showGinetteTab(tabId) {
