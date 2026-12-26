@@ -1737,18 +1737,89 @@
         }
 
         /* Ginette Matchs: folding menus Tours 1-2 / Principale / Consolante, each with Résultats + À venir */
-        .ginette-phase > .ginette-phase-header {
-            background: var(--text-primary);
-            border-bottom-color: var(--text-primary);
-        }
-        .ginette-phase > .ginette-phase-header:hover { background: #3c4043; }
-        .ginette-phase > .ginette-phase-header .section-title,
-        .ginette-phase > .ginette-phase-header .section-arrow { color: #fff; }
-        .ginette-phase > .ginette-phase-header .section-badge {
-            background: transparent;
-            color: #fff;
-            border-color: rgba(255, 255, 255, 0.4);
-        }
         .ginette-phase-body { padding: 12px 12px 0; max-height: 20000px; }
         .ginette-phase-body.collapsed { padding: 0 12px; }
         .ginette-phase-body > .ginette-standings-note { margin: 0 0 12px; }
+
+        /* Ginette: Principale / Consolante brackets (two sides, final in the middle) */
+        .bk { --bk-gap: 24px; --bk-line: #bdc1c6; display: flex; gap: var(--bk-gap); }
+        .bk-side { display: flex; gap: var(--bk-gap); flex: 3.35 1 0; min-width: 0; }
+        .bk-right { flex-direction: row-reverse; }
+        .bk-round { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; }
+        .bk-round.bk-r0 { flex-grow: 1.35; }
+        .bk-label {
+            align-self: center;
+            margin-bottom: 8px;
+            padding: 3px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            background: var(--bg-header);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        .bk-slots { display: flex; flex-direction: column; flex: 1; }
+        .bk-slot { position: relative; display: flex; align-items: center; flex: 1 1 0; padding: 8px 0; }
+        .bk-card {
+            width: 100%;
+            min-width: 0;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-primary);
+            overflow: hidden;
+        }
+        .bk-date {
+            padding: 4px 8px;
+            background: var(--bg-header);
+            border-bottom: 1px solid var(--border-color);
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        .bk-team { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 3px 8px; }
+        .bk-team + .bk-team { border-top: 1px solid var(--border-color); }
+        .bk-name {
+            flex: 1;
+            min-width: 0;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            overflow-wrap: anywhere;
+            font-size: 12px;
+            line-height: 1.2;
+        }
+        .bk-score { font-size: 13px; font-weight: 500; }
+        .bk-won .bk-name, .bk-won .bk-score { font-weight: 600; }
+        .bk-lost .bk-name, .bk-lost .bk-score { color: var(--text-secondary); }
+        .bk-empty { border-style: dashed; }
+        .bk-tbd .bk-name { color: var(--text-secondary); }
+        .bk-logo { width: 20px; height: 20px; flex-shrink: 0; border-radius: 3px; background: var(--border-color); }
+        .bk-r3 .bk-card { border: 2px solid var(--text-secondary); }
+
+        /* Lines: each pair of slots joins halfway through the gap, then enters the next round */
+        .bk-slot::before, .bk-slot::after { content: ''; position: absolute; width: calc(var(--bk-gap) / 2); border: 0 solid var(--bk-line); }
+        .bk-r0 .bk-slot::before { content: none; }
+        .bk-slot::before { top: 50%; border-top-width: 1px; }
+        .bk-left .bk-slot::before, .bk-r3 .bk-slot::before { right: 100%; }
+        .bk-right .bk-slot::before { left: 100%; }
+        .bk-left .bk-slot::after, .bk-r3 .bk-slot::after { left: 100%; }
+        .bk-right .bk-slot::after { right: 100%; }
+        .bk-slot:nth-child(odd)::after { top: 50%; bottom: 0; border-top-width: 1px; }
+        .bk-slot:nth-child(even)::after { top: 0; bottom: calc(50% - 1px); border-bottom-width: 1px; }
+        .bk-left .bk-slot::after { border-right-width: 1px; }
+        .bk-right .bk-slot::after { border-left-width: 1px; }
+        .bk .bk-r2 .bk-slot::after, .bk .bk-r3 .bk-slot::after { bottom: auto; border-left-width: 0; border-right-width: 0; }
+
+        /* Narrow screens: first half on top, final in the middle, second half below; 1/8 and 1/4 side by side */
+        @media (max-width: 1100px) {
+            .bk { flex-direction: column; gap: 20px; }
+            .bk-side, .bk-right { display: grid; grid-template-columns: 1fr 1fr; gap: 20px var(--bk-gap); }
+            .bk-r2, .bk-r3 { width: 60%; justify-self: center; align-self: center; }
+            .bk-r2 { grid-column: 1 / -1; }
+            .bk-right .bk-r2 { order: -1; }
+            .bk .bk-slot::before { right: 100%; left: auto; }
+            .bk .bk-slot::after { left: 100%; right: auto; }
+            .bk-right .bk-r0 .bk-slot::after { border-left-width: 0; border-right-width: 1px; }
+            .bk .bk-r1 .bk-slot::after, .bk .bk-r2 .bk-slot::before, .bk .bk-r2 .bk-slot::after,
+            .bk .bk-r3 .bk-slot::before, .bk .bk-r3 .bk-slot::after { content: none; }
+        }
