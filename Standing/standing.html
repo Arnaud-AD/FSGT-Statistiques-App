@@ -7,7 +7,7 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self';">
     <title>FSGT94 Volley</title>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=2026.11.17b">
+    <link rel="stylesheet" href="styles.css?v=2026.12.26c">
 </head>
 <body>
     <div class="container">
@@ -93,7 +93,13 @@
         <div id="ginette" class="tab-content">
             <!-- Ginette Classement (cumul Tour 1 + Tour 2) -->
             <div id="ginette-classement" class="ginette-tab-content active">
-                <h2 class="section-title">Classement — Tours 1 et 2</h2>
+                <h2 class="section-title">Classement</h2>
+                <div class="sub-tabs">
+                    <button class="sub-tab active" onclick="showGinetteStandingsTab('ginette-tours', this)">Tours 1-2</button>
+                    <button class="sub-tab" onclick="showGinetteStandingsTab('ginette-principale', this)">Principale</button>
+                    <button class="sub-tab" onclick="showGinetteStandingsTab('ginette-consolante', this)">Consolante</button>
+                </div>
+                <div id="ginette-tours" class="ginette-sub-tab-content active">
                 <div id="ginette-standings-content"></div>
                 <div class="legend">
                     <div class="legend-item"><div class="legend-bar" style="background: var(--ginette-principale);"></div>1-16 : poule principale</div>
@@ -102,12 +108,14 @@
                 </div>
                 <div class="legend legend-form">
                     <div class="legend-item"><span class="form-item form-item-sm form-win"></span>Victoire</div>
-                    <div class="legend-item"><span class="form-item form-item-sm form-close"></span>D&#233;faite serr&#233;e</div>
                     <div class="legend-item"><span class="form-item form-item-sm form-loss"></span>D&#233;faite</div>
                     <div class="legend-item"><span class="form-item form-item-sm form-forfeit-win"></span>Victoire par forfait</div>
                     <div class="legend-item"><span class="form-item form-item-sm form-forfeit-loss"></span>Forfait</div>
                 </div>
-                <p class="ginette-standings-note">Comme en championnat : victoire 3 pts, d&#233;faite serr&#233;e (1 set d'&#233;cart ou 2-2) 2 pts, d&#233;faite 1 pt, forfait 0. &#201;galit&#233; d&#233;partag&#233;e au set average puis au points average. Les p&#233;nalit&#233;s (colonne P&#233;n.) sont d&#233;duites des points.</p>
+                <p class="ginette-standings-note">Victoire 2 pts, d&#233;faite 1 pt, forfait 0. &#201;galit&#233; d&#233;partag&#233;e &#224; la diff&#233;rence de sets (DS), puis &#224; la diff&#233;rence de points (DP). Les p&#233;nalit&#233;s (colonne P&#233;n.) sont d&#233;duites des points.</p>
+                </div>
+                <div id="ginette-principale" class="ginette-sub-tab-content"></div>
+                <div id="ginette-consolante" class="ginette-sub-tab-content"></div>
             </div>
 
             <!-- Ginette Matchs -->
@@ -129,6 +137,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=2026.12.26a"></script>
+    <script src="app.js?v=2026.12.26c"></script>
 </body>
 </html>
