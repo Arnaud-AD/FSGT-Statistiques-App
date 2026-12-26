@@ -71,6 +71,7 @@ async function loadChampionship(slug) {
             await loadGinetteTeamInfo();
             buildGinetteCtx();
             renderGinetteStandings();
+            renderGinetteBrackets();
             renderGinetteMatches();
             renderGinette();
         } else {
@@ -1154,6 +1155,120 @@ function computeGinetteStandings(matches, penalties) {
         t.zone = t.rank <= 16 ? 'principale' : (t.rank <= 32 ? 'consolante' : 'elimine');
     });
     return list;
+}
+
+// ── Classement: sub-tabs Tours 1-2 / Principale / Consolante ──
+function showGinetteSubTab(subTabId, btn) {
+    document.querySelectorAll('.ginette-sub-content').forEach(function(c) { c.classList.remove('active'); });
+    btn.parentElement.querySelectorAll('.sub-tab').forEach(function(t) { t.classList.remove('active'); });
+    document.getElementById(subTabId).classList.add('active');
+    btn.classList.add('active');
+}
+
+// Two-sided bracket of one pool (Principale / Consolante): 1/8 on both edges, final in the middle.
+// No official bracket order: the 1/8 are placed by date (4 earliest on the left, top to bottom,
+// then the next 4 on the right). A later match goes under the two matches its teams come from,
+// else into the first free box, by date.
+var GINETTE_BRACKET_ROUNDS = ['1/8', '1/4', '1/2', 'Finale'];
+
+function ginetteMatchTime(m) {
+    var d = parseFrDate(m.date);
+    if (!d) return Infinity;
+    var hm = /^(\d{1,2})[:h](\d{2})/.exec(m.time || '');
+    if (hm) d.setHours(+hm[1], +hm[2]);
+    return d.getTime();
+}
+
+function ginetteBracketSlots(matches, pool) {
+    function byDate(a, b) { return (ginetteMatchTime(a) - ginetteMatchTime(b)) || (a.siteId || 0) - (b.siteId || 0); }
+    var slots = [];
+    GINETTE_BRACKET_ROUNDS.forEach(function(rd, r) {
+        var size = 8 >> r;
+        var list = matches.filter(function(m) { return m.round === rd + ' ' + pool; }).sort(byDate);
+        var row = new Array(size).fill(null);
+        if (r > 0) {
+            var prev = slots[r - 1];
+            list = list.filter(function(m) {
+                for (var k = 0; k < size; k++) {
+                    if (row[k]) continue;
+                    var feed = [prev[2 * k], prev[2 * k + 1]];
+                    var names = {};
+                    feed.forEach(function(f) { if (f) { names[f.home] = 1; names[f.away] = 1; } });
+                    if (names[m.home] || names[m.away]) { row[k] = m; return false; }
+                }
+                return true;
+            });
+        }
+        list.forEach(function(m) {
+            var k = row.indexOf(null);
+            if (k !== -1) row[k] = m;
+        });
+        slots.push(row);
+    });
+    return slots;
+}
+
+function ginetteBracketCard(m, isFinal) {
+    var cls = 'bk-card' + (isFinal ? ' bk-card-final' : '');
+    if (!m) {
+        var empty = '<div class="bk-team"><span class="bk-name">À déterminer</span></div>';
+        return '<div class="' + cls + ' bk-card-empty"><div class="bk-meta">&nbsp;</div>' + empty + empty + '</div>';
+    }
+    var played = m.homeSets != null && m.awaySets != null;
+    var winner = played ? (m.winner || (m.homeSets > m.awaySets ? m.home : m.away)) : null;
+    var meta = [];
+    var d = parseFrDate(m.date);
+    if (d) meta.push(CAL_DAYS[d.getDay()] + ' ' + m.date.slice(0, 5) + (m.time ? ' · ' + m.time.replace(':', 'h') : ''));
+    else meta.push('Date à confirmer');
+    if (m.forfeit) meta.push('forfait');
+    else if (m.venue && !played) meta.push(m.venue);
+    function row(name, div, sets) {
+        var state = !played ? '' : (name === winner ? ' bk-win' : ' bk-lose');
+        return '<div class="bk-team' + state + '" title="' + esc(name) + (div ? ' (' + esc(DIV_LABELS_JS[div] || div) + ')' : '') + '">' +
+            '<span class="bk-dot" style="background: ' + (GINETTE_DIV_COLORS[div] || '#bdc1c6') + ';"></span>' +
+            '<span class="bk-name">' + esc(name) + '</span>' +
+            (played ? '<span class="bk-score">' + sets + '</span>' : '') +
+        '</div>';
+    }
+    return '<div class="' + cls + '"><div class="bk-meta" title="' + esc(meta.join(' · ') + (m.address ? ' — ' + m.address : '')) + '">' + esc(meta.join(' · ')) + '</div>' +
+        row(m.home, m.homeDivision, m.homeSets) + row(m.away, m.awayDivision, m.awaySets) + '</div>';
+}
+
+function renderGinetteBracket(pool, containerId) {
+    var container = document.getElementById(containerId);
+    if (!container || !GINETTE_DATA) return;
+    var matches = GINETTE_DATA.matches || [];
+    var drawn = matches.some(function(m) { return m.round === '1/8 ' + pool; });
+    if (!drawn) {
+        container.innerHTML = '<p class="ginette-standings-note">Le tirage des 1/8 de la poule ' + pool.toLowerCase() +
+            ' n’est pas encore publié. Il est fait après les tours 1 et 2.</p>';
+        return;
+    }
+    var s = ginetteBracketSlots(matches, pool);
+    function slot(m, isFinal) { return '<div class="bk-slot">' + ginetteBracketCard(m, isFinal) + '</div>'; }
+    function pairs(list) {
+        var h = '';
+        for (var i = 0; i < list.length; i += 2) h += '<div class="bk-pair">' + slot(list[i]) + slot(list[i + 1]) + '</div>';
+        return h;
+    }
+    var labels = ['1/8', '1/4', '1/2', 'Finale', '1/2', '1/4', '1/8'];
+    var html = '<div class="bk-scroll"><div class="bk">' +
+        labels.map(function(l) { return '<div class="bk-label' + (l === 'Finale' ? ' bk-label-final' : '') + '">' + (l === 'Finale' ? l : l + (l === '1/8' ? 'ème' : '')) + '</div>'; }).join('') +
+        '<div class="bk-col bk-left">' + pairs(s[0].slice(0, 4)) + '</div>' +
+        '<div class="bk-col bk-left bk-in">' + pairs(s[1].slice(0, 2)) + '</div>' +
+        '<div class="bk-col bk-left bk-in bk-semi">' + slot(s[2][0]) + '</div>' +
+        '<div class="bk-col bk-final">' + slot(s[3][0], true) + '</div>' +
+        '<div class="bk-col bk-right bk-in bk-semi">' + slot(s[2][1]) + '</div>' +
+        '<div class="bk-col bk-right bk-in">' + pairs(s[1].slice(2, 4)) + '</div>' +
+        '<div class="bk-col bk-right">' + pairs(s[0].slice(4, 8)) + '</div>' +
+    '</div></div>' +
+    '<p class="bk-hint">1/8 placés par date (les 4 premiers à gauche, les 4 suivants à droite) : le tableau officiel ne fixe pas encore qui retrouve qui en 1/4.</p>';
+    container.innerHTML = html;
+}
+
+function renderGinetteBrackets() {
+    renderGinetteBracket('Principale', 'ginette-bracket-principale');
+    renderGinetteBracket('Consolante', 'ginette-bracket-consolante');
 }
 
 function renderGinetteStandings() {
