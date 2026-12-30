@@ -763,11 +763,11 @@
 
         /* Alternating semaine backgrounds */
         .match-card-sem-even {
-            background: #f8f9fa;
+            background: #eef0f3;
         }
 
         .match-card-sem-even:hover {
-            background: #f0f1f3;
+            background: #e5e8ec;
         }
 
         /* Power Ranking Tab */
