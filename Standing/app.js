@@ -668,6 +668,8 @@ function renderMatches() {
             var semMatch = m.status.match(/Sem\.\s*(\d+)/);
             return semMatch ? parseInt(semMatch[1]) : null;
         },
+        // Played matches lose their "Sem. N" status: group them by calendar week instead
+        playedGroupOf: function(m) { return weekStartOf(m.date); },
         badgeOf: function(m) {
             var rH = teamRank[m.home] || 99;
             var rA = teamRank[m.away] || 99;
@@ -694,19 +696,44 @@ function teamLabel(t, isHome) {
 
 // "Résultats" (folded) + "À venir" sections, shared by the championships and the Ginette.
 // ctx: { played, upcoming, teams }; opts: { idPrefix, groupOf(m) → number for alternating backgrounds, badgeOf(m) }
+// Rank of each group (week or round) among the groups present, for alternating backgrounds
+function groupIndexOf(list, groupOf) {
+    var groupSet = new Set();
+    if (groupOf) list.forEach(function(m) {
+        var g = groupOf(m);
+        if (g != null) groupSet.add(g);
+    });
+    var groupIndex = {};
+    Array.from(groupSet).sort(function(a, b) { return a - b; })
+        .forEach(function(g, i) { groupIndex[g] = i; });
+    return groupIndex;
+}
+
+// Monday (timestamp) of the calendar week of a dd/mm/yyyy date; null if no date
+function weekStartOf(dateStr) {
+    var d = parseFrDate(dateStr);
+    if (!d) return null;
+    d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    return d.getTime();
+}
+
 function buildMatchesTab(ctx, opts) {
     var teams = ctx.teams;
     var playedId = opts.idPrefix + 'played-matches-content';
     var upcomingId = opts.idPrefix + 'upcoming-matches-content';
 
-    // Played matches
+    // Played matches (alternating backgrounds by week / round, like upcoming ones)
+    var playedGroupOf = opts.playedGroupOf || opts.groupOf;
+    var playedGroupIndex = groupIndexOf(ctx.played, playedGroupOf);
     let playedCards = '';
     ctx.played.forEach(function(m) {
         const homeTeam = teams[m.home];
         const awayTeam = teams[m.away];
         if (!homeTeam || !awayTeam) return;
         const hasSets = Array.isArray(m.sets) && m.sets.length > 0;
-        playedCards += '<div class="match-card' + (hasSets ? ' match-card-clickable' : '') + (m.forfeit ? ' match-card-forfeit' : '') + '"' +
+        var pg = playedGroupOf ? playedGroupOf(m) : null;
+        var semEven = pg != null && playedGroupIndex[pg] % 2 === 0;
+        playedCards += '<div class="match-card' + (hasSets ? ' match-card-clickable' : '') + (m.forfeit ? ' match-card-forfeit' : '') + (semEven ? ' match-card-sem-even' : '') + '"' +
             (hasSets ? ' onclick="toggleMatchDetail(this)" role="button" tabindex="0" aria-expanded="false"' +
                 ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();toggleMatchDetail(this);}"' : '') + '>' +
             '<div class="match-date">' + esc(m.date) + (m.forfeit ? '<span class="forfeit-badge">Forfait</span>' : '') + '</div>' +
@@ -743,14 +770,7 @@ function buildMatchesTab(ctx, opts) {
     });
 
     // Group (week or round) for alternating backgrounds
-    var groupSet = new Set();
-    sortedUpcoming.forEach(function(m) {
-        var g = opts.groupOf(m);
-        if (g != null) groupSet.add(g);
-    });
-    var groupIndex = {};
-    Array.from(groupSet).sort(function(a, b) { return a - b; })
-        .forEach(function(g, i) { groupIndex[g] = i; });
+    var groupIndex = groupIndexOf(sortedUpcoming, opts.groupOf);
 
     let upcomingCards = '';
     sortedUpcoming.forEach(function(m) {
