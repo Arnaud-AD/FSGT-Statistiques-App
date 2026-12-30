@@ -5,7 +5,7 @@
     "name": "Hard",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/15",
-    "lastUpdated": "2026-12-15T23:56:30",
+    "lastUpdated": "2026-12-30T23:36:39",
     "teamCount": 9,
     "matchesPlayed": 20,
     "matchesUpcoming": 52
@@ -1088,13 +1088,6 @@
       "time": null
     },
     {
-      "date": "21/01/2027",
-      "home": "loup",
-      "away": "alam",
-      "status": "Sem. 9",
-      "time": "20:00"
-    },
-    {
       "date": "22/01/2027",
       "home": "rhin",
       "away": "bach",
@@ -1106,6 +1099,13 @@
       "home": "alam",
       "away": "star",
       "status": "Reporté",
+      "time": "20:00"
+    },
+    {
+      "date": "04/02/2027",
+      "home": "loup",
+      "away": "alam",
+      "status": "Sem. 9",
       "time": "20:00"
     },
     {

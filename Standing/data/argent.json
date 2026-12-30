@@ -5,7 +5,7 @@
     "name": "Argent",
     "format": "6x6",
     "url": "https://volley-fsgt94.fr/championnat/5",
-    "lastUpdated": "2026-12-15T23:57:25",
+    "lastUpdated": "2026-12-30T23:37:33",
     "teamCount": 11,
     "matchesPlayed": 29,
     "matchesUpcoming": 81
@@ -1431,13 +1431,6 @@
       "time": "20:30"
     },
     {
-      "date": "04/01/2027",
-      "home": "eagl",
-      "away": "vill",
-      "status": "Sem. 7",
-      "time": null
-    },
-    {
       "date": "05/01/2027",
       "home": "smas",
       "away": "ping",
@@ -1448,6 +1441,13 @@
       "date": "06/01/2027",
       "home": "affr",
       "away": "bier",
+      "status": "Sem. 7",
+      "time": "20:00"
+    },
+    {
+      "date": "08/01/2027",
+      "home": "eagl",
+      "away": "vill",
       "status": "Sem. 7",
       "time": "20:00"
     },
