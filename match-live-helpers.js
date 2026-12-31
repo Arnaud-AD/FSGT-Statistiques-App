@@ -1159,41 +1159,6 @@ function updateOverrideVisuals() {
     }
 }
 
-// Helper défense unifié : remplace le pattern if/else renderDefenseZonesOnly/renderPlayerSelection
-function renderDefenseSelection(team, attackerRole, showDirectAttack = false) {
-    // V20.15 : stocker le rôle de l'attaquant pour le contexte défense
-    if (gameState.context) {
-        gameState.context.defenseAttackerRole = attackerRole || null;
-    }
-    if (attackerRole) {
-        showDefenseZones(team, attackerRole);
-        renderOverrideTags({
-            team,
-            phaseLabel: 'Défense',
-            autoPlayer: null,
-            autoRole: null,
-            eligiblePlayers: getLineupPlayers(team),
-            mode: 'override'
-        });
-    } else {
-        renderOverrideTags({
-            team,
-            phaseLabel: 'Défense',
-            autoPlayer: null,
-            autoRole: null,
-            eligiblePlayers: getLineupPlayers(team),
-            mode: 'select'
-        });
-    }
-    // Bouton Attaque directe visible seulement après un bloc
-    const section = document.getElementById('defenseDirectAttackSection');
-    if (showDirectAttack) {
-        section.classList.remove('hidden');
-    } else {
-        section.classList.add('hidden');
-    }
-}
-
 // V18.0 : Délègue au WorkflowEngine au lieu du switch/case
 function handlePlayerSelection(playerName) {
     WorkflowEngine.handleButton('selectPlayer', playerName);

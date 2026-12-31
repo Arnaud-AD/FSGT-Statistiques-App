@@ -1,0 +1,14 @@
+/* Écarts entre Safari (iPhone, Mac), Chrome, Firefox et Edge.
+   Chargé avant la feuille de chaque page, qui garde le dernier mot. */
+
+/* iPhone en paysage : ne pas agrandir le texte tout seul */
+html { -webkit-text-size-adjust: 100%; -moz-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* iPhone : boutons et listes en noir au lieu du bleu système */
+button, select, input, textarea { color: #000; }
+
+/* Même bleu pour les curseurs et les cases à cocher */
+input { accent-color: #0075ff; }
+
+/* Pas de surlignage gris au toucher */
+button, a, [onclick] { -webkit-tap-highlight-color: transparent; }

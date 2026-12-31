@@ -138,11 +138,6 @@ const Utils = {
         return out;
     },
 
-    formatPercent(value, total) {
-        if (!total || total === 0) return '-';
-        return Math.round(value / total * 100) + '%';
-    },
-
     /**
      * Vérifie si un set a des données statistiques exploitables :
      * soit des rallies (points[].length > 0), soit des stats manuelles injectées.
@@ -442,19 +437,6 @@ const SeasonSelector = {
 const SideOutAnalysis = {
 
     /**
-     * Classifie un point comme 'sideout' ou 'breakout'.
-     * Side Out = l'equipe en reception a marque.
-     * Break Out = l'equipe au service a marque.
-     */
-    classifyPoint(point, prevPoint, initialHomeScore, initialAwayScore) {
-        initialHomeScore = initialHomeScore || 0;
-        initialAwayScore = initialAwayScore || 0;
-        const prevHome = prevPoint ? prevPoint.homeScore : initialHomeScore;
-        const scorer = point.homeScore > prevHome ? 'home' : 'away';
-        return scorer !== point.servingTeam ? 'sideout' : 'breakout';
-    },
-
-    /**
      * Calcule les stats Side Out % et Break Out % par equipe pour un set.
      */
     calculateSideOutStats(points, initialHomeScore, initialAwayScore) {
@@ -537,6 +519,24 @@ const SideOutAnalysis = {
 // ==================== STATS REPAIR (V20.287) ====================
 // Recalcule les stats d'un set depuis les rallies quand des joueurs sont manquants
 const StatsRepair = {
+
+    // Sets déjà vérifiés : set -> l'objet stats contrôlé (revérifié s'il est remplacé)
+    _checked: new WeakMap(),
+
+    // Nettoie et complète les stats d'un set, une seule fois par set chargé
+    ensure(set) {
+        if (!set || (set.stats && this._checked.get(set) === set.stats)) return;
+        if (set.stats) {
+            // Entrées "undefined" dans les stats (bug dataset.player coercion)
+            ['home', 'away'].forEach(function(t) {
+                if (!set.stats[t]) return;
+                delete set.stats[t]['undefined'];
+                delete set.stats[t]['null'];
+            });
+        }
+        if (this.needsRepair(set)) this.repairSetStats(set);
+        if (set.stats) this._checked.set(set, set.stats);
+    },
 
     // Detecte si un set a des stats manquantes (joueurs avec actions mais sans entree stats)
     needsRepair(set) {
@@ -1056,52 +1056,7 @@ const StatsRepair = {
     }
 };
 
-// ==================== REPAIR FIREBASE (admin console) ====================
-// Fonction manuelle pour reparer les stats Firebase en une seule fois.
-// Usage : ouvrir la console sur historique.html (admin connecte) et taper :
-//   await repairFirebaseStats()      → repare et pousse vers Firebase
-//   await repairFirebaseStats(true)  → dry-run, ne modifie rien
-window.repairFirebaseStats = async function(dryRun) {
-    if (typeof FirebaseSync === 'undefined' || !FirebaseSync.isConfigured()) {
-        console.error('[Repair] Firebase non configure');
-        return;
-    }
-    if (!dryRun && !FirebaseSync.isAdmin()) {
-        console.error('[Repair] Vous devez etre connecte en admin pour ecrire dans Firebase');
-        return;
-    }
-
-    console.log('[Repair] Chargement des matchs depuis Firebase...');
-    var snapshot = await db.collection('matches').where('status', '==', 'completed').get();
-    var matches = [];
-    snapshot.forEach(function(doc) { matches.push(doc.data()); });
-    console.log('[Repair] ' + matches.length + ' matchs completed trouves');
-
-    var repairedCount = 0;
-    for (var mi = 0; mi < matches.length; mi++) {
-        var match = matches[mi];
-        if (!match.sets) continue;
-        var matchRepaired = false;
-        match.sets.forEach(function(set) {
-            if (StatsRepair.needsRepair(set)) {
-                StatsRepair.repairSetStats(set);
-                matchRepaired = true;
-            }
-        });
-        if (matchRepaired) {
-            repairedCount++;
-            if (dryRun) {
-                console.log('[Repair DRY-RUN] A reparer :', match.opponent, '(' + match.id + ')');
-            } else {
-                await FirebaseSync.saveMatchAny(match);
-                console.log('[Repair] Repare et pousse :', match.opponent, '(' + match.id + ')');
-            }
-        }
-    }
-    console.log('[Repair] Termine : ' + repairedCount + '/' + matches.length + ' match(s) ' + (dryRun ? 'a reparer' : 'repare(s)'));
-    return repairedCount;
-};
-
+// ==================== SAUVEGARDE FIREBASE (console) ====================
 // Fonction pour exporter un backup Firebase depuis la console.
 // Usage : await exportFirebaseBackup()
 window.exportFirebaseBackup = async function() {
@@ -1253,8 +1208,7 @@ const PlusMinusCalculator = {
                     if (!results[name]) results[name] = self._initRecord();
                     var r = results[name];
                     var c = contribs[name];
-                    var fields = ['ace', 'attplus', 'blcplus', 'defplus', 'fser', 'fatt', 'bp', 'frec', 'fdef', 'defminus', 'fblc', 'fp', 'recWinner', 'passWinner', 'defWinner'];
-                    fields.forEach(function(k) { r[k] += (c[k] || 0); });
+                    for (var k in c) { if (c[k]) r[k] += c[k]; }
                 });
             });
 
@@ -1316,54 +1270,21 @@ const PlusMinusCalculator = {
             }
         });
 
-        // Calcul des derives
-        Object.keys(results).forEach(function(name) {
-            var r = results[name];
-            r.plusMinus = r.teamScored - r.teamConceded;
-            // Defense neutre
-            r.neutralDef = Math.max(0, r.defTot - r.defplus - r.defminus - r.fdef);
-            // New Direct
-            r.dirPlus = (r.ace + r.splus) + r.attplus + r.blcplus;
-            r.dirMinus = r.fser + (r.fatt + r.bp) + r.fblc;
-            r.direct = r.dirPlus - r.dirMinus;
-            // Service bonus
-            // V29.24 : recCountAdv inclut déjà les aces (note 0) — ne pas les recompter
-            var moyRecAdv = r.recCountAdv > 0 ? r.recSumAdv / r.recCountAdv : 3;
-            r.servBonus = r.servTot > 0 ? r.servTot * (3 - moyRecAdv) / 19 : 0;
-            // New Indirect (passe /3, R2 negatif, D neutre = 0)
-            var indPlus = (r.r4 + r.r3) + (r.p4 + r.p3) / 3 + r.relplus + r.relminus + r.defplus + r.blcminus;
-            var indMinus = r.r2 + r.r1 + r.frec + (r.p1 + r.fp) / 3 + r.frel + r.defminus + r.fdef;
-            r.indirect = indPlus - indMinus + r.servBonus;
-            // Impact Technique
-            r.techServ = (r.ace + r.splus - r.fser) + r.servBonus;
-            r.techRec = r.r4 + r.r3 - r.r2 - r.r1 - r.frec;
-            r.techPasse = r.p4 + r.p3 - r.p1 - r.fp;
-            r.techAtt = r.attplus - r.fatt - r.bp;
-            r.techRel = r.relplus + r.relminus - r.frel;
-            r.techDef = (r.relplus + r.relminus - r.frel) + (r.defplus - r.defminus - r.fdef);
-            r.techBlc = r.blcplus + r.blcminus - r.fblc;
-            r.techDefBlc = r.techDef + r.techBlc;
-            // On/Off (conserve pour backward compat)
-            if (r.offPtsPlayed > 0 && r.ptsPlayed > 0) {
-                var offRate = (r.offTeamScored - r.offTeamConceded) / r.offPtsPlayed;
-                r.onOff = r.plusMinus - offRate * r.ptsPlayed;
-                r.influence = r.onOff - 0.5 * (r.dirPlus - r.dirMinus);
-            } else {
-                r.onOff = null;
-                r.influence = null;
-            }
-            r.servImpact = r.ace - r.fser;
-            r.recImpact = r.recWinner - r.frec;
-            r.pasImpact = r.passWinner - r.fp;
-            r.attImpact = r.attplus - r.fatt - r.bp;
-            r.defImpact = r.defplus + r.defWinner - r.fdef - r.defminus;
-            r.blcImpact = r.blcplus - r.fblc;
-        });
+        Object.keys(results).forEach(function(name) { self._computeDerived(results[name]); });
 
         return results;
     },
 
+    // Joueurs sur le terrain à chaque point. Calculé une fois par set et par équipe
+    // (tableaux partagés : ne pas les modifier).
+    _lineupCache: new WeakMap(),
     _getLineupAtEachPoint(set, team) {
+        var byTeam = this._lineupCache.get(set);
+        if (!byTeam) this._lineupCache.set(set, byTeam = {});
+        return byTeam[team] || (byTeam[team] = this._buildLineupAtEachPoint(set, team));
+    },
+
+    _buildLineupAtEachPoint(set, team) {
         var lineupKey = (team === 'home') ? 'initialHomeLineup' : 'initialAwayLineup';
         var fallbackKey = (team === 'home') ? 'homeLineup' : 'awayLineup';
         var initialLineup = set[lineupKey] || set[fallbackKey] || {};
@@ -2140,91 +2061,6 @@ const PassAttackAnalyzer = {
         };
     },
 
-    computeReFeedAfterFailure(match, team) {
-        var completedSets = (match.sets || []).filter(function(s) { return s.completed; });
-        var results = {};
-
-        completedSets.forEach(function(set) {
-            var points = set.points || [];
-
-            for (var p = 0; p < points.length - 1; p++) {
-                var rally = points[p].rally;
-                if (!rally) continue;
-
-                // Trouver la derniere attaque et le dernier passeur (Passeur uniquement) de l'equipe dans ce rally
-                var lastAttack = null;
-                var lastPasser = null;
-                for (var i = rally.length - 1; i >= 0; i--) {
-                    if (rally[i].team === team && rally[i].type === 'attack' && !lastAttack) {
-                        lastAttack = rally[i];
-                    }
-                    if (rally[i].team === team && rally[i].type === 'pass' && rally[i].role === 'Passeur' && !lastPasser) {
-                        lastPasser = rally[i];
-                    }
-                }
-
-                if (!lastAttack || !lastPasser) continue;
-
-                // L'attaque est-elle un echec ?
-                var isRelance = lastAttack.attackType === 'relance';
-                if (isRelance) continue;
-
-                var isFailure = (lastAttack.result === 'blocked' ||
-                    lastAttack.result === 'fault_net' ||
-                    lastAttack.result === 'out' ||
-                    lastAttack.attackType === 'faute');
-
-                if (lastAttack.result === 'defended') {
-                    var otherTeam = team === 'home' ? 'away' : 'home';
-                    for (var j = rally.indexOf(lastAttack) + 1; j < rally.length; j++) {
-                        if (rally[j].team === otherTeam && rally[j].type === 'pass') {
-                            isFailure = true;
-                            break;
-                        }
-                    }
-                }
-
-                if (!isFailure) continue;
-
-                // Rally N+1 : meme passeur ?
-                var nextRally = points[p + 1].rally;
-                if (!nextRally) continue;
-
-                var nextPasser = null, nextAttacker = null;
-                for (var k = 0; k < nextRally.length; k++) {
-                    if (nextRally[k].team === team && nextRally[k].type === 'pass' && nextRally[k].role === 'Passeur' && !nextPasser) {
-                        nextPasser = nextRally[k];
-                    }
-                    if (nextRally[k].team === team && nextRally[k].type === 'attack' && !nextAttacker) {
-                        nextAttacker = nextRally[k];
-                    }
-                }
-
-                if (!nextPasser || !nextAttacker) continue;
-                if (nextPasser.player !== lastPasser.player) continue;
-
-                var passerName = lastPasser.player;
-                if (!results[passerName]) {
-                    results[passerName] = { reFeed: 0, switch_: 0, reFeedSuccess: 0, switchSuccess: 0, total: 0 };
-                }
-                results[passerName].total++;
-
-                var isReFeed = (nextAttacker.player === lastAttack.player);
-                var nextSuccess = (nextAttacker.result === 'point' || nextAttacker.result === 'bloc_out');
-
-                if (isReFeed) {
-                    results[passerName].reFeed++;
-                    if (nextSuccess) results[passerName].reFeedSuccess++;
-                } else {
-                    results[passerName].switch_++;
-                    if (nextSuccess) results[passerName].switchSuccess++;
-                }
-            }
-        });
-
-        return results;
-    },
-
     computePressureDistribution(sequences) {
         var pressure = { 'R4': 0, 'Pointu': 0, total: 0 };
         var normal = { 'R4': 0, 'Pointu': 0, total: 0 };
@@ -2892,42 +2728,6 @@ const PassAttackAnalyzer = {
         return html;
     },
 
-    _renderReFeed(match, team) {
-        var data = this.computeReFeedAfterFailure(match, team);
-        return this._renderReFeedTable(data);
-    },
-
-    _renderReFeedTable(data) {
-        var names = Object.keys(data);
-        if (names.length === 0) return '<div class="pa-empty">Pas assez de donn\u00e9es (re-confiance)</div>';
-
-        var html = '<div class="pa-mental-label">Apr\u00e8s \u00e9chec de l\'attaquant :</div>';
-        html += '<table class="pa-table pa-mental-table">';
-        html += '<thead><tr><th>Passeur</th><th>Re-feed</th><th>Switch</th><th>A+ re-feed</th><th>A+ switch</th></tr></thead>';
-        html += '<tbody>';
-
-        names.forEach(function(name) {
-            var d = data[name];
-            if (d.total === 0) return;
-            var rsParts = Utils.pctParts([d.reFeed, d.switch_], d.total);
-            var reFeedPct = rsParts[0];
-            var switchPct = rsParts[1];
-            var reFeedSucc = d.reFeed > 0 ? Math.round(d.reFeedSuccess / d.reFeed * 100) : 0;
-            var switchSucc = d.switch_ > 0 ? Math.round(d.switchSuccess / d.switch_ * 100) : 0;
-
-            html += '<tr>';
-            html += '<td><div class="player-cell">' + SharedComponents.renderRoleDots(name) + '<strong>' + Utils.escapeHtml(name) + '</strong></div><span class="pa-stat-detail">' + d.total + ' situations</span></td>';
-            html += '<td>' + reFeedPct + '%<br><span class="pa-stat-detail">' + d.reFeed + '</span></td>';
-            html += '<td>' + switchPct + '%<br><span class="pa-stat-detail">' + d.switch_ + '</span></td>';
-            html += '<td class="' + (reFeedSucc >= 50 ? 'pa-positive' : '') + '">' + reFeedSucc + '%</td>';
-            html += '<td class="' + (switchSucc >= 50 ? 'pa-positive' : '') + '">' + switchSucc + '%</td>';
-            html += '</tr>';
-        });
-
-        html += '</tbody></table>';
-        return html;
-    },
-
     _renderPressure(sequences) {
         var data = this.computePressureDistribution(sequences);
         if (data.pressure.total === 0 && data.normal.total === 0) return '';
@@ -3276,20 +3076,7 @@ const StatsAggregator = {
 
     aggregateStats(setsData, teamKey, validPlayers) {
         // V20.287 : reparer les stats manquantes depuis les rallies avant aggregation
-        setsData.forEach(function(s) {
-            // Nettoyer les entrées "undefined" dans les stats (bug dataset.player coercion)
-            if (s.stats) {
-                ['home', 'away'].forEach(function(t) {
-                    if (s.stats[t]) {
-                        delete s.stats[t]['undefined'];
-                        delete s.stats[t]['null'];
-                    }
-                });
-            }
-            if (StatsRepair.needsRepair(s)) {
-                StatsRepair.repairSetStats(s);
-            }
-        });
+        setsData.forEach(function(s) { StatsRepair.ensure(s); });
 
         // V20.26 : auto-construire la liste des joueurs valides depuis les lineups
         // pour exclure les joueurs adverses enregistres par erreur avec le mauvais team
@@ -3457,7 +3244,7 @@ const StatsAggregator = {
             if (intervals.length === 1 && intervals[0].start === 0 && intervals[0].end >= totalPoints
                 && set.stats && set.stats[teamKey] && set.stats[teamKey][playerName]) {
                 // Reparer si necessaire (meme logique que aggregateStats)
-                if (StatsRepair.needsRepair(set)) StatsRepair.repairSetStats(set);
+                StatsRepair.ensure(set);
                 var directStats = set.stats[teamKey][playerName];
                 if (directStats) self._mergeStats(merged, directStats);
                 return;
@@ -3483,6 +3270,8 @@ const StatsAggregator = {
 
                 var point = points[pi];
                 if (!point || !point.rally) continue;
+                // Échange sans action du joueur : rien à ajouter
+                if (!point.rally.some(function(a) { return a.team === teamKey && a.player === playerName; })) continue;
 
                 // Construire un tempStats avec tous les joueurs du rally (necessaire pour analyse contextuelle)
                 var tempStats = { home: {}, away: {} };
@@ -5626,26 +5415,6 @@ const BilanView = {
         return result;
     },
 
-    // --- Helper : trouver le joueur decisif d'un rally pour une equipe ---
-    _findDecisivePlayer(rally, team) {
-        if (!rally || rally.length === 0) return null;
-        // Parcourir le rally en reverse pour trouver l'action decisive
-        for (var i = rally.length - 1; i >= 0; i--) {
-            var a = rally[i];
-            if (a.team !== team) continue;
-            // Attack point
-            if (a.type === 'attack' && (a.result === 'point' || a.result === 'bloc_out')) return a.player;
-            // Ace
-            if (a.type === 'service' && a.result === 'ace') return a.player;
-            // Block kill
-            if (a.type === 'block' && (a.result === 'kill' || a.result === 'point')) return a.player;
-            // Retour direct gagnant
-            if (a.isDirectReturnWinner) return a.player;
-        }
-        // Faute adverse — pas de joueur decisif cote home
-        return null;
-    },
-
     // --- Helper : trouver le dernier attaquant d'un rally pour une equipe (gagnant ou non) ---
     _findLastAttacker(rally, team) {
         if (!rally || rally.length === 0) return null;
@@ -5655,20 +5424,6 @@ const BilanView = {
             if (a.type === 'attack' && a.player) return a.player;
         }
         return null;
-    },
-
-    // --- Helper : trouver le meilleur joueur ---
-    _findBest(players, computeFn) {
-        var best = null;
-        var bestName = null;
-        players.forEach(function(name) {
-            var result = computeFn(name);
-            if (result && (!best || result.score > best.score)) {
-                best = result;
-                bestName = name;
-            }
-        });
-        return bestName ? { name: bestName, data: best } : null;
     },
 
     // --- Helper : stats MVP selon le poste ---
@@ -5937,13 +5692,6 @@ const BilanView = {
 
     // --- Helpers pour Stats Annee ---
 
-    _median(arr) {
-        if (!arr || arr.length === 0) return 0;
-        var sorted = arr.slice().sort(function(a, b) { return a - b; });
-        var mid = Math.floor(sorted.length / 2);
-        return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-    },
-
     _mergePlayerStats(target, source) {
         target._setsPlayed = (target._setsPlayed || 0) + (source._setsPlayed || 0); // V29.49
         if (source._ipNoBloc) target._ipNoBloc = true; // V29.74
@@ -6159,15 +5907,21 @@ const BilanView = {
     // --- IP agregat pour un joueur (team home ou away) ---
     // Agrege les stats sur tous les matchs, calcule un seul IP
     // Pondere naturellement par le volume de jeu (matchs longs pesent plus)
+    // Totaux des joueurs d'un match, calculés une fois (lecture seule).
+    // Recalculés si les réglages d'IP de l'Équipe Manager changent.
+    _totalsCache: new WeakMap(),
+    _matchTotals(match, team) {
+        var c = this._totalsCache.get(match);
+        if (!c || c.flags !== IpPlayerFlags.noBloc) this._totalsCache.set(match, c = { flags: IpPlayerFlags.noBloc });
+        return c[team] || (c[team] = StatsAggregator.aggregateStats((match.sets || []).filter(function(s) { return s.completed; }), team));
+    },
+
     computeIPForPlayer(matches, name, team, role) {
         var self = this;
         var merged = StatsAggregator.initPlayerStats();
         var hasAnyMatch = false;
         matches.forEach(function(match) {
-            var completedSets = (match.sets || []).filter(function(s) { return s.completed; });
-            if (completedSets.length === 0) return;
-            var playerTotals = StatsAggregator.aggregateStats(completedSets, team);
-            var stats = playerTotals[name];
+            var stats = self._matchTotals(match, team)[name];
             if (!stats) return;
             var hasStats = ['service', 'reception', 'pass', 'attack', 'relance', 'defense', 'block'].some(function(cat) {
                 return stats[cat] && stats[cat].tot > 0;
@@ -6350,12 +6104,6 @@ const BilanView = {
     // sur un match : les stats d'un match restent brutes.
     IP_SEASON_C0: 20,
 
-    _ipFamily(role) {
-        if (role === 'Passeur') return 'Passeur';
-        if (role === 'Centre' || role === 'CentreDef') return 'Centre';
-        return 'Ailier';
-    },
-
     // IP brut + volume total d'actions (axes ponderes du poste)
     computeIPDetail(axisScores, role) {
         var weights = this.IP_WEIGHTS[role] || this.IP_WEIGHTS['R4'];
@@ -6388,49 +6136,6 @@ const BilanView = {
     // comme l'IP match. getIPPriors / IP_SEASON_C0 ne servent plus a l'IP (gardes pour reference).
     computeSeasonIP(axisScores, role, matches) {
         return Math.round(this.computeIPDetail(axisScores, role).raw);
-    },
-
-    // Moyennes par axe et par famille de poste sur tout le championnat (Jen + adversaires).
-    // V29.47 : chaque joueur compte une fois (poids n / (n + K), au plus 1) au lieu de chaque action :
-    // sinon les joueurs de Jen, enregistres sur tous les matchs, faisaient a eux seuls la moyenne.
-    // Calculees a partir des donnees du Classement, mises en cache par liste de matchs.
-    getIPPriors(matches) {
-        if (!matches || matches.length === 0 || typeof RankingView === 'undefined') return null;
-        var key = matches.map(function(m) { return m.id; }).join('|');
-        var src = (typeof HistoriqueData !== 'undefined') ? HistoriqueData._cache : null;
-        if (!this._ipPriorsCache || this._ipPriorsCache.src !== src) this._ipPriorsCache = { src: src, byKey: {} };
-        if (this._ipPriorsCache.byKey[key]) return this._ipPriorsCache.byKey[key];
-        var self = this;
-        var acc = {};
-        this._ipPriorsBusy = true;
-        try {
-            var data = RankingView._computeRankingData(matches);
-            data.allPlayerCards.forEach(function(c) {
-                var fam = self._ipFamily(c.role);
-                var t = (c.scores && c.scores._tots) || {};
-                acc[fam] = acc[fam] || {};
-                Object.keys(self.IP_VOLUME_K).forEach(function(a) {
-                    var n = t[a] || 0, sc = c.scores[a] || 0;
-                    if (n <= 0 || sc <= 0) return;
-                    var rw = n / (n + self.IP_VOLUME_K[a]);
-                    acc[fam][a] = acc[fam][a] || { sw: 0, n: 0 };
-                    acc[fam][a].sw += sc * rw;
-                    acc[fam][a].n += rw;
-                });
-            });
-        } finally {
-            this._ipPriorsBusy = false;
-        }
-        var priors = {};
-        Object.keys(acc).forEach(function(fam) {
-            priors[fam] = {};
-            Object.keys(self.IP_VOLUME_K).forEach(function(a) {
-                var x = acc[fam][a];
-                priors[fam][a] = x ? Math.round(x.sw / x.n) : 50;
-            });
-        });
-        this._ipPriorsCache.byKey[key] = priors;
-        return priors;
     },
 
     // --- Rendu SVG d'un spider chart pour un joueur ---
@@ -7341,29 +7046,6 @@ const ImpactView = {
         var display = (v % 1 === 0) ? String(v)
             : (Math.abs(v) >= 100 ? String(Math.round(v)) : v.toFixed(1));
         return '<span class="' + cls + '">' + (v > 0 ? '+' : '') + display + '</span>';
-    },
-
-    _fmtDirVal(val, setsPlayed) {
-        var isMoy = this._avgMode === 'moy';
-        var v = val;
-        if (isMoy && setsPlayed > 1) v = val / setsPlayed;
-        if (isMoy) {
-            if (v < 0.05) return '<span class="impact-zero">\u2212</span>';
-            return v.toFixed(1);
-        }
-        if (v === 0) return '<span class="impact-zero">\u2212</span>';
-        return String(v);
-    },
-
-    _fmtOnOff(val, setsPlayed, isPlayer, colorMode) {
-        if (val === null || val === undefined) return '<span class="impact-zero">' + (isPlayer ? '\u221E' : '\u2212') + '</span>';
-        var isMoy = this._avgMode === 'moy';
-        var v = val;
-        if (isMoy && setsPlayed > 1) v = val / setsPlayed;
-        if (Math.abs(v) < 0.05) return '<span class="impact-zero">\u2212</span>';
-        var cls = this._colorCls(v, colorMode || 'dark');
-        var formatted = (v > 0 ? '+' : '') + v.toFixed(1);
-        return '<span class="' + cls + '">' + formatted + '</span>';
     },
 
     _renderPlayerCell(name, playerRoles) {
@@ -8730,11 +8412,6 @@ const ProgressionView = {
     },
 
     // ========== DATA COMPUTATION ==========
-
-    _parseMatchId(id) {
-        var parts = (id || '').split('_');
-        return parts.length >= 3 ? { season: parts[1], num: parseInt(parts[2]) || 0 } : { season: '0', num: 0 };
-    },
 
     _computeAllData() {
         var matches = SeasonSelector.getFilteredMatches().slice();
@@ -10655,7 +10332,7 @@ const StatsVisuellesView = {
         var offscreen = document.createElement('canvas');
         offscreen.width = w;
         offscreen.height = h;
-        var ctx = offscreen.getContext('2d');
+        var ctx = offscreen.getContext('2d', { willReadFrequently: true });
 
         // Accumulate density using alpha channel on a black canvas.
         // Use a Float32 array to avoid 255 clamping, then normalize at the end.
@@ -10712,37 +10389,6 @@ const StatsVisuellesView = {
         return { canvas: offscreen, ctx: ctx, maxDensity: maxDensity, density: density, w: w, h: h };
     },
 
-    // Colorize grayscale layer with a single color + alpha mapping
-    _colorizeLayer(layer, colorArr, maxAlpha) {
-        var ctx = layer.ctx;
-        var w = layer.canvas.width;
-        var h = layer.canvas.height;
-        var imgData = ctx.getImageData(0, 0, w, h);
-        var data = imgData.data;
-        var r = colorArr[0][0], g = colorArr[0][1], b = colorArr[0][2];
-
-        // Find max value for normalization
-        var maxVal = 0;
-        for (var i = 0; i < data.length; i += 4) {
-            if (data[i] > maxVal) maxVal = data[i];
-        }
-        if (maxVal === 0) { ctx.putImageData(imgData, 0, 0); return; }
-
-        for (var i = 0; i < data.length; i += 4) {
-            var val = data[i]; // white channel = density
-            if (val === 0) {
-                data[i + 3] = 0;
-                continue;
-            }
-            var t = Math.pow(val / maxVal, 0.6); // gamma to spread mid-tones
-            data[i] = r;
-            data[i + 1] = g;
-            data[i + 2] = b;
-            data[i + 3] = Math.round(t * maxAlpha * 255);
-        }
-        ctx.putImageData(imgData, 0, 0);
-    },
-
     // Colorize grayscale layer with heat palette (default: vibrant rainbow, or custom palette)
     _colorizeLayerHeat(layer, palette, maxOpacity) {
         palette = palette || this._HEAT_PALETTE;
@@ -10787,48 +10433,6 @@ const StatsVisuellesView = {
             data[i + 3] = Math.round(alpha * hmAlpha * maxOpacity);
         }
         ctx.putImageData(imgData, 0, 0);
-    },
-
-    // Draw iso-density contour lines on the main canvas
-    _drawContours(ctx, layer, nLevels, color) {
-        if (!layer.density || layer.maxDensity === 0) return;
-        var d = layer.density;
-        var w = layer.w;
-        var h = layer.h;
-        var max = layer.maxDensity;
-        color = color || 'rgba(255,255,255,0.6)';
-
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.2;
-        ctx.lineJoin = 'round';
-
-        // For each contour level, find boundary pixels and trace
-        for (var level = 1; level <= nLevels; level++) {
-            var threshold = (level / (nLevels + 1)) * max;
-            ctx.beginPath();
-            // Scan for boundary pixels (where density crosses the threshold)
-            // Step by 2 for performance
-            for (var y = 1; y < h - 1; y += 2) {
-                for (var x = 1; x < w - 1; x += 2) {
-                    var idx = y * w + x;
-                    var val = d[idx];
-                    if (val >= threshold) {
-                        // Check if any neighbor is below threshold (= boundary)
-                        var isEdge = (
-                            d[idx - 1] < threshold ||
-                            d[idx + 1] < threshold ||
-                            d[idx - w] < threshold ||
-                            d[idx + w] < threshold
-                        );
-                        if (isEdge) {
-                            ctx.moveTo(x, y);
-                            ctx.arc(x, y, 0.8, 0, Math.PI * 2);
-                        }
-                    }
-                }
-            }
-            ctx.stroke();
-        }
     },
 
     // Draw color legend bar under the court
@@ -10914,6 +10518,7 @@ const StatsVisuellesView = {
 
         // Measure actual element positions for coordinate mapping
         var courtRect = court.getBoundingClientRect();
+        if (!courtRect.width || !courtRect.height) return; // onglet quitté avant le dessin
         var wrapperEl = document.querySelector('.sv-court-wrapper');
         this._layout = {
             court: courtRect,
@@ -12085,70 +11690,6 @@ const YearStatsView = {
         html += '<button class="year-distinctions-btn" id="yearDistinctionsBtn">' +
             '<span class="distinctions-star">\u2B50</span>' +
             '<span>Distinctions</span></button>';
-        html += '</div>';
-        return html;
-    },
-
-    renderRankings(matches) {
-        var allSets = [];
-        matches.forEach(function(m) {
-            (m.sets || []).filter(function(s) { return s.completed; }).forEach(function(s) { allSets.push(s); });
-        });
-
-        var playerTotals = StatsAggregator.aggregateStats(allSets, 'home');
-        var players = Object.entries(playerTotals);
-        if (players.length === 0) return '';
-
-        var rankings = [];
-
-        // Meilleur attaquant (A+ / Tot)
-        var bestAtt = players.slice().sort(function(a, b) {
-            var rA = a[1].attack.tot > 0 ? a[1].attack.attplus / a[1].attack.tot : 0;
-            var rB = b[1].attack.tot > 0 ? b[1].attack.attplus / b[1].attack.tot : 0;
-            return rB - rA;
-        })[0];
-        if (bestAtt && bestAtt[1].attack.tot > 0) {
-            var pct = Math.round(bestAtt[1].attack.attplus / bestAtt[1].attack.tot * 100);
-            rankings.push({ label: 'Meilleur attaquant', name: bestAtt[0], value: 'A+: ' + bestAtt[1].attack.attplus + ' (' + pct + '%)' });
-        }
-
-        // Meilleur receptionneur (moyenne)
-        var bestRec = players.slice().sort(function(a, b) {
-            var avgA = a[1].reception.tot > 0 ? (a[1].reception.r4 * 4 + a[1].reception.r3 * 3 + a[1].reception.r2 * 2 + a[1].reception.r1 * 1) / a[1].reception.tot : 0;
-            var avgB = b[1].reception.tot > 0 ? (b[1].reception.r4 * 4 + b[1].reception.r3 * 3 + b[1].reception.r2 * 2 + b[1].reception.r1 * 1) / b[1].reception.tot : 0;
-            return avgB - avgA;
-        })[0];
-        if (bestRec && bestRec[1].reception.tot > 0) {
-            var avg = ((bestRec[1].reception.r4 * 4 + bestRec[1].reception.r3 * 3 + bestRec[1].reception.r2 * 2 + bestRec[1].reception.r1 * 1) / bestRec[1].reception.tot).toFixed(1);
-            rankings.push({ label: 'Meilleur receptionneur', name: bestRec[0], value: 'Moy: ' + avg });
-        }
-
-        // Meilleur serveur (moy basse)
-        var bestSrv = players.slice().filter(function(p) { return p[1].service.recCountAdv > 0; })
-            .sort(function(a, b) {
-                return StatsAggregator.srvMoy(a[1]) - StatsAggregator.srvMoy(b[1]);
-            })[0];
-        if (bestSrv) {
-            rankings.push({ label: 'Meilleur serveur', name: bestSrv[0], value: 'Moy: ' + StatsAggregator.srvMoyDisplay(bestSrv[1]) });
-        }
-
-        // Meilleur bloqueur
-        var bestBlk = players.slice().sort(function(a, b) { return b[1].block.blcplus - a[1].block.blcplus; })[0];
-        if (bestBlk && bestBlk[1].block.blcplus > 0) {
-            rankings.push({ label: 'Meilleur bloqueur', name: bestBlk[0], value: 'B+: ' + bestBlk[1].block.blcplus });
-        }
-
-        if (rankings.length === 0) return '';
-
-        var html = '<div class="rankings-list">';
-        rankings.forEach(function(r) {
-            html += '<div class="ranking-card">';
-            html += '<div><div class="ranking-label">' + r.label + '</div>';
-            html += '<div class="ranking-player">' + SharedComponents.renderRoleDots(r.name) + Utils.escapeHtml(r.name) + '</div>';
-            html += '</div>';
-            html += '<div class="ranking-value">' + r.value + '</div>';
-            html += '</div>';
-        });
         html += '</div>';
         return html;
     },
@@ -13488,15 +13029,6 @@ const SectionNav = {
         'momentum-section': 'Momentum',
         'pa-section': 'Passe / Attaque'
     },
-    _labelFor(section) {
-        var keys = Object.keys(this.LABELS);
-        for (var i = 0; i < keys.length; i++) {
-            if (section.classList.contains(keys[i])) return this.LABELS[keys[i]];
-        }
-        var title = section.querySelector('.hist-section-title');
-        return title ? title.textContent.trim() : '';
-    },
-
     _onScroll: null,
 
     // Hauteur à réserver en haut de l'écran quand on fait défiler vers une
@@ -13505,16 +13037,6 @@ const SectionNav = {
         var tab = section && section.closest('.tab-content');
         var nav = tab && tab.querySelector('.section-nav');
         return (nav && nav.offsetParent && nav.offsetHeight) ? nav.offsetHeight + 8 : 8;
-    },
-
-    // Les sections peuvent être remplacées (ex. toggle Tot/Moy d'Impact) :
-    // on les retrouve toujours à la volée par leur classe.
-    _sectionKey(section) {
-        var keys = Object.keys(this.LABELS);
-        for (var i = 0; i < keys.length; i++) {
-            if (section.classList.contains(keys[i])) return keys[i];
-        }
-        return null;
     },
 
     build(container, nav) {
@@ -13725,15 +13247,19 @@ const PageLoader = {
             return;
         }
         this._failed = true;
+        this._refused = !!err.isAppCheck && /403/.test(err.message); // navigateur sans jeton de débogage enregistré (Mac)
         if (!this._shown) this._render();
     },
 
     _showError() {
         var offline = navigator.onLine === false;
+        var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
         document.documentElement.classList.remove('recap-mode');
         document.getElementById('histLoading').classList.add('failed');
         this._message('Impossible de charger les matchs', offline
             ? 'Pas de connexion internet. La page se rechargera dès son retour.'
+            : local && this._refused
+            ? 'Ce navigateur n\'est pas encore autorisé sur le Mac : copie le « App Check debug token » affiché dans la console, puis ajoute-le dans Firebase → App Check → Gérer les jetons de débogage.'
             : 'Vérifie ta connexion, ou désactive le bloqueur de publicité pour ce site.');
         document.getElementById('histLoadingRetry').hidden = false;
         window.addEventListener('online', function() { window.location.reload(); });

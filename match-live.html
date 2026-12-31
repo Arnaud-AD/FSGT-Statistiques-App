@@ -1,13 +1,19 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta charset="UTF-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.youtube.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://www.youtube.com https://*.youtube.com https://*.googlevideo.com https://api.ipify.org https://www.gstatic.com https://content-firebaseappcheck.googleapis.com https://www.google.com; img-src 'self' data: https://*.googleusercontent.com https://i.ytimg.com; frame-src https://accounts.google.com https://*.firebaseapp.com https://www.youtube.com https://www.google.com;">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        /* iPhone : pas de zoom automatique quand on touche une liste ou un champ (le zoom à deux doigts reste possible) */
+        if (/iPhone|iPad|iPod/.test(navigator.userAgent)) document.querySelector('meta[name=viewport]').content += ', maximum-scale=1';
+    </script>
     <title>Match Live - Jen et ses Saints</title>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="match-live.css?v=29.73">
+    <link rel="stylesheet" href="base.css?v=30.05">
+    <link rel="stylesheet" href="match-live.css?v=30.05">
 </head>
 <body class="classic-mode">
     <div class="layout-wrapper" id="layoutWrapper">
@@ -743,16 +749,16 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" integrity="sha384-I1LYojsZ5RM1cOda44Z2h42Qa6YfsQ1XkXxREnhp4ueYBR/4d1pG1K+NZM537Vsj" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js" integrity="sha384-Tsd7RAB2e2isM7pHHNFd4hZbrHBtszy6x4HCQqkLDM7PTHvRAjrMZKBOP2ntQDqc" crossorigin="anonymous"></script>
-    <script src="firebase-config.js"></script>
-    <script src="admin-config.js"></script>
-    <script src="firebase-sync.js"></script>
-    <script src="analytics.js"></script>
-    <script src="admin-guard.js"></script>
+    <script src="firebase-config.js?v=30.05"></script>
+    <script>if (!/\.github\.io$/.test(location.hostname)) document.write('<script src="admin-config.js"><\/script>'); // absent du site public</script>
+    <script src="firebase-sync.js?v=30.05"></script>
+    <script src="analytics.js?v=30.05"></script>
+    <script src="admin-guard.js?v=30.05"></script>
 
-    <script src="storage.js"></script>
-    <script src="match-live-helpers.js?v=29.73"></script>
-    <script src="match-live-undo.js?v=29.23"></script>
-    <script src="match-live-workflow.js?v=29.73"></script>
+    <script src="storage.js?v=30.05"></script>
+    <script src="match-live-helpers.js?v=30.05"></script>
+    <script src="match-live-undo.js?v=30.05"></script>
+    <script src="match-live-workflow.js?v=30.05"></script>
 
     <!-- YouTube iframe API (chargé dynamiquement) -->
     <script>
@@ -1608,12 +1614,6 @@
             }
         }
 
-        // Bridge pour les anciennes fonctions appelées par les handlers HTML
-        // Ces fonctions ne sont plus directement utilisées mais certains onclick les référencent encore
-        function handleAceFromReception() { WorkflowEngine.handleButton('ace'); }
-        function handleReceptionFault() { WorkflowEngine.handleButton('receptionFault'); }
-        function handleReceptionFaultFromTags() { WorkflowEngine.handleButton('receptionFault'); }
-
         // ==================== INITIALISATION ====================
         function init() {
             // V19.1 : charger les grilles de passe calibrées depuis localStorage
@@ -1988,23 +1988,6 @@
             hideAllSections();
             highlightCourt(null);
             showServiceZone();
-        }
-
-        function showServerContinueBanner() {
-            const banner = document.getElementById('serverContinue');
-            const bannerInner = document.getElementById('serverContinueBanner');
-            const nameSpan = document.getElementById('serverContinueName');
-            
-            nameSpan.textContent = gameState.currentServer;
-            
-            // Style selon l'équipe
-            if (gameState.servingTeam === 'away') {
-                bannerInner.classList.add('away');
-            } else {
-                bannerInner.classList.remove('away');
-            }
-            
-            banner.classList.remove('hidden');
         }
 
         // ==================== GESTION DU TERRAIN ====================
@@ -2386,43 +2369,6 @@
             }
 
             return player;
-        }
-
-        // Convertit un clic outArea (coordonnées courtContainer %) en coordonnées court-half
-        // Retourne { x, y, courtSide } si le clic tombe dans la bande Y d'un court-half, null sinon
-        function convertOutToCourtHalf(containerClickData) {
-            const container = document.getElementById('courtContainer');
-            const courtTop = document.getElementById('courtTop');
-            const courtBottom = document.getElementById('courtBottom');
-            const containerRect = container.getBoundingClientRect();
-            const topRect = courtTop.getBoundingClientRect();
-            const bottomRect = courtBottom.getBoundingClientRect();
-
-            // Position du clic en pixels absolus dans le container
-            const clickPxX = containerClickData.x / 100 * containerRect.width;
-            const clickPxY = containerClickData.y / 100 * containerRect.height;
-
-            // Positions relatives des court-halves dans le container
-            const topRelY = topRect.top - containerRect.top;
-            const topH = topRect.height;
-            const bottomRelY = bottomRect.top - containerRect.top;
-            const bottomH = bottomRect.height;
-
-            // X relatif au court (centré dans le container)
-            const court = document.getElementById('court');
-            const courtRect = court.getBoundingClientRect();
-            const courtRelX = courtRect.left - containerRect.left;
-            const xInCourt = (clickPxX - courtRelX) / courtRect.width * 100;
-
-            if (clickPxY >= topRelY && clickPxY <= topRelY + topH) {
-                const yInHalf = (clickPxY - topRelY) / topH * 100;
-                return { x: xInCourt, y: yInHalf, courtSide: 'top' };
-            } else if (clickPxY >= bottomRelY && clickPxY <= bottomRelY + bottomH) {
-                const yInHalf = (clickPxY - bottomRelY) / bottomH * 100;
-                return { x: xInCourt, y: yInHalf, courtSide: 'bottom' };
-            }
-
-            return null; // Vraiment hors zone (au-dessus ou en-dessous des deux terrains)
         }
 
         // ==================== GESTION DES POINTS ====================

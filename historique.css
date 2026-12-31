@@ -49,6 +49,7 @@ body {
     background: var(--bg-primary);
     color: var(--text-primary);
     min-height: 100vh;
+    min-height: 100dvh;
     margin: 0;
 }
 
@@ -58,6 +59,7 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    min-height: 100dvh;
     max-width: 100%;
 }
 
@@ -657,6 +659,7 @@ body {
     color: var(--text-primary);
     margin-bottom: 10px;
     cursor: pointer;
+    -webkit-user-select: none;
     user-select: none;
 }
 
@@ -692,14 +695,6 @@ body {
 
 .detail-section:last-of-type {
     border-bottom: none;
-}
-
-.detail-section-title {
-    font-family: 'Google Sans', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: 10px;
 }
 
 /* ==================== TIMELINE ==================== */
@@ -1189,6 +1184,7 @@ body {
 /* ==================== V20.27 SORTABLE TABLE HEADERS ==================== */
 .stats-table th[data-sort-col] {
     cursor: pointer;
+    -webkit-user-select: none;
     user-select: none;
     transition: color 0.15s;
 }
@@ -1290,41 +1286,11 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
     font-weight: 700;
 }
 
-/* Rankings cards */
-.rankings-list {
-    margin-bottom: 12px;
-}
-
-.ranking-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border-color);
-    font-size: 13px;
-}
-
-.ranking-card:last-child {
-    border-bottom: none;
-}
-
-.ranking-label {
-    font-size: 11px;
-    color: var(--text-secondary);
-    margin-bottom: 2px;
-}
-
 .ranking-player {
     display: flex;
     align-items: center;
     gap: 6px;
     font-weight: 500;
-}
-
-.ranking-value {
-    font-family: 'Google Sans', sans-serif;
-    font-weight: 600;
-    font-size: 13px;
 }
 
 /* ==================== SETS PLAYED ==================== */
@@ -1433,11 +1399,6 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
     text-align: center;
     font-variant-numeric: tabular-nums;
     color: var(--text-primary);
-}
-
-.pt-frac {
-    font-weight: 400;
-    color: var(--text-secondary);
 }
 
 .pt-pct {
@@ -1869,17 +1830,6 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
     font-weight: 700;
 }
 
-.bilan-h2h-role-title {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-family: 'Google Sans', sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-primary);
-    margin: 10px 0 6px;
-}
-
 .bilan-player-empty {
     min-height: 60px;
     opacity: 0;
@@ -1892,21 +1842,6 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
 /* Cartes lilas : IP prend la couleur inline du role attenue */
 .bilan-away-avg-lilas .bilan-ip {
     color: inherit;
-}
-
-/* Titre de section famille (span toute la grille) */
-.bilan-family-title {
-    grid-column: 1 / -1;
-    font-family: 'Google Sans', sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-primary);
-    padding: 6px 8px 2px;
-    border-left: 3px solid #5f6368;
-    margin-top: 4px;
-}
-.bilan-family-title:first-child {
-    margin-top: 0;
 }
 
 .bilan-grid {
@@ -2102,14 +2037,6 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
     color: var(--text-primary);
 }
 
-.distinction-subtitle {
-    display: block;
-    font-size: 9px;
-    font-weight: 400;
-    color: #9aa0a6;
-    margin-top: -1px;
-}
-
 .distinction-name {
     font-family: 'Google Sans', sans-serif;
     font-size: 12px;
@@ -2284,13 +2211,6 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
     .bilan-grid > .bilan-player-empty {
         display: none;
     }
-
-    /* Ranking joueurs : 3 colonnes */
-    .ranking-players-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
-        padding: 0 12px;
-    }
 }
 
 /* ==================== IMPACT +/- ==================== */
@@ -2350,6 +2270,7 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
 }
 .impact-table th[data-sort-col] {
     cursor: pointer;
+    -webkit-user-select: none;
     user-select: none;
     white-space: nowrap;
 }
@@ -2391,9 +2312,6 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
 }
 /* Colonnes secondaires : texte noir bold */
 .impact-table .impact-dark { color: var(--text-primary); font-weight: 600; }
-/* Influence : violet / parme (legacy) */
-.impact-table .infl-pos { color: #7c3aed; font-weight: 600; }
-.impact-table .infl-neg { color: #a78bfa; font-weight: 600; }
 /* IP saison : degrade violet (fonce = fort, clair = faible) */
 .impact-table .impact-ip-high { color: #6d28d9; font-weight: 700; }
 .impact-table .impact-ip-mid { color: #8b5cf6; font-weight: 600; }
@@ -2412,6 +2330,7 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
 
 .pa-sortable {
     cursor: pointer;
+    -webkit-user-select: none;
     user-select: none;
 }
 .pa-sortable:hover .sort-arrow:not(.active) {
@@ -2533,50 +2452,6 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
     padding-left: 16px;
 }
 
-.pa-player-tag {
-    display: inline-block;
-    padding: 1px 6px;
-    border-radius: 4px;
-    font-size: 9px;
-    font-weight: 600;
-    color: white;
-}
-
-/* Cartes stats compactes */
-.pa-stat-row {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 8px;
-}
-
-.pa-stat-card {
-    flex: 1;
-    background: var(--bg-header);
-    border-radius: 8px;
-    padding: 10px 6px;
-    text-align: center;
-}
-
-.pa-stat-value {
-    font-family: 'Google Sans', sans-serif;
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.pa-stat-unit {
-    font-size: 12px;
-    font-weight: 400;
-    color: var(--text-secondary);
-}
-
-.pa-stat-label {
-    font-size: 10px;
-    color: var(--text-secondary);
-    margin-top: 2px;
-    line-height: 1.3;
-}
-
 .pa-stat-detail {
     font-size: 9px;
     color: #94a3b8;
@@ -2588,13 +2463,6 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
     font-weight: 600;
     color: var(--text-secondary);
     margin-bottom: 6px;
-}
-
-.pa-mental-table th,
-.pa-mental-table td {
-    padding: 6px 3px;
-    font-size: 11px;
-    vertical-align: top;
 }
 
 /* Funnel re-feed/switch cards */
@@ -2660,7 +2528,6 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
 }
 .pa-tag-aplus { background: #d1fae5; color: #065f46; }
 .pa-tag-aminus { background: #6b7280; color: #fff; }
-.pa-tag-bp { background: #fee2e2; color: #991b1b; }
 .pa-tag-fa { background: #fce7f3; color: #9d174d; }
 
 /* Graphique SVG */
@@ -2805,6 +2672,7 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
 
 .ranking-table th[data-sort-col] {
     cursor: pointer;
+    -webkit-user-select: none;
     user-select: none;
 }
 
@@ -2870,10 +2738,6 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
     display: inline-block;
     vertical-align: middle;
     margin-right: 4px;
-}
-
-.ranking-row-home:hover {
-    background: #d2e3fc;
 }
 
 .ranking-team-name {
@@ -2964,39 +2828,6 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
         font-size: 11px;
         padding: 5px 6px;
     }
-}
-
-/* Grille joueurs (mobile: 2 colonnes) */
-.ranking-players-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    padding: 0 8px;
-}
-
-/* Carte joueur (enrichie avec nom equipe) */
-.ranking-player-team {
-    font-family: 'Google Sans', sans-serif;
-    font-size: 10px;
-    color: #9aa0a6;
-    text-align: center;
-    margin-top: -2px;
-    padding-bottom: 4px;
-}
-
-/* Ranking position badge dans la carte joueur */
-.ranking-player-rank {
-    position: absolute;
-    top: 6px;
-    left: 6px;
-    font-family: 'Google Sans', sans-serif;
-    font-size: 10px;
-    font-weight: 700;
-    color: #9aa0a6;
-    background: #f1f3f4;
-    border-radius: 6px;
-    padding: 1px 5px;
-    line-height: 1.4;
 }
 
 /* Modal Ranking (plus large pour 2x2 spider charts) */
@@ -3109,22 +2940,6 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
     .bilan-grid-year {
         grid-template-columns: repeat(3, 1fr);
         gap: 16px;
-    }
-
-    /* Année : blocs du haut côte à côte */
-    .year-top-row {
-        display: flex;
-        gap: 16px;
-    }
-    .year-top-row > * {
-        flex: 1;
-    }
-
-    /* Ranking joueurs : 3 colonnes large */
-    .ranking-players-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 12px;
-        padding: 0 16px;
     }
     .ranking-table {
         font-size: 14px;
@@ -3287,30 +3102,6 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
     height: 8px;
     border-radius: 50%;
     flex-shrink: 0;
-}
-
-/* Set pills */
-.sv-set-pills {
-    display: flex;
-    gap: 4px;
-}
-
-.sv-set-pill {
-    padding: 4px 12px;
-    border: 1.5px solid #d1d5db;
-    border-radius: 14px;
-    background: #fff;
-    font-size: 12px;
-    font-weight: 500;
-    color: #6b7280;
-    cursor: pointer;
-    transition: all 0.15s;
-}
-
-.sv-set-pill.active {
-    background: var(--accent-blue);
-    border-color: var(--accent-blue);
-    color: #fff;
 }
 
 /* Court (HTML/CSS like match-live) */
@@ -3476,41 +3267,11 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
     max-width: 520px;
 }
 
-.sv-legend-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 4px;
-}
-
-.sv-legend-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-
-.sv-legend-label {
-    font-size: 12px;
-    color: var(--text-secondary);
-}
-
-.sv-legend-bar-container {
-    text-align: center;
-}
-
 .sv-legend-bar {
     height: 10px;
     border-radius: 5px;
     background: linear-gradient(to right, #0000C8, #00A0FF, #00DC50, #FFF000, #FF7800, #FF0000);
     margin-bottom: 4px;
-}
-
-.sv-legend-labels {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: var(--text-secondary);
 }
 
 /* Heatmap tuner (?tuner) */
@@ -3897,6 +3658,9 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
     padding: 8px;
     border-bottom: 1px solid #f1f3f4;
 }
+
+/* Pastille et prénom sur la même ligne (la coupure variait selon le navigateur) */
+.prog-table td:first-child { white-space: nowrap; }
 
 .prog-table tr:hover td {
     background: #f8f9fa;
