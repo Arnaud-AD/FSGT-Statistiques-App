@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Historique - Jen et ses Saints</title>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="historique.css?v=29.56">
+    <link rel="stylesheet" href="historique.css?v=29.57">
     <link rel="stylesheet" href="recap.css?v=5">
     <script>
       // Mode recap : masquer l'historique dès le 1er paint pour ne jamais
@@ -266,9 +266,19 @@
     </div>
 
     <script src="storage.js?v=20.287"></script>
-    <script src="historique.js?v=30.02"></script>
-    <!-- Filet de sécurité : ne jamais rester bloqué sur l'écran de chargement -->
-    <script>setTimeout(function() { document.body.classList.remove('hist-is-loading'); }, 25000);</script>
+    <script src="historique.js?v=30.03"></script>
+    <!-- Filet de sécurité : ne jamais rester bloqué sur l'écran de chargement.
+         V30.03 : si historique.js tourne, message d'erreur + « Réessayer » (plus de saison vide
+         affichée pendant que les données arrivent) ; s'il a planté, on montre la page. -->
+    <script>setTimeout(function() {
+        var b = document.body, l = document.getElementById('histLoading');
+        if (!b.classList.contains('hist-is-loading')) return;
+        if (typeof HistLoader !== 'undefined') {
+            if (!(l && l.classList.contains('hist-loading-error'))) HistLoader.fail();
+        } else {
+            b.classList.remove('hist-is-loading');
+        }
+    }, 45000);</script>
     <script src="recap.js?v=7"></script>
 </body>
 </html>

@@ -1633,6 +1633,10 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
     color: var(--text-secondary);
 }
 
+/* CSS v29.57 : échec du chargement → ballon masqué, message + bouton « Réessayer » */
+.hist-loading-error .hist-loading-court { display: none; }
+.hist-loading-retry { margin-top: 16px; }
+
 /* ==================== GEAR BUTTON (actions menu) ==================== */
 .detail-gear-wrapper {
     position: absolute;

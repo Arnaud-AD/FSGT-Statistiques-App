@@ -13575,6 +13575,63 @@ const OpenSections = {
     }
 };
 
+// ==================== ÉCRAN DE CHARGEMENT (V30.03) ====================
+// Pilote #histLoading : lent → message rassurant ; échec → un rechargement automatique
+// par session d'onglet (un 403 App Check n'est retenu qu'en mémoire, recharger suffit),
+// puis message d'erreur + bouton « Réessayer ». Sans sessionStorage, pas de rechargement auto
+// (impossible de garantir qu'il n'y aura pas de boucle).
+const HistLoader = {
+    RELOAD_KEY: 'hist_auto_reload',
+
+    _set(text, sub) {
+        var root = document.getElementById('histLoading');
+        if (!root) return null;
+        var t = root.querySelector('.hist-loading-text');
+        var s = root.querySelector('.hist-loading-sub');
+        if (t) t.textContent = text;
+        if (s) s.textContent = sub;
+        return root;
+    },
+
+    slow() {
+        this._set('Chargement des matchs…', 'La connexion est un peu lente, ça arrive.');
+    },
+
+    fail() {
+        var canAutoReload = false;
+        try {
+            if (sessionStorage.getItem(this.RELOAD_KEY) !== '1') {
+                sessionStorage.setItem(this.RELOAD_KEY, '1');
+                canAutoReload = sessionStorage.getItem(this.RELOAD_KEY) === '1';
+            }
+        } catch (e) { canAutoReload = false; }
+        if (canAutoReload) {
+            this._set('Chargement des matchs…', 'Nouvelle tentative…');
+            setTimeout(function() { location.reload(); }, 800);
+            return;
+        }
+        var root = this._set('Impossible de charger les matchs',
+            'Vérifie ta connexion internet, puis réessaie.');
+        if (!root) return;
+        root.classList.add('hist-loading-error');
+        if (!root.querySelector('.hist-loading-retry')) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'empty-state-action hist-loading-retry';
+            btn.textContent = 'Réessayer';
+            btn.addEventListener('click', function() { location.reload(); });
+            root.appendChild(btn);
+        }
+    },
+
+    done() {
+        try { sessionStorage.removeItem(this.RELOAD_KEY); } catch (e) { /* sans stockage */ }
+        var root = document.getElementById('histLoading');
+        if (root) root.classList.remove('hist-loading-error');
+        document.body.classList.remove('hist-is-loading');
+    }
+};
+
 // ==================== INIT ====================
 document.addEventListener('DOMContentLoaded', async function() {
     // Suivi anonymisé (exclut admin connecté)
@@ -13605,18 +13662,25 @@ document.addEventListener('DOMContentLoaded', async function() {
     // V29.64 : écran de chargement. Sans données locales (visiteurs), on garde la barre
     // de chargement jusqu'à la réponse Firebase au lieu d'afficher « Aucun match enregistré ».
     // Avec des données locales (appareil admin), affichage immédiat comme avant.
-    // Filet de sécurité : au bout de 20 s, on montre ce qu'on a (le rafraîchissement suit).
-    var hideLoader = function() { document.body.classList.remove('hist-is-loading'); };
+    // V30.03 : plus de saison vide affichée au bout de 20 s. Le chargement continue jusqu'aux
+    // données ; si Firebase échoue ou ne répond pas, un rechargement automatique (une fois),
+    // puis un message d'erreur avec « Réessayer ».
     var waitForFirebase = HistoriqueData.getCompletedMatches().length === 0
         && typeof FirebaseSync !== 'undefined' && FirebaseSync.isConfigured();
-    var loaderTimer = null;
-    if (waitForFirebase) loaderTimer = setTimeout(hideLoader, 20000);
-    else hideLoader();
+    var slowTimer = null, failTimer = null;
+    if (waitForFirebase) {
+        slowTimer = setTimeout(function() { HistLoader.slow(); }, 12000);
+        failTimer = setTimeout(function() { HistLoader.fail(); }, 40000);
+    } else {
+        HistLoader.done();
+    }
 
     // Charger les données Firebase en arrière-plan puis rafraîchir
     const hasFirebaseData = await HistoriqueData.loadFromFirebase();
-    if (loaderTimer) clearTimeout(loaderTimer);
-    hideLoader();
+    clearTimeout(slowTimer);
+    clearTimeout(failTimer);
+    if (waitForFirebase && !hasFirebaseData) HistLoader.fail();
+    else HistLoader.done();
     if (hasFirebaseData) {
         MatchStatsView._rendered = false;
         YearStatsView._rendered = false;
