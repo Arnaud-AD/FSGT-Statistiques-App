@@ -2213,6 +2213,15 @@ summary.distinction-head {
     border-radius: 2px;
 }
 
+/* Barre découpée par poste (Polyvalent), comme dans Temps de jeu */
+.distinction-bar-roles {
+    display: flex;
+}
+
+.distinction-bar-roles i {
+    border-radius: 0;
+}
+
 /* ==================== REMPLACEMENTS ==================== */
 .remplacement-row {
     display: flex;

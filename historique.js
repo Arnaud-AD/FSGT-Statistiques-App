@@ -6514,7 +6514,8 @@ const Distinctions = {
             return r.shown.value === first.shown.value && (def.shared || r.score === first.score);
         }).map(function(r) { return { name: r.name, how: r.how || def.how }; });
         line.podium = ranked.map(function(r) {
-            return { name: r.name, text: r.text, share: Math.round(r.share !== undefined ? r.share : 100 * r.score / first.score) };
+            return { name: r.name, text: r.text, segments: r.segments,
+                share: Math.round(r.share !== undefined ? r.share : 100 * r.score / first.score) };
         });
         return line;
     },
@@ -6727,7 +6728,9 @@ const Distinctions = {
             if (roles.length < 2 || total < minSets) return null;
             var pct = Utils.pctParts(roles.map(function(r) { return sets[r]; }), total);
             var text = roles.length + ' postes';
-            return { name: name, score: 1 - sets[roles[0]] / total, text: text,
+            // Barre découpée par poste, comme dans Temps de jeu
+            var segments = roles.map(function(r) { return { role: r, part: sets[r] / total }; });
+            return { name: name, score: 1 - sets[roles[0]] / total, text: text, segments: segments,
                 how: roles.map(function(r, i) { return r + ' ' + pct[i] + '\u00a0%'; }).join(', '),
                 shown: { value: String(roles.length), unit: 'postes', short: text } };
         }).filter(Boolean));
@@ -6766,8 +6769,13 @@ const Distinctions = {
         return '<details class="' + cls + '" name="distinction"><summary class="distinction-head">' + head + '</summary>' +
             '<div class="distinction-more">' + hows.map(function(how) { return '<p>' + esc(how) + '</p>'; }).join('') + (line.podium.length > 1
                 ? '<ol>' + line.podium.map(function(p) {
-                    return '<li><span>' + esc(p.name) + '</span><span class="distinction-bar"><i style="width:' + p.share + '%;background:' +
-                        color(p.name) + '"></i></span><b>' + p.text + '</b></li>';
+                    var bar = p.segments
+                        ? '<span class="distinction-bar distinction-bar-roles">' + p.segments.map(function(seg) {
+                            return '<i style="width:' + (p.share * seg.part).toFixed(1) + '%;background:' +
+                                (BilanView.ROLE_COLORS[seg.role] || '#5f6368') + '"></i>';
+                        }).join('') + '</span>'
+                        : '<span class="distinction-bar"><i style="width:' + p.share + '%;background:' + color(p.name) + '"></i></span>';
+                    return '<li><span>' + esc(p.name) + '</span>' + bar + '<b>' + p.text + '</b></li>';
                 }).join('') + '</ol>' : '') +
             '</div></details>';
     },
