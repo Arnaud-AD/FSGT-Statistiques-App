@@ -25,6 +25,8 @@ button, a, [onclick] { -webkit-tap-highlight-color: transparent; }
     --bg-container: #f1f3f4;  /* blocs gris */
     --card: #ffffff;  /* cartes, menus et fenêtres posés sur un bloc */
     --border-color: #e8eaed;
+    --veil: rgba(255, 255, 255, 0.8);  /* voile de chargement */
+    --veil-strong: rgba(255, 255, 255, 0.97);  /* voile avant le début du set */
 
     /* Textes : du plus lisible au plus discret */
     --text-primary: #202124;
@@ -107,6 +109,8 @@ html[data-theme="dark"] {
     --bg-container: #1f1f1f;
     --card: #282828;
     --border-color: #333333;
+    --veil: rgba(15, 15, 15, 0.8);
+    --veil-strong: rgba(15, 15, 15, 0.97);
 
     --text-primary: #f1f1f1;
     --text-secondary: #aaaaaa;
@@ -173,6 +177,9 @@ html[data-theme="dark"] {
     --bd-fde68a: #6e5c1e; --bd-e0e0e0: #414141; --bd-dadce0: #414141; --bd-d1d5db: #414141; --bd-c3d4ef: #34496b;
     --bd-d0d0d0: #414141;
 }
+
+/* Téléphones et tablettes : page en noir pur. Un gris presque noir y paraît granuleux (écrans OLED), et le site ne peut pas connaître le type d'écran. */
+@media (pointer: coarse) { html[data-theme="dark"] { --bg-primary: #000; } }
 
 /* Bouton Clair / Sombre, à droite du titre (theme.js) */
 .theme-toggle {
