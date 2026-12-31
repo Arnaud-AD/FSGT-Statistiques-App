@@ -427,7 +427,7 @@ const SeasonSelector = {
     },
 
     _updateFooter() {
-        var footer = document.querySelector('.footer');
+        var footer = document.getElementById('footerSeason');
         if (footer) {
             footer.textContent = 'FSGT 4\u00d74 \u2022 ' + this.getLabel();
         }
