@@ -12127,7 +12127,8 @@ const YearStatsView = {
             heat.push(sum / weights);
         }
         var heatMax = Math.max.apply(null, heat.map(Math.abs)) || 1;
-        var rgb = function(name) { return Theme.css(name).match(/[0-9a-f]{2}/gi).map(function(h) { return parseInt(h, 16); }); };
+        // Gris si base.css manque : le graphique ne doit jamais empêcher l'onglet de s'afficher
+        var rgb = function(name) { return (Theme.css(name).match(/[0-9a-f]{2}/gi) || ['88', '88', '88']).map(function(h) { return parseInt(h, 16); }); };
         var hot = rgb('--loss-tx'), cold = rgb('--accent-blue-tx'), even = rgb('--momentum-even');
         var heatColor = function(k) {
             var t = heat[k] / heatMax, side = t < 0 ? cold : hot;
