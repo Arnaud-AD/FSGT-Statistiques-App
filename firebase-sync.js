@@ -63,7 +63,8 @@ const FirebaseSync = {
     },
 
     /**
-     * Charger tous les matchs completed depuis Firestore
+     * Charger tous les matchs completed depuis Firestore.
+     * source 'server' : sans réseau, erreur au lieu d'une liste vide prise pour « aucun match ».
      * @returns {Promise<Array>} Liste des matchs
      */
     async getCompletedMatches() {
@@ -71,7 +72,7 @@ const FirebaseSync = {
 
         const snapshot = await db.collection(this.COLLECTION)
             .where('status', '==', 'completed')
-            .get();
+            .get({ source: 'server' });
 
         return snapshot.docs.map(doc => {
             const data = doc.data();

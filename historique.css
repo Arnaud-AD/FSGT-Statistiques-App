@@ -1633,6 +1633,22 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
     color: var(--text-secondary);
 }
 
+.hist-loading-retry {
+    margin-top: 18px;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent-blue);
+    color: white;
+    font-family: 'Google Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.hist-loading-retry[hidden] { display: none; }
+.hist-loading.failed .hist-loading-court { display: none; }
+
 /* ==================== GEAR BUTTON (actions menu) ==================== */
 .detail-gear-wrapper {
     position: absolute;

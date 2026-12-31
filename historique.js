@@ -205,20 +205,39 @@ try { IpPlayerFlags.setRoster(Storage.getPlayers()); } catch (e) { /* pas de ros
 
 const HistoriqueData = {
     _cache: null,
-    _firebaseLoaded: false,
+    _version: -1,
+    fromServer: false,   // true dès que Firestore a répondu pendant cette visite
 
     /**
-     * Retourne les matchs complétés (synchrone, utilise le cache).
-     * Au premier appel avant le chargement Firebase, retourne les données locales.
-     * Après loadFromFirebase(), retourne les données mergées local+Firebase.
+     * Matchs terminés, du plus récent au plus ancien : ceux de Firestore (gardés par MatchStore)
+     * complétés par ceux de cet appareil. Le tableau ne change que si les données changent :
+     * plusieurs vues s'en servent comme clé de cache.
      */
     getCompletedMatches() {
-        if (!this._cache) {
-            this._cache = this._normalizeServiceStats(this._applyPlayerAliases(
-                Storage.getAllMatches().filter(m => m.status === 'completed')));
+        if (!this._cache || this._version !== MatchStore.version) {
+            this._version = MatchStore.version;
+            const local = Storage.getAllMatches().filter(m => m.status === 'completed');
+            const merged = FirebaseSync.mergeMatches(local, this._remoteMatches(local));
+            if (this.fromServer) this._refreshLocalCopies(local, merged);
+            this._cache = this._normalizeServiceStats(this._applyPlayerAliases(merged));
         }
         return this._cache;
     },
+
+    /**
+     * Tant que Firestore n'a pas répondu, un match refait depuis sur cet appareil (terminé plus tard)
+     * passe avant la copie gardée par le navigateur.
+     */
+    _remoteMatches(local) {
+        const remote = MatchStore.matches();
+        if (this.fromServer || !local.length) return remote;
+        const localEnd = {};
+        local.forEach(m => { localEnd[m.id] = m.completedAt || 0; });
+        return remote.filter(m => !(localEnd[m.id] > (m.completedAt || 0)));
+    },
+
+    /** À appeler après la modification d'un match : nouveau tableau, donc caches des vues à refaire. */
+    touch() { this._version = -1; },
 
     /**
      * V29.24 : un ace compte comme une réception adverse notée 0 dans recCountAdv
@@ -280,32 +299,6 @@ const HistoriqueData = {
     },
 
     /**
-     * Charge les matchs depuis Firebase et les merge avec les locaux.
-     * Pré-remplit le cache — les appels synchrones suivants utiliseront les données mergées.
-     * @returns {Promise<boolean>} true si des données Firebase ont été chargées
-     */
-    async loadFromFirebase() {
-        if (typeof FirebaseSync === 'undefined' || !FirebaseSync.isConfigured()) return false;
-
-        try {
-            const local = Storage.getAllMatches().filter(m => m.status === 'completed');
-            // V29.74 : roster (réglages IP par joueur) chargé en même temps que les matchs
-            const rosterP = FirebaseSync.getRoster().catch(() => null);
-            const remote = await FirebaseSync.getCompletedMatches();
-            const roster = await rosterP;
-            if (roster && roster.length) IpPlayerFlags.setRoster(roster);
-            const merged = FirebaseSync.mergeMatches(local, remote);
-            this._refreshLocalCopies(local, merged);
-            this._cache = this._normalizeServiceStats(this._applyPlayerAliases(merged));
-            this._firebaseLoaded = true;
-            return remote.length > 0;
-        } catch (err) {
-            console.warn('[Historique] Firebase indisponible, données locales uniquement :', err.message);
-            return false;
-        }
-    },
-
-    /**
      * V29.72 : quand la version Firebase d'un match terminé remplace la copie locale
      * (ex. match corrigé dans Firestore), on remplace aussi la copie dans le localStorage,
      * pour que le prochain affichage immédiat (avant la réponse Firebase) soit déjà juste.
@@ -337,11 +330,6 @@ const HistoriqueData = {
         }
     },
 
-    invalidateCache() {
-        this._cache = null;
-        this._firebaseLoaded = false;
-    },
-
     async deleteMatch(id) {
         // Vérifier que c'est bien l'admin (propriétaire)
         if (typeof FirebaseSync === 'undefined' || !FirebaseSync.isAdmin()) {
@@ -370,7 +358,8 @@ const HistoriqueData = {
             localStorage.setItem('volleyball_deleted_matches', JSON.stringify(tombstones));
         }
 
-        this.invalidateCache();
+        await MatchStore.remove(id);
+        this.touch();
     }
 };
 
@@ -380,33 +369,27 @@ const SeasonSelector = {
 
     init() {
         var saved = sessionStorage.getItem('historique_season');
-        if (saved) {
-            this.current = saved;
-            this._updateButtons();
-            this._updateTabs();
-        }
+        this.set(saved || this.current);
+    },
+
+    /** Change la saison (boutons, onglets, pied de page) sans rien afficher. */
+    set(season) {
+        this.current = season;
+        sessionStorage.setItem('historique_season', season);
+        this._updateButtons();
+        this._updateTabs();
+        this._updateFooter();
     },
 
     switchTo(season) {
-        this.current = season;
-        sessionStorage.setItem('historique_season', season);
-        if (typeof AppAnalytics !== 'undefined') AppAnalytics.trackAction('season_switch', { season: season });
-        this._updateButtons();
+        this.set(season);
+        trackAction('season_switch', { season: season });
 
         // Force re-render de toutes les vues
-        MatchStatsView._rendered = false;
         MatchStatsView.selectedMatchIndex = null;
         MatchStatsView.currentMatch = null;
-        YearStatsView._rendered = false;
-        SetsPlayedView._rendered = false;
-        RankingView._rendered = false;
-        ProgressionView._rendered = false;
-        StatsVisuellesView._container = null; // forcer re-render stats visuelles
-        ImpactView._seasonIP = null; // invalider le cache IP saison
-        ImpactView._oppIP = {};
-
-        // Adapter les onglets selon la saison
-        this._updateTabs();
+        MatchStatsView._userPicked = false;
+        TabNav.resetViews();
 
         // Si on est en ALL et l'onglet actif est matchStats, basculer sur yearStats
         if (season === 'ALL' && TabNav.currentTab === 'matchStats') {
@@ -414,9 +397,6 @@ const SeasonSelector = {
         } else {
             TabNav.switchTo(TabNav.currentTab);
         }
-
-        // Footer dynamique
-        this._updateFooter();
     },
 
     getFilteredMatches() {
@@ -11151,16 +11131,22 @@ const TabNav = {
     currentTab: 'yearStats',
 
     init() {
-        var saved = sessionStorage.getItem('historique_tab');
-        if (saved) {
-            this.switchTo(saved);
-        }
+        this.currentTab = sessionStorage.getItem('historique_tab') || this.currentTab;
+    },
+
+    /** Oublie le rendu de toutes les vues : chacune se refait à son prochain affichage. */
+    resetViews() {
+        [MatchStatsView, YearStatsView, SetsPlayedView, RankingView, ProgressionView].forEach(function(view) {
+            view._rendered = false;
+        });
+        StatsVisuellesView._container = null;
+        ImpactView._seasonIP = null;
+        ImpactView._oppIP = {};
     },
 
     switchTo(tab) {
         this.currentTab = tab;
         sessionStorage.setItem('historique_tab', tab);
-        if (typeof AppAnalytics !== 'undefined') AppAnalytics.trackAction('tab_switch', { tab: tab });
 
         document.querySelectorAll('.main-tabs .tab-btn').forEach(function(btn) {
             btn.classList.toggle('active', btn.dataset.tab === tab);
@@ -11179,7 +11165,8 @@ const TabNav = {
             content.classList.toggle('active', content.id === 'content-' + tab);
         });
 
-        // Lazy-load le contenu de l'onglet
+        // Contenu de l'onglet, sauf si les matchs de la saison ne sont pas encore là (ballon affiché)
+        if (!PageLoader.update()) return;
         switch (tab) {
             case 'matchStats': MatchStatsView.render(); break;
             case 'yearStats': YearStatsView.render(); break;
@@ -11197,11 +11184,32 @@ const MatchStatsView = {
     currentSetFilter: 'all',
     currentCategory: 'service',
     _rendered: false,
+    _userPicked: false,   // un match a été choisi dans la liste
+    _reopenId: null,      // match à rouvrir au prochain rendu
+    _reopenSet: null,
 
     render() {
         if (this._rendered) return;
         this.renderMatchGrid();
         this._rendered = true;
+    },
+
+    /** Matchs de la saison affichée, du plus récent au plus ancien (ordre de la liste déroulante). */
+    _sortedMatches() {
+        return SeasonSelector.getFilteredMatches().slice().sort(function(a, b) {
+            return (b.matchDate || b.timestamp || 0) - (a.matchDate || a.timestamp || 0);
+        });
+    },
+
+    /**
+     * Les données viennent de changer : retient quel match rouvrir au prochain rendu.
+     * Si la personne n'a pas choisi de match, le plus récent s'ouvre comme à l'arrivée.
+     */
+    keepSelection() {
+        this._reopenId = this.currentMatch && this._userPicked ? this.currentMatch.id : null;
+        this._reopenSet = this.currentSetFilter;
+        this.selectedMatchIndex = null;
+        this.currentMatch = null;
     },
 
     renderMatchGrid() {
@@ -11221,7 +11229,7 @@ const MatchStatsView = {
         emptyState.style.display = 'none';
         matchesContainer.style.display = 'block';
 
-        var sorted = matchHistory.slice().sort(function(a, b) { return (b.matchDate || b.timestamp || 0) - (a.matchDate || a.timestamp || 0); });
+        var sorted = this._sortedMatches();
         var self = this;
 
         // Générer les options du select
@@ -11248,24 +11256,28 @@ const MatchStatsView = {
         matchSelect.onchange = function() {
             var index = parseInt(matchSelect.value);
             if (!isNaN(index)) {
+                self._userPicked = true;
                 self.selectMatch(index);
             }
         };
 
-        // Auto-sélectionner le premier match seulement au tout premier rendu
+        // Au premier rendu : rouvrir le match consulté, sinon le plus récent
         if (this.selectedMatchIndex === null && sorted.length > 0 && !this._rendered) {
-            matchSelect.value = '0';
-            this.selectMatch(0);
+            var reopenId = this._reopenId;
+            var index = sorted.findIndex(function(m) { return m.id === reopenId; });
+            var setFilter = index >= 0 ? this._reopenSet : null;
+            this._reopenId = null;
+            this.selectMatch(Math.max(0, index));
+            var setTab = setFilter && document.querySelector('#detailSetTabs [data-set="' + setFilter + '"]');
+            if (setTab && setFilter !== 'bilan') setTab.click();
         }
     },
 
     selectMatch(index) {
-        var matchHistory = SeasonSelector.getFilteredMatches();
-        var sorted = matchHistory.slice().sort(function(a, b) { return (b.matchDate || b.timestamp || 0) - (a.matchDate || a.timestamp || 0); });
-        var match = sorted[index];
+        var match = this._sortedMatches()[index];
         if (!match) return;
 
-        if (typeof AppAnalytics !== 'undefined') AppAnalytics.trackAction('match_select', { opponent: match.opponent || '' });
+        trackAction('match_select', { opponent: match.opponent || '' });
 
         this.selectedMatchIndex = index;
         this.currentMatch = match;
@@ -11813,7 +11825,7 @@ const MatchStatsView = {
 
             // Sauvegarder
             Storage.saveMatch(match);
-            HistoriqueData.invalidateCache();
+            HistoriqueData.touch();
 
             // Mettre à jour l'affichage meta
             self.renderDetailHeader(match);
@@ -13575,68 +13587,205 @@ const OpenSections = {
     }
 };
 
-// ==================== INIT ====================
-document.addEventListener('DOMContentLoaded', async function() {
-    // Suivi anonymisé (exclut admin connecté)
-    if (typeof AppAnalytics !== 'undefined') AppAnalytics.trackPageView('historique');
+// ==================== CHARGEMENT DES MATCHS ====================
+// 1. matchs déjà vus (copie du navigateur) : affichés tout de suite, sans attendre Firebase ;
+// 2. Firestore : seuls les matchs nouveaux ou modifiés arrivent, l'affichage se refait si besoin ;
+// 3. en cas d'échec sans rien à montrer : un rechargement automatique, puis un message clair.
+const PageLoader = {
+    RELOAD_FLAG: 'historique_rechargement',   // témoin : la page s'est déjà rechargée toute seule
+    _failed: false,
+    _shown: false,
+    _pendingMatchId: null,
 
-    // Init Firebase Auth UI
-    if (typeof FirebaseAuthUI !== 'undefined') {
-        FirebaseAuthUI.init();
+    /** Les scripts Firebase sont tous exécutés (ou en échec) à cet événement. */
+    sdkLoaded: new Promise(function(resolve) {
+        if (document.readyState === 'complete') resolve();
+        else document.addEventListener('DOMContentLoaded', resolve);
+    }),
+
+    async start() {
+        this._pendingMatchId = new URLSearchParams(window.location.search).get('match');
+        this.update();
+        document.getElementById('histLoadingRetry').addEventListener('click', function() { window.location.reload(); });
+        var self = this;
+        setTimeout(function() {
+            if (!self._failed && !self._shown) self._message('Chargement des matchs…', 'C\'est plus long que d\'habitude, encore un instant…');
+        }, 8000);
+
+        var onData = this.onData.bind(this);
+        var currentSeason = function() { return SeasonSelector.current; };
+        await MatchStore.readCache(currentSeason(), onData);
+
+        await this.sdkLoaded;
+        try {
+            await this._refresh(currentSeason, onData);
+            sessionStorage.removeItem(this.RELOAD_FLAG);
+        } catch (err) {
+            this._onFailure(err);
+        }
+        this._pendingMatchId = null;
+        if (window.location.search.indexOf('match=') !== -1) {
+            window.history.replaceState({}, '', window.location.pathname);
+        }
+    },
+
+    async _refresh(currentSeason, onData) {
+        if (!FirebaseSync.isConfigured()) {
+            var missing = new Error('Firebase non chargé');
+            missing.isAppCheck = true;
+            throw missing;
+        }
+        var t0 = performance.now(), tokenAt = null;
+        var seconds = function(ms) { return (ms / 1000).toFixed(1).replace('.', ',') + ' s'; };
+        MatchStore._token().then(function() { tokenAt = performance.now(); }, function() {});
+        var fromServer = function(changed) {
+            if (!HistoriqueData.fromServer && tokenAt) {
+                console.log('[Historique] jeton ' + seconds(tokenAt - t0) + ', données ' + seconds(performance.now() - tokenAt));
+            }
+            HistoriqueData.fromServer = true;
+            onData(changed);
+        };
+        try {
+            await MatchStore.refresh(currentSeason, fromServer);
+        } catch (err) {
+            // Sans jeton App Check, le SDK n'aurait pas plus de succès
+            if (err.isAppCheck || navigator.onLine === false) throw err;
+            console.warn('[Historique] Lecture rapide impossible, lecture complète :', err.message);
+            var results = await MatchStore._timeout(Promise.all([
+                FirebaseSync.getCompletedMatches(),
+                FirebaseSync.getRoster().catch(function() { return null; })
+            ]), 60000, 'Firestore');
+            MatchStore.useAll(results[0], results[1]);
+            fromServer(null);
+        }
+    },
+
+    /**
+     * Matchs de la saison choisie prêts : true. Sinon false, avec le ballon à l'écran,
+     * ou le message d'erreur si Firestore est injoignable. Jamais de page vide en attendant.
+     */
+    update() {
+        var ready = MatchStore.isReady(SeasonSelector.current)
+            // Firestore injoignable : on montre au moins les matchs gardés sur cet appareil
+            || (this._failed && SeasonSelector.getFilteredMatches().length > 0);
+        document.body.classList.toggle('hist-is-loading', !ready);
+        if (!ready && this._failed) this._showError();
+        return ready;
+    },
+
+    /**
+     * Nouveaux matchs en mémoire. changed : saisons concernées (ou 'roster'), null = toutes.
+     */
+    onData(changed) {
+        IpPlayerFlags.setRoster(MatchStore.roster() || Storage.getPlayers());
+        this._openPendingMatch();
+        var season = SeasonSelector.current;
+        var concerned = !this._shown || !changed || changed.has('roster')
+            || changed.has(season) || (season === 'ALL' && changed.size > 0);
+        if (concerned) this._render();
+    },
+
+    _render() {
+        if (!this.update()) return;
+        if (this._shown) MatchStatsView.keepSelection();
+        TabNav.resetViews();
+        TabNav.switchTo(TabNav.currentTab);
+        this._shown = true;
+        // Résumé de l'année : ouvert avec les données à jour, sauf si la personne est déjà en train de le lire
+        if (typeof RecapView !== 'undefined' && RecapView.isRequested() && !RecapView._story) RecapView.open();
+    },
+
+    _message(title, detail) {
+        document.querySelector('#histLoading .hist-loading-text').textContent = title;
+        document.querySelector('#histLoading .hist-loading-sub').textContent = detail;
+    },
+
+    /** Lien « voir les stats » d'un match (?match=…) : ouvre ce match dès que sa saison est là. */
+    _openPendingMatch() {
+        var id = this._pendingMatchId;
+        if (!id) return;
+        var match = HistoriqueData.getCompletedMatches().find(function(m) { return m.id === id; });
+        if (!match || !MatchStore.isReady(match.season || '2025-2026')) return;
+        this._pendingMatchId = null;
+        SeasonSelector.set(match.season || '2025-2026');
+        MatchStatsView._reopenId = id;
+        MatchStatsView._userPicked = true;
+        TabNav.currentTab = 'matchStats';
+        this._shown = false;
+    },
+
+    _onFailure(err) {
+        console.warn('[Historique] Firestore injoignable :', err.message);
+        // App Check bloqué : un rechargement suffit souvent. Une seule fois, jamais hors connexion,
+        // et seulement s'il n'y a rien à l'écran. Rien n'est effacé dans le navigateur
+        // (matchs en cours, grilles de passes…).
+        if (!this._shown && err.isAppCheck && navigator.onLine !== false && !sessionStorage.getItem(this.RELOAD_FLAG)) {
+            sessionStorage.setItem(this.RELOAD_FLAG, '1');
+            window.location.reload();
+            return;
+        }
+        this._failed = true;
+        if (!this._shown) this._render();
+    },
+
+    _showError() {
+        var offline = navigator.onLine === false;
+        document.documentElement.classList.remove('recap-mode');
+        document.getElementById('histLoading').classList.add('failed');
+        this._message('Impossible de charger les matchs', offline
+            ? 'Pas de connexion internet. La page se rechargera dès son retour.'
+            : 'Vérifie ta connexion, ou désactive le bloqueur de publicité pour ce site.');
+        document.getElementById('histLoadingRetry').hidden = false;
+        window.addEventListener('online', function() { window.location.reload(); });
+    }
+};
+
+/** Suivi anonymisé des actions (jamais avant Firebase : l'admin connecté doit être reconnu). */
+function trackAction(action, details) {
+    PageLoader.sdkLoaded.then(function() {
+        if (typeof AppAnalytics !== 'undefined') AppAnalytics.trackAction(action, details);
+    });
+}
+
+// ==================== INIT ====================
+// Script chargé en « defer » : le HTML est lu, on démarre sans attendre les scripts Firebase.
+(function() {
+    // Quelques minutes après une mise en ligne, le navigateur peut garder l'ancienne page HTML avec
+    // ce script neuf : on la recharge (une fois) pour avoir la page qui va avec.
+    if (typeof MatchStore === 'undefined') {
+        if (!sessionStorage.getItem(PageLoader.RELOAD_FLAG)) {
+            sessionStorage.setItem(PageLoader.RELOAD_FLAG, '1');
+            window.location.reload();
+        }
+        return;
     }
 
-    // Init modal distinctions
     DistinctionsModal.init();
     RankingTeamModal.init();
-
-    // Init season selector + tabs
     SeasonSelector.init();
-    SeasonSelector._updateFooter();
     TabNav.init();
 
-    // Résumé de l'année : afficher l'overlay (écran de chargement) IMMÉDIATEMENT
-    // pour ne jamais montrer l'historique « Stats matchs passés » en transition.
-    var recapWanted = (typeof RecapView !== 'undefined' && RecapView.isRequested());
-    if (recapWanted) RecapView.boot();
+    // Résumé de l'année : écran de chargement immédiat, pour ne jamais montrer l'historique en transition
+    if (typeof RecapView !== 'undefined' && RecapView.isRequested()) RecapView.boot();
 
-    // Rendu initial avec données locales (rapide)
-    TabNav.switchTo(TabNav.currentTab);
+    PageLoader.start();
 
-    // V29.64 : écran de chargement. Sans données locales (visiteurs), on garde la barre
-    // de chargement jusqu'à la réponse Firebase au lieu d'afficher « Aucun match enregistré ».
-    // Avec des données locales (appareil admin), affichage immédiat comme avant.
-    // Filet de sécurité : au bout de 20 s, on montre ce qu'on a (le rafraîchissement suit).
-    var hideLoader = function() { document.body.classList.remove('hist-is-loading'); };
-    var waitForFirebase = HistoriqueData.getCompletedMatches().length === 0
-        && typeof FirebaseSync !== 'undefined' && FirebaseSync.isConfigured();
-    var loaderTimer = null;
-    if (waitForFirebase) loaderTimer = setTimeout(hideLoader, 20000);
-    else hideLoader();
+    PageLoader.sdkLoaded.then(function() {
+        if (typeof AppAnalytics !== 'undefined') AppAnalytics.trackPageView('historique');
+        trackAction('tab_switch', { tab: TabNav.currentTab });
+        FirebaseAuthUI.init();
+        if (!FirebaseSync.isConfigured()) return;
 
-    // Charger les données Firebase en arrière-plan puis rafraîchir
-    const hasFirebaseData = await HistoriqueData.loadFromFirebase();
-    if (loaderTimer) clearTimeout(loaderTimer);
-    hideLoader();
-    if (hasFirebaseData) {
-        MatchStatsView._rendered = false;
-        YearStatsView._rendered = false;
-        SetsPlayedView._rendered = false;
-        RankingView._rendered = false;
-        ProgressionView._rendered = false;
-        StatsVisuellesView._container = null;
-        ImpactView._seasonIP = null;
-        ImpactView._oppIP = {};
-        TabNav.switchTo(TabNav.currentTab);
-    }
-
-    // Résumé de l'année (« Wrapped ») : ouvert si ?recap=1, une fois les données chargées
-    if (typeof RecapView !== 'undefined' && RecapView.isRequested()) {
-        RecapView.open();
-    }
-
-    // Migration one-shot : push toutes les données locales vers Firebase (première connexion)
-    if (typeof FirebaseSync !== 'undefined' && FirebaseSync.isConfigured()) {
         auth.onAuthStateChanged(async function(user) {
+            // Boutons réservés à l'admin
+            var startBtn = document.getElementById('emptyStateStartMatch');
+            if (startBtn) startBtn.style.display = FirebaseSync.isAdmin() ? '' : 'none';
+            if (user && MatchStatsView.currentMatch) {
+                MatchStatsView.setupDeleteButton(MatchStatsView.currentMatch);
+                MatchStatsView.setupDatePicker(MatchStatsView.currentMatch);
+            }
+
+            // Première connexion sur cet appareil : envoi des données locales vers Firebase
             if (user && !localStorage.getItem('firebase_migrated')) {
                 try {
                     await FirebaseSync.pushAll();
@@ -13645,13 +13794,8 @@ document.addEventListener('DOMContentLoaded', async function() {
                     console.warn('[Historique] Migration Firebase échouée :', err.message);
                 }
             }
-            // Afficher le bouton "Démarrer un match" uniquement si admin
-            var startBtn = document.getElementById('emptyStateStartMatch');
-            if (startBtn) {
-                startBtn.style.display = (typeof FirebaseSync !== 'undefined' && FirebaseSync.isAdmin()) ? '' : 'none';
-            }
         });
-    }
+    });
 
     // Event listeners pour le sélecteur de saison
     document.querySelectorAll('.season-btn').forEach(function(btn) {
@@ -13664,6 +13808,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     document.querySelectorAll('.main-tabs .tab-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
             TabNav.switchTo(btn.dataset.tab);
+            trackAction('tab_switch', { tab: btn.dataset.tab });
         });
     });
 
@@ -13845,32 +13990,4 @@ document.addEventListener('DOMContentLoaded', async function() {
             }
         });
     }
-
-    // Ouvrir automatiquement un match si passe en parametre URL
-    var params = new URLSearchParams(window.location.search);
-    var matchId = params.get('match');
-    if (matchId) {
-        // Chercher dans TOUS les matchs (pas filtré par saison)
-        var allMatches = HistoriqueData.getCompletedMatches();
-        var foundMatch = allMatches.find(function(m) { return m.id === matchId; });
-        if (foundMatch) {
-            // Basculer vers la saison du match trouvé
-            if (foundMatch.season && foundMatch.season !== SeasonSelector.current) {
-                SeasonSelector.current = foundMatch.season;
-                sessionStorage.setItem('historique_season', foundMatch.season);
-                SeasonSelector._updateButtons();
-                SeasonSelector._updateFooter();
-                MatchStatsView._rendered = false;
-            }
-            // Chercher l'index dans les matchs filtrés
-            var filtered = SeasonSelector.getFilteredMatches()
-                .slice().sort(function(a, b) { return (b.matchDate || b.timestamp || 0) - (a.matchDate || a.timestamp || 0); });
-            var index = filtered.findIndex(function(m) { return m.id === matchId; });
-            if (index >= 0) {
-                MatchStatsView.render();
-                MatchStatsView.selectMatch(index);
-            }
-        }
-        window.history.replaceState({}, '', window.location.pathname);
-    }
-});
+})();
