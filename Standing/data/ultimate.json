@@ -5,7 +5,7 @@
     "name": "Ultimate",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/1",
-    "lastUpdated": "2026-12-30T23:36:18",
+    "lastUpdated": "2026-12-31T02:05:10",
     "teamCount": 9,
     "matchesPlayed": 21,
     "matchesUpcoming": 51
@@ -73,6 +73,7 @@
       "dp": "+12",
       "coefPts": "1.04",
       "pts": 12,
+      "pen": 0,
       "formAller": [
         "D",
         "W",
@@ -109,6 +110,7 @@
       "dp": "+35",
       "coefPts": "1.11",
       "pts": 11,
+      "pen": 0,
       "formAller": [
         "W",
         "D",
@@ -145,6 +147,7 @@
       "dp": "+32",
       "coefPts": "1.10",
       "pts": 11,
+      "pen": 0,
       "formAller": [
         "D",
         "W",
@@ -168,6 +171,43 @@
     },
     {
       "rank": 4,
+      "team": "resc",
+      "mj": 5,
+      "g": 3,
+      "p": 2,
+      "setPlus": 9,
+      "setMinus": 9,
+      "ds": 0,
+      "coefSet": "1.00",
+      "ptsPlus": 343,
+      "ptsMinus": 399,
+      "dp": "-56",
+      "coefPts": "0.86",
+      "pts": 11,
+      "pen": 0,
+      "formAller": [
+        "W",
+        "L",
+        "W",
+        "W",
+        "L",
+        "P",
+        "D",
+        "P"
+      ],
+      "formRetour": [
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    {
+      "rank": 5,
       "team": "red",
       "mj": 6,
       "g": 2,
@@ -181,6 +221,7 @@
       "dp": "-3",
       "coefPts": "0.99",
       "pts": 11,
+      "pen": 0,
       "formAller": [
         "C",
         "W",
@@ -203,7 +244,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "team": "kiki",
       "mj": 4,
       "g": 3,
@@ -217,6 +258,7 @@
       "dp": "+76",
       "coefPts": "1.28",
       "pts": 10,
+      "pen": 0,
       "formAller": [
         "D",
         "L",
@@ -225,42 +267,6 @@
         "W",
         "P",
         "P",
-        "P"
-      ],
-      "formRetour": [
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ]
-    },
-    {
-      "rank": 6,
-      "team": "resc",
-      "mj": 5,
-      "g": 3,
-      "p": 2,
-      "setPlus": 9,
-      "setMinus": 9,
-      "ds": 0,
-      "coefSet": "1.00",
-      "ptsPlus": 343,
-      "ptsMinus": 399,
-      "dp": "-56",
-      "coefPts": "0.86",
-      "pts": 10,
-      "formAller": [
-        "W",
-        "L",
-        "W",
-        "W",
-        "L",
-        "P",
-        "D",
         "P"
       ],
       "formRetour": [
@@ -289,6 +295,7 @@
       "dp": "-39",
       "coefPts": "0.92",
       "pts": 9,
+      "pen": 0,
       "formAller": [
         "W",
         "L",
@@ -325,6 +332,7 @@
       "dp": "-48",
       "coefPts": "0.89",
       "pts": 7,
+      "pen": 0,
       "formAller": [
         "L",
         "L",
@@ -361,6 +369,7 @@
       "dp": "-9",
       "coefPts": "0.98",
       "pts": 7,
+      "pen": 0,
       "formAller": [
         "L",
         "W",
@@ -1609,9 +1618,9 @@
           4,
           7,
           10,
-          10
+          11
         ],
-        "rank": 6
+        "rank": 4
       },
       "red": {
         "points": [
@@ -1623,7 +1632,7 @@
           10,
           11
         ],
-        "rank": 4
+        "rank": 5
       },
       "kiki": {
         "points": [
@@ -1633,7 +1642,7 @@
           7,
           10
         ],
-        "rank": 5
+        "rank": 6
       },
       "marv": {
         "points": [

@@ -5,7 +5,7 @@
     "name": "Or 6x6",
     "format": "6x6",
     "url": "https://volley-fsgt94.fr/championnat/4",
-    "lastUpdated": "2026-12-30T23:37:22",
+    "lastUpdated": "2026-12-31T02:05:13",
     "teamCount": 11,
     "matchesPlayed": 28,
     "matchesUpcoming": 82
@@ -83,6 +83,7 @@
       "dp": "+185",
       "coefPts": "1.65",
       "pts": 18,
+      "pen": 0,
       "formAller": [
         "W",
         "W",
@@ -123,6 +124,7 @@
       "dp": "+68",
       "coefPts": "1.14",
       "pts": 17,
+      "pen": 0,
       "formAller": [
         "W",
         "W",
@@ -163,6 +165,7 @@
       "dp": "-18",
       "coefPts": "0.96",
       "pts": 13,
+      "pen": 0,
       "formAller": [
         "W",
         "W",
@@ -203,6 +206,7 @@
       "dp": "-50",
       "coefPts": "0.90",
       "pts": 12,
+      "pen": 0,
       "formAller": [
         "W",
         "C",
@@ -243,6 +247,7 @@
       "dp": "-45",
       "coefPts": "0.91",
       "pts": 12,
+      "pen": 0,
       "formAller": [
         "W",
         "L",
@@ -283,6 +288,7 @@
       "dp": "-9",
       "coefPts": "0.98",
       "pts": 11,
+      "pen": 0,
       "formAller": [
         "W",
         "L",
@@ -323,6 +329,7 @@
       "dp": "+34",
       "coefPts": "1.11",
       "pts": 10,
+      "pen": 0,
       "formAller": [
         "L",
         "W",
@@ -363,6 +370,7 @@
       "dp": "-17",
       "coefPts": "0.96",
       "pts": 10,
+      "pen": 0,
       "formAller": [
         "C",
         "C",
@@ -403,6 +411,7 @@
       "dp": "-52",
       "coefPts": "0.84",
       "pts": 6,
+      "pen": 0,
       "formAller": [
         "L",
         "L",
@@ -443,6 +452,7 @@
       "dp": "-26",
       "coefPts": "0.91",
       "pts": 6,
+      "pen": 0,
       "formAller": [
         "L",
         "L",
@@ -483,6 +493,7 @@
       "dp": "-70",
       "coefPts": "0.78",
       "pts": 4,
+      "pen": 0,
       "formAller": [
         "L",
         "D",
@@ -956,7 +967,8 @@
       "total": [
         75,
         0
-      ]
+      ],
+      "forfeitTeam": "raia"
     },
     {
       "date": "10/11/2026",
