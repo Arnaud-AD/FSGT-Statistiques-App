@@ -107,7 +107,8 @@ const Utils = {
     escapeHtml(text) {
         const div = document.createElement('div');
         div.textContent = text;
-        return div.innerHTML;
+        // Guillemets compris : le résultat sert aussi dans des attributs HTML
+        return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     },
 
     formatDate(timestamp) {
@@ -8098,7 +8099,7 @@ const RankingView = {
             var teamColor = getTeamColor(team.name);
             html += '<tr class="ranking-row" data-team="' + team.name.replace(/"/g, '&quot;') + '">';
             html += '<td>' + (idx + 1) + '</td>';
-            html += '<td class="ranking-team-name"><span class="ranking-team-badge" style="background:' + teamColor + '">' + team.name + '</span></td>';
+            html += '<td class="ranking-team-name"><span class="ranking-team-badge" style="background:' + teamColor + '">' + Utils.escapeHtml(team.name) + '</span></td>';
             html += '<td class="ranking-matchcount">' + team.matchCount + '</td>';
             html += '<td class="ranking-ip-cell">' + team.ipAll + '</td>';
             html += '<td class="ranking-ip-cell">' + team.ipStarters + '</td>';
@@ -8311,8 +8312,8 @@ const RankingView = {
             var teamColor = getTeamColor(p.teamName);
             var r = '<tr class="ranking-row ranking-player-row' + (p.ranked ? '' : ' ranking-row-lowvol') + '" data-player-name="' + p.name.replace(/"/g, '&quot;') + '" data-player-team="' + p.teamName.replace(/"/g, '&quot;') + '" data-player-role="' + p.role + '">';
             r += '<td>' + (p.ranked ? rank : '–') + '</td>';
-            r += '<td><span class="bilan-role-dot" style="background:' + p.roleColor + '"></span> ' + p.name + '</td>';
-            r += '<td class="ranking-matchcount"><span class="ranking-team-badge ranking-team-badge-sm" style="background:' + teamColor + '">' + p.teamName + '</span></td>';
+            r += '<td><span class="bilan-role-dot" style="background:' + p.roleColor + '"></span> ' + Utils.escapeHtml(p.name) + '</td>';
+            r += '<td class="ranking-matchcount"><span class="ranking-team-badge ranking-team-badge-sm" style="background:' + teamColor + '">' + Utils.escapeHtml(p.teamName) + '</span></td>';
             r += '<td class="ranking-ip-cell">' + p.val;
             if (isAxis) r += '<span class="ranking-axis-vol" title="' + p.vol + ' ' + axisDef.unit + '">' + p.vol + '</span>';
             r += '</td>';
@@ -8990,9 +8991,9 @@ const ProgressionView = {
         this._data.players.forEach(function(p) {
             var sel = self._selectedPlayers[p.name] !== false;
             var roleColor = BilanView.ROLE_COLORS[p.role] || '#999';
-            html += '<div class="prog-card ' + (sel ? 'selected' : 'dimmed') + '" data-player="' + p.name + '" style="--prog-player-color: ' + p.color + '">';
+            html += '<div class="prog-card ' + (sel ? 'selected' : 'dimmed') + '" data-player="' + Utils.escapeHtml(p.name) + '" style="--prog-player-color: ' + p.color + '">';
             html += '<div class="prog-card-header">';
-            html += '<span class="prog-card-name">' + p.name + '</span>';
+            html += '<span class="prog-card-name">' + Utils.escapeHtml(p.name) + '</span>';
             html += '<span class="prog-card-role" style="background:' + roleColor + '">' + p.role + '</span>';
             html += '</div>';
             html += '<div class="prog-card-ip" style="color:' + p.color + '">' + (p.lastIP || '—') + '</div>';
@@ -9003,7 +9004,7 @@ const ProgressionView = {
             var trend = self._computeTrend(played, self._radarIP(p.name));
             html += '<div class="prog-card-trend ' + trend.cls + '">' + trend.text + '</div>';
 
-            html += '<canvas class="prog-sparkline" data-player="' + p.name + '"></canvas>';
+            html += '<canvas class="prog-sparkline" data-player="' + Utils.escapeHtml(p.name) + '"></canvas>';
             html += '</div>';
         });
         html += '</div></div>';
@@ -9134,7 +9135,7 @@ const ProgressionView = {
             });
             if (cells.every(function(c) { return c === null; })) return;
 
-            html += '<tr><td><span class="prog-player-dot" style="background:' + p.color + '"></span><span class="prog-player-name">' + p.name + '</span></td>';
+            html += '<tr><td><span class="prog-player-dot" style="background:' + p.color + '"></span><span class="prog-player-name">' + Utils.escapeHtml(p.name) + '</span></td>';
             var prev = null;
             cells.forEach(function(c) {
                 if (c === null) { html += '<td class="prog-seasons-empty">—</td>'; return; }
@@ -9179,7 +9180,7 @@ const ProgressionView = {
             var diffR = Math.round(diff);
 
             html += '<tr>';
-            html += '<td><span class="prog-player-dot" style="background:' + p.color + '"></span><span class="prog-player-name">' + p.name + '</span></td>';
+            html += '<td><span class="prog-player-dot" style="background:' + p.color + '"></span><span class="prog-player-name">' + Utils.escapeHtml(p.name) + '</span></td>';
             html += '<td>' + avg.toFixed(metric.decimals) + (metric.unit || '') + '</td>';
             html += '<td>' + rolling.toFixed(metric.decimals) + (metric.unit || '') + '</td>';
             html += '<td class="' + (diffR >= 0 ? 'prog-diff-positive' : 'prog-diff-negative') + '">' + (diffR > 0 ? '+' : '') + diffR + '%</td>';
@@ -9224,7 +9225,7 @@ const ProgressionView = {
             var diff = avg1 !== 0 ? ((avg2 - avg1) / Math.abs(avg1) * 100) : 0;
 
             html += '<tr>';
-            html += '<td><span class="prog-player-dot" style="background:' + p.color + '"></span><span class="prog-player-name">' + p.name + '</span></td>';
+            html += '<td><span class="prog-player-dot" style="background:' + p.color + '"></span><span class="prog-player-name">' + Utils.escapeHtml(p.name) + '</span></td>';
             html += '<td>' + avg1.toFixed(metric.decimals) + (metric.unit || '') + '</td>';
             html += '<td>' + avg2.toFixed(metric.decimals) + (metric.unit || '') + '</td>';
             html += '<td class="' + (diff >= 0 ? 'prog-diff-positive' : 'prog-diff-negative') + '">' + (diff >= 0 ? '+' : '') + diff.toFixed(0) + '%</td>';
@@ -9580,7 +9581,7 @@ const ProgressionView = {
         var self = this;
         requestAnimationFrame(function() {
             self._data.players.forEach(function(p) {
-                var canvas = container.querySelector('canvas.prog-sparkline[data-player="' + p.name + '"]');
+                var canvas = container.querySelector('canvas.prog-sparkline[data-player="' + CSS.escape(p.name) + '"]');
                 if (!canvas) return;
                 var played = p.matchData.filter(function(d) { return d.played; });
                 var vals = played.map(function(d) { return d.ip || 0; });
@@ -10064,9 +10065,9 @@ const StatsVisuellesView = {
         html += '<div class="sv-player-chips">';
         players.forEach(function(p) {
             var active = self._selectedPlayers[p.name] !== false ? ' active' : '';
-            html += '<button class="sv-player-chip' + active + '" data-player="' + p.name + '" style="--sv-player-color:' + p.color + '">';
+            html += '<button class="sv-player-chip' + active + '" data-player="' + Utils.escapeHtml(p.name) + '" style="--sv-player-color:' + p.color + '">';
             html += '<span class="sv-role-dot" style="background:' + p.roleColor + '"></span>';
-            html += p.name;
+            html += Utils.escapeHtml(p.name);
             html += '</button>';
         });
         html += '</div></div>';
@@ -10116,7 +10117,7 @@ const StatsVisuellesView = {
             var label = 'vs ' + (m.opponent || '?');
             if (m.sets) label += ' (' + m.sets.length + ' sets)';
             var sel = (this._selectedMatch === m.id) ? ' selected' : '';
-            html += '<option value="' + m.id + '"' + sel + '>' + label + '</option>';
+            html += '<option value="' + Utils.escapeHtml(m.id) + '"' + sel + '>' + Utils.escapeHtml(label) + '</option>';
         }.bind(this));
         html += '</select></div>';
         return html;
