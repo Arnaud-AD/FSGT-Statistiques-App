@@ -27,8 +27,8 @@ var GINETTE_WEEKS = [
 
 // Entraînements : créneaux hebdomadaires (day : 0 = dimanche … 6 = samedi), entre `from` et `to`,
 // sauf les jours fériés (automatique) et les périodes `skip` (vacances…). `extra` = séances ponctuelles, `cancel` = séances annulées.
-var GYM_CERDAN = { name: 'Gymnase Cerdan', color: '#7b1fa2', maps: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x47e613454af30ed9:0xe97264987dbd9e4f' };
-var GYM_PALLUD = { name: 'Gymnase René Pallud', color: '#0d9488', maps: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x47e6120c43676183:0x6109b4620025da87' };
+var GYM_CERDAN = { name: 'Gymnase Cerdan', color: 'var(--gym-cerdan)', maps: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x47e613454af30ed9:0xe97264987dbd9e4f' };
+var GYM_PALLUD = { name: 'Gymnase René Pallud', color: 'var(--training-tx)', maps: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x47e6120c43676183:0x6109b4620025da87' };
 var TRAININGS = {
     weekly: [
         { day: 5, time: '20:00', end: '22:00', gym: GYM_CERDAN },                       // vendredi

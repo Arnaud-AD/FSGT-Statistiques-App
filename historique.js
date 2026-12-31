@@ -2101,7 +2101,7 @@ const PassAttackAnalyzer = {
         if (data.all.length === 0) return '';
 
         var html = '<div class="hist-section pa-section collapsed">';
-        html += '<div class="hist-section-title" style="color:#7c3aed">Relation Passe / Attaque</div>';
+        html += '<div class="hist-section-title" style="color:var(--tx-7c3aed)">Relation Passe / Attaque</div>';
         html += '<div id="pa-content-match">';
         html += this._renderContent(data, match, team, 'match');
         html += '</div>';
@@ -2121,7 +2121,7 @@ const PassAttackAnalyzer = {
         if (allSequences.length === 0) return '';
 
         var html = '<div class="hist-section pa-section collapsed">';
-        html += '<div class="hist-section-title" style="color:#7c3aed">Relation Passe / Attaque</div>';
+        html += '<div class="hist-section-title" style="color:var(--tx-7c3aed)">Relation Passe / Attaque</div>';
         html += '<div id="pa-content-year">';
         html += this._renderContent({ all: allSequences, bySet: null }, null, team, 'year');
         html += '</div>';
@@ -2409,7 +2409,7 @@ const PassAttackAnalyzer = {
         if (missing <= 0) return '';
         var pct = distTotal > 0 ? Math.round(missing / distTotal * 100) : 0;
         var html = '<tr class="pa-player-row pa-noattack-row" title="Passe faute ou rally termin\u00e9 avant l\u2019attaque">';
-        html += '<td><div class="player-cell" style="font-style:italic;color:var(--text-secondary,#6b7280)">Sans attaque</div></td>';
+        html += '<td><div class="player-cell" style="font-style:italic;color:var(--text-secondary)">Sans attaque</div></td>';
         html += '<td>' + missing + '</td>';
         html += '<td>' + pct + '%</td>';
         html += '<td>-</td><td>-</td><td>-</td><td>-</td>';
@@ -2994,8 +2994,8 @@ const PassAttackAnalyzer = {
         for (var g = 0; g <= 4; g++) {
             var gy = pT + cH - (g / 4) * cH;
             var gVal = Math.round(maxVal * g / 4);
-            html += '<line x1="' + pL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - pR) + '" y2="' + gy.toFixed(1) + '" stroke="#e2e8f0" stroke-width="1"/>';
-            html += '<text x="' + (pL - 4) + '" y="' + (gy + 3).toFixed(1) + '" font-size="9" fill="#94a3b8" text-anchor="end">' + gVal + '</text>';
+            html += '<line x1="' + pL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - pR) + '" y2="' + gy.toFixed(1) + '" stroke="var(--bd-e2e8f0)" stroke-width="1"/>';
+            html += '<text x="' + (pL - 4) + '" y="' + (gy + 3).toFixed(1) + '" font-size="9" fill="var(--tx-94a3b8)" text-anchor="end">' + gVal + '</text>';
         }
 
         // Axes X
@@ -3004,7 +3004,7 @@ const PassAttackAnalyzer = {
             var setObj = completedSets[i];
             var isLost = setObj && (setObj.finalHomeScore || 0) < (setObj.finalAwayScore || 0);
             var label = (i === 4) ? 'TB' : 'S' + (i + 1);
-            html += '<text x="' + x.toFixed(1) + '" y="' + (H - 5) + '" font-size="10" fill="' + (isLost ? '#ef4444' : '#64748b') + '" ' + (isLost ? 'font-weight="bold" ' : '') + 'text-anchor="middle">' + label + (isLost ? ' \u2716' : '') + '</text>';
+            html += '<text x="' + x.toFixed(1) + '" y="' + (H - 5) + '" font-size="10" fill="' + (isLost ? 'var(--tx-ef4444)' : 'var(--tx-64748b)') + '" ' + (isLost ? 'font-weight="bold" ' : '') + 'text-anchor="middle">' + label + (isLost ? ' \u2716' : '') + '</text>';
         }
 
         // Polylines par zone
@@ -4473,11 +4473,14 @@ const BilanView = {
     FAMILY_ORDER: ['Passeur', 'Ailier', 'Centre'],
     FAMILY_LABELS: { 'Passeur': 'Passeur', 'Ailier': 'Ailiers', 'Centre': 'Centre' },
 
-    ROLE_COLORS: {
-        'Passeur': '#8b5cf6',
-        'R4': '#3b82f6',
-        'Centre': '#ef4444',
-        'Pointu': '#22c55e'
+    // Mêmes teintes en mode sombre, un peu plus claires (Theme.color ; pour le CSS : --role-*)
+    get ROLE_COLORS() {
+        return {
+            'Passeur': Theme.color('#8b5cf6'),
+            'R4': Theme.color('#3b82f6'),
+            'Centre': Theme.color('#ef4444'),
+            'Pointu': Theme.color('#22c55e')
+        };
     },
 
     // Couleurs adverses : meme famille, teinte decalee (contraste fort)
@@ -4568,9 +4571,9 @@ const BilanView = {
         var html = '<div class="hist-section bilan-section collapsed">';
         html += '<div class="hist-section-title">Profils radar</div>';
         html += '<div class="bilan-h2h-header">';
-        html += '<span class="bilan-h2h-team" style="color:#0056D2">Jen et ses Saints</span>';
+        html += '<span class="bilan-h2h-team" style="color:var(--accent-blue-tx)">Jen et ses Saints</span>';
         html += '<span class="bilan-h2h-vs">vs</span>';
-        html += '<span class="bilan-h2h-team" style="color:#ea4335">' + Utils.escapeHtml(match.opponent || 'Adverse') + '</span>';
+        html += '<span class="bilan-h2h-team" style="color:var(--loss-tx)">' + Utils.escapeHtml(match.opponent || 'Adverse') + '</span>';
         html += '</div>';
         html += '<div class="bilan-compare-bar">';
         html += '<button class="bilan-compare-toggle" onclick="BilanView.toggleCompare(this)" title="Superposer l\'adversaire">';
@@ -6155,7 +6158,7 @@ const BilanView = {
         });
 
         // Meme couleur home/away (couleurs originales ROLE_COLORS)
-        var chartColor = roleColor;
+        var chartColor = Theme.color(roleColor);
 
         var html = '<div class="bilan-player-card">';
 
@@ -6175,10 +6178,10 @@ const BilanView = {
         var ringC = 2 * Math.PI * 16;
         var ipPct = Math.max(0, Math.min(100, ip || 0));
         html += '<span class="bilan-ip-ring" title="Indice de performance">';
-        html += '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#eceef1" stroke-width="3.5"/>';
-        html += '<circle cx="20" cy="20" r="16" fill="none" stroke="' + roleColor + '" stroke-width="3.5" stroke-linecap="round" ' +
+        html += '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--bd-eceef1)" stroke-width="3.5"/>';
+        html += '<circle cx="20" cy="20" r="16" fill="none" stroke="' + chartColor + '" stroke-width="3.5" stroke-linecap="round" ' +
             'stroke-dasharray="' + (ringC * ipPct / 100).toFixed(1) + ' ' + ringC.toFixed(1) + '" transform="rotate(-90 20 20)"/></svg>';
-        html += '<b class="bilan-ip" style="color:' + roleColor + '">' + ip + '</b></span>';
+        html += '<b class="bilan-ip" style="color:' + chartColor + '">' + ip + '</b></span>';
         html += '</div>';
 
         // SVG spider chart
@@ -6192,11 +6195,11 @@ const BilanView = {
                 var pt = self.polarToCartesian(cx, cy, maxR * scale, axis.angle);
                 return pt.x.toFixed(1) + ',' + pt.y.toFixed(1);
             }).join(' ');
-            gridSvg += '<polygon points="' + points + '" fill="none" stroke="#c4c8cd" stroke-opacity="0.75" stroke-width="' + (scale === 1 ? 1.1 : 0.8) + '"/>';
+            gridSvg += '<polygon points="' + points + '" fill="none" stroke="var(--chart-grid)" stroke-opacity="0.75" stroke-width="' + (scale === 1 ? 1.1 : 0.8) + '"/>';
         });
         axes.forEach(function(axis) {
             var pt = self.polarToCartesian(cx, cy, maxR, axis.angle);
-            gridSvg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + pt.x.toFixed(1) + '" y2="' + pt.y.toFixed(1) + '" stroke="#c4c8cd" stroke-opacity="0.6" stroke-width="0.7"/>';
+            gridSvg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + pt.x.toFixed(1) + '" y2="' + pt.y.toFixed(1) + '" stroke="var(--chart-grid)" stroke-opacity="0.6" stroke-width="0.7"/>';
         });
 
         // Dégradé radial couleur du poste (id unique par carte)
@@ -6262,7 +6265,7 @@ const BilanView = {
 
         // Points (cercles fins) uniquement sur les axes avec valeur
         dotPoints.forEach(function(pt) {
-            html += '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="1.9" fill="#fff" stroke="' + chartColor + '" stroke-width="1"/>';
+            html += '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="1.9" fill="var(--card)" stroke="' + chartColor + '" stroke-width="1"/>';
         });
 
         // --- Overlay adversaire (visible seulement quand toggle "comparer" actif) ---
@@ -6331,7 +6334,7 @@ const BilanView = {
 
             html += '<text x="' + pt.x.toFixed(1) + '" y="' + (pt.y + dy).toFixed(1) + '" ';
             html += 'text-anchor="' + anchor + '" font-size="8" font-weight="500" ';
-            html += 'font-family="Google Sans, Roboto, sans-serif" fill="' + ((axisScores[axis.key] || 0) > 0 ? '#5f6368' : '#bdc1c6') + '">';
+            html += 'font-family="Google Sans, Roboto, sans-serif" fill="' + ((axisScores[axis.key] || 0) > 0 ? 'var(--text-secondary)' : 'var(--text-faint)') + '">';
             html += axis.label + '</text>';
         });
 
@@ -7857,6 +7860,7 @@ const RankingView = {
         var vals = axes.map(function(a) { return scores[a.key] || 0; });
         if (!vals.some(function(v) { return v > 0; })) return '';
         var cx = 60, cy = 56, maxR = opts.compact ? 33 : 40;
+        color = Theme.color(color);
         var fontSize = opts.compact ? 10.5 : 7.5;
         var pc = function(r, ang) { return BilanView.polarToCartesian(cx, cy, r, ang); };
         var fmt = function(pt) { return pt.x.toFixed(1) + ',' + pt.y.toFixed(1); };
@@ -7888,21 +7892,21 @@ const RankingView = {
         svg += '<polygon points="' + poly + '" fill="' + color + '" fill-opacity="' + fillOp.toFixed(2) + '"/>';
         [1 / 3, 2 / 3, 1].forEach(function(sc) {
             svg += '<polygon points="' + axes.map(function(a) { return fmt(pc(maxR * sc, a.angle)); }).join(' ') +
-                '" fill="none" stroke="#a9aeb4" stroke-opacity="0.8" stroke-width="' + (sc === 1 ? 0.9 : 0.6) + '"/>';
+                '" fill="none" stroke="var(--chart-grid-strong)" stroke-opacity="0.8" stroke-width="' + (sc === 1 ? 0.9 : 0.6) + '"/>';
         });
         axes.forEach(function(a) {
             var pt = pc(maxR, a.angle);
-            svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + pt.x.toFixed(1) + '" y2="' + pt.y.toFixed(1) + '" stroke="#a9aeb4" stroke-opacity="0.7" stroke-width="0.5"/>';
+            svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + pt.x.toFixed(1) + '" y2="' + pt.y.toFixed(1) + '" stroke="var(--chart-grid-strong)" stroke-opacity="0.7" stroke-width="0.5"/>';
         });
         if (avg) {
             var avgPoly = axes.map(function(a) { return fmt(pc(rad(a.key, avg[a.key] || 0), a.angle)); }).join(' ');
-            svg += '<polygon points="' + avgPoly + '" fill="none" stroke="#80868b" stroke-width="0.9" stroke-dasharray="2.5,2"/>';
+            svg += '<polygon points="' + avgPoly + '" fill="none" stroke="var(--tx-80868b)" stroke-width="0.9" stroke-dasharray="2.5,2"/>';
         }
         svg += '<polygon points="' + poly + '" fill="none" stroke="' + color + '" stroke-width="1.4" stroke-linejoin="round"/>';
         axes.forEach(function(a, i) {
             if (vals[i] <= 0) return;
             var pt = pc(rad(a.key, vals[i]), a.angle);
-            svg += '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="1.8" fill="#fff" stroke="' + color + '" stroke-width="1"/>';
+            svg += '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="1.8" fill="var(--bg-primary)" stroke="' + color + '" stroke-width="1"/>';
         });
         // V29.94 : variante sans libellés, cadrée sur le radar (carte du match sur téléphone)
         var tightSvg = opts.compact
@@ -7916,7 +7920,7 @@ const RankingView = {
             var dy = opts.compact ? (sin < -0.7 ? -1.5 : (sin > 0.7 ? 9 : 4)) : (sin < -0.7 ? -1 : (sin > 0.7 ? 7 : 3));
             svg += '<text x="' + pt.x.toFixed(1) + '" y="' + (pt.y + dy).toFixed(1) + '" text-anchor="' + anchor +
                 '" font-size="' + fontSize + '" font-weight="500" font-family="Google Sans, Roboto, sans-serif" fill="' +
-                (vals[i] > 0 ? '#5f6368' : '#bdc1c6') + '">' + a.label + '</text>';
+                (vals[i] > 0 ? 'var(--text-secondary)' : 'var(--text-faint)') + '">' + a.label + '</text>';
         });
         svg += '</svg>';
 
@@ -8523,7 +8527,7 @@ const ProgressionView = {
             var playedMatches = pd.matchData.filter(function(d) { return d.played; });
             if (playedMatches.length === 0) return;
 
-            var color = self.PLAYER_COLORS[name] || self.DEFAULT_PALETTE[colorIdx % self.DEFAULT_PALETTE.length];
+            var color = Theme.color(self.PLAYER_COLORS[name] || self.DEFAULT_PALETTE[colorIdx % self.DEFAULT_PALETTE.length]);
             colorIdx++;
 
             var lastPlayed = playedMatches[playedMatches.length - 1];
@@ -8944,7 +8948,7 @@ const ProgressionView = {
         var segs = this._seasonSegments();
         if (segs.length < 2) return;
         ctx.save();
-        ctx.strokeStyle = '#c4c7cc';
+        ctx.strokeStyle = Theme.css('--chart-season');
         ctx.lineWidth = 1;
         ctx.setLineDash([2, 4]);
         var bounds = this._seasonBounds(xPos, left, right);
@@ -8958,7 +8962,7 @@ const ProgressionView = {
         ctx.setLineDash([]);
         // Libellés « 2024-25 » centrés sur chaque saison (seulement s'ils tiennent)
         ctx.font = '500 10px Roboto, sans-serif';
-        ctx.fillStyle = '#9aa0a6';
+        ctx.fillStyle = Theme.css('--text-muted');
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
         segs.forEach(function(seg, si) {
@@ -8974,9 +8978,9 @@ const ProgressionView = {
 
     _drawGrid(ctx, yPos, yMin, yMax, left, right, w, fmt) {
         ctx.save();
-        ctx.strokeStyle = '#eef0f2';
+        ctx.strokeStyle = Theme.css('--bd-eef0f2');
         ctx.lineWidth = 1;
-        ctx.fillStyle = '#9aa0a6';
+        ctx.fillStyle = Theme.css('--text-muted');
         ctx.font = '10px Roboto, sans-serif';
         ctx.textAlign = 'right';
         for (var gi = 0; gi <= 4; gi++) {
@@ -9023,7 +9027,7 @@ const ProgressionView = {
         pts.forEach(function(pt) {
             ctx.beginPath();
             ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
-            ctx.fillStyle = '#fff';
+            ctx.fillStyle = Theme.css('--bg-primary');
             ctx.fill();
             ctx.strokeStyle = color;
             ctx.lineWidth = 1.25;
@@ -9125,8 +9129,8 @@ const ProgressionView = {
             ];
         } else {
             series = [
-                { vals: this._data.teamData.map(function(d) { return d && d[metricKey] != null ? d[metricKey] * mul : null; }), color: '#0056D2', team: 'home', label: 'Jen' },
-                { vals: this._data.awayData.map(function(d) { return d && d[metricKey] != null ? d[metricKey] * mul : null; }), color: '#ea4335', team: 'away', label: 'Adversaire' }
+                { vals: this._data.teamData.map(function(d) { return d && d[metricKey] != null ? d[metricKey] * mul : null; }), color: Theme.color('#0056D2'), team: 'home', label: 'Jen' },
+                { vals: this._data.awayData.map(function(d) { return d && d[metricKey] != null ? d[metricKey] * mul : null; }), color: Theme.color('#ea4335'), team: 'away', label: 'Adversaire' }
             ];
         }
 
@@ -9156,7 +9160,7 @@ const ProgressionView = {
         this._drawSeasonDividers(ctx, xPos, pad.top, pad.top + chartH, pad.left, w - pad.right);
 
         // Labels adversaires en bas + pastille résultat
-        ctx.fillStyle = '#5f6368';
+        ctx.fillStyle = Theme.css('--text-secondary');
         ctx.font = labelFont;
         var spacing = numMatches > 1 ? chartW / (numMatches - 1) : chartW;
         // Inclinées : espacement perpendiculaire mini 11 px entre deux libellés affichés
@@ -9190,7 +9194,7 @@ const ProgressionView = {
                 ctx.arc(lx, dotY, 2.5, 0, Math.PI * 2);
                 ctx.fillStyle = res === 'win' ? '#34a853' : res === 'loss' ? '#ea4335' : '#f59e0b';
                 ctx.fill();
-                ctx.fillStyle = '#5f6368';
+                ctx.fillStyle = Theme.css('--text-secondary');
             }
         }
 
@@ -9876,7 +9880,7 @@ const StatsVisuellesView = {
                     if (!name || seen[name]) return;
                     seen[name] = true;
                     if (!playerMap[name]) {
-                        var color = (ProgressionView.PLAYER_COLORS && ProgressionView.PLAYER_COLORS[name]) || '#0056D2';
+                        var color = Theme.color((ProgressionView.PLAYER_COLORS && ProgressionView.PLAYER_COLORS[name]) || '#0056D2');
                         playerMap[name] = { name: name, role: '', roleColor: '#999', color: color };
                         roleCounts[name] = {};
                     }
@@ -10655,13 +10659,13 @@ const StatsVisuellesView = {
                     b.classList.toggle('active', isActive);
                     var color = self.RESULT_COLORS[b.dataset.result];
                     if (color) {
-                        b.style.background = isActive ? color : '#fff';
+                        b.style.background = isActive ? color : 'var(--bg-primary)';
                         b.style.borderColor = color;
                         b.style.color = isActive ? '#fff' : color;
                     } else {
-                        b.style.background = isActive ? 'var(--accent-blue)' : '#fff';
-                        b.style.borderColor = isActive ? 'var(--accent-blue)' : '#d1d5db';
-                        b.style.color = isActive ? '#fff' : '#6b7280';
+                        b.style.background = isActive ? 'var(--accent-blue)' : 'var(--bg-primary)';
+                        b.style.borderColor = isActive ? 'var(--accent-blue)' : 'var(--bd-d1d5db)';
+                        b.style.color = isActive ? '#fff' : 'var(--tx-6b7280)';
                     }
                 });
                 self._updateArrows();
@@ -10812,8 +10816,10 @@ const MatchStatsView = {
      * Si la personne n'a pas choisi de match, le plus récent s'ouvre comme à l'arrivée.
      */
     keepSelection() {
-        this._reopenId = this.currentMatch && this._userPicked ? this.currentMatch.id : null;
-        this._reopenSet = this.currentSetFilter;
+        if (this.currentMatch) {
+            this._reopenId = this._userPicked ? this.currentMatch.id : null;
+            this._reopenSet = this.currentSetFilter;
+        }
         this.selectedMatchIndex = null;
         this.currentMatch = null;
     },
@@ -11686,8 +11692,8 @@ const YearStatsView = {
         var html = '<div class="year-summary-card">';
         html += '<div class="year-summary-title">Bilan ' + SeasonSelector.getLabel() + '</div>';
         html += '<div class="year-summary-row"><span class="year-summary-big">' + matches.length + '</span> matchs &nbsp; ';
-        html += '<span style="color:var(--win-color);font-weight:600">' + wins + 'V</span>';
-        html += ' \u00b7 <span style="color:var(--loss-color);font-weight:600">' + losses + 'D</span>';
+        html += '<span style="color:var(--win-tx);font-weight:600">' + wins + 'V</span>';
+        html += ' \u00b7 <span style="color:var(--loss-tx);font-weight:600">' + losses + 'D</span>';
         if (draws > 0) html += ' \u00b7 <span style="color:var(--draw-color);font-weight:600">' + draws + 'N</span>';
         html += '</div>';
         html += '<div class="year-summary-row">Sets: <strong>' + setsWon + '-' + setsLost + '</strong></div>';
@@ -11705,7 +11711,7 @@ const YearStatsView = {
         var html = '<div class="hist-section bilan-section collapsed">';
         html += '<div class="hist-section-title">Profils radar</div>';
         html += '<div class="bilan-h2h-header">';
-        html += '<span class="bilan-h2h-team" style="color:#0056D2">Jen et ses Saints</span>';
+        html += '<span class="bilan-h2h-team" style="color:var(--accent-blue-tx)">Jen et ses Saints</span>';
         html += '</div>';
         html += '<div class="bilan-compare-bar">';
         html += '<button class="bilan-compare-toggle" onclick="BilanView.toggleCompareYear(this)" title="Comparer au meilleur au poste">';
@@ -11902,7 +11908,7 @@ const YearStatsView = {
 
         if (awayCardsBottom.length > 0) {
             html += '<div class="bilan-h2h-header">';
-            html += '<span class="bilan-h2h-team" style="color:#ea4335">Adversaire moyen</span>';
+            html += '<span class="bilan-h2h-team" style="color:var(--loss-tx)">Adversaire moyen</span>';
             html += '</div>';
             html += '<div class="bilan-compare-bar">';
             html += '<button class="bilan-compare-toggle" onclick="BilanView.toggleCompareYearAway(this)" title="Comparer au meilleur Jen au poste">';
@@ -12121,7 +12127,8 @@ const YearStatsView = {
         var botY = padTop + chartH;
 
         // Helper : interpolation couleur bleu (froid) → rouge (chaud) selon valeur normalisee [-1, +1]
-        // -1 (adversaire domine) = bleu #0056D2, 0 = gris #888, +1 (Jen domine) = rouge #ea4335
+        // -1 (adversaire domine) = bleu #0056D2 (plus clair en mode sombre), 0 = gris #888, +1 (Jen domine) = rouge #ea4335
+        var blue = Theme.isDark ? [66, 139, 250] : [0, 86, 210];
         function momentumColor(val, max) {
             var t = max > 0 ? val / max : 0; // [-1, +1]
             var r, g, b;
@@ -12133,9 +12140,9 @@ const YearStatsView = {
             } else {
                 // gris → bleu
                 var s = -t;
-                r = Math.round(136 - s * (136 - 0));
-                g = Math.round(136 - s * (136 - 86));
-                b = Math.round(136 + s * (210 - 136));
+                r = Math.round(136 + s * (blue[0] - 136));
+                g = Math.round(136 + s * (blue[1] - 136));
+                b = Math.round(136 + s * (blue[2] - 136));
             }
             return 'rgb(' + r + ',' + g + ',' + b + ')';
         }
@@ -12143,26 +12150,26 @@ const YearStatsView = {
         var html = '<svg class="momentum-chart" viewBox="0 0 ' + svgWidth + ' ' + svgHeight + '">';
 
         // Grilles legeres
-        html += '<line x1="' + padLeft + '" y1="' + topY + '" x2="' + (svgWidth - padRight) + '" y2="' + topY + '" stroke="#e8eaed" stroke-width="0.5"/>';
-        html += '<line x1="' + padLeft + '" y1="' + botY + '" x2="' + (svgWidth - padRight) + '" y2="' + botY + '" stroke="#e8eaed" stroke-width="0.5"/>';
+        html += '<line x1="' + padLeft + '" y1="' + topY + '" x2="' + (svgWidth - padRight) + '" y2="' + topY + '" stroke="var(--border-color)" stroke-width="0.5"/>';
+        html += '<line x1="' + padLeft + '" y1="' + botY + '" x2="' + (svgWidth - padRight) + '" y2="' + botY + '" stroke="var(--border-color)" stroke-width="0.5"/>';
 
         // Labels echelle
         var scaleLabel = scaleMax % 1 === 0 ? scaleMax.toFixed(0) : scaleMax.toFixed(1);
-        html += '<text x="' + (padLeft - 3) + '" y="' + (topY + 4) + '" text-anchor="end" font-size="8" fill="#5f6368">+' + scaleLabel + '</text>';
-        html += '<text x="' + (padLeft - 3) + '" y="' + (midY + 3) + '" text-anchor="end" font-size="8" fill="#5f6368">0</text>';
-        html += '<text x="' + (padLeft - 3) + '" y="' + (botY + 1) + '" text-anchor="end" font-size="8" fill="#5f6368">-' + scaleLabel + '</text>';
+        html += '<text x="' + (padLeft - 3) + '" y="' + (topY + 4) + '" text-anchor="end" font-size="8" fill="var(--text-secondary)">+' + scaleLabel + '</text>';
+        html += '<text x="' + (padLeft - 3) + '" y="' + (midY + 3) + '" text-anchor="end" font-size="8" fill="var(--text-secondary)">0</text>';
+        html += '<text x="' + (padLeft - 3) + '" y="' + (botY + 1) + '" text-anchor="end" font-size="8" fill="var(--text-secondary)">-' + scaleLabel + '</text>';
 
         // Ligne zero
-        html += '<line x1="' + padLeft + '" y1="' + midY + '" x2="' + (svgWidth - padRight) + '" y2="' + midY + '" stroke="#333" stroke-width="1"/>';
+        html += '<line x1="' + padLeft + '" y1="' + midY + '" x2="' + (svgWidth - padRight) + '" y2="' + midY + '" stroke="var(--chart-axis)" stroke-width="1"/>';
 
         // Separateurs tiers + labels abscisse
         var thirds = ['Début', 'Milieu', 'Fin'];
         for (var t = 0; t < 3; t++) {
             var thirdX = padLeft + ((t + 0.5) / 3) * chartW;
-            html += '<text x="' + thirdX.toFixed(1) + '" y="' + (botY + 9) + '" text-anchor="middle" font-size="7" fill="#5f6368">' + thirds[t] + '</text>';
+            html += '<text x="' + thirdX.toFixed(1) + '" y="' + (botY + 9) + '" text-anchor="middle" font-size="7" fill="var(--text-secondary)">' + thirds[t] + '</text>';
             if (t > 0) {
                 var sepX = padLeft + (t / 3) * chartW;
-                html += '<line x1="' + sepX.toFixed(1) + '" y1="' + topY + '" x2="' + sepX.toFixed(1) + '" y2="' + botY + '" stroke="#e8eaed" stroke-width="0.5" stroke-dasharray="3,3"/>';
+                html += '<line x1="' + sepX.toFixed(1) + '" y1="' + topY + '" x2="' + sepX.toFixed(1) + '" y2="' + botY + '" stroke="var(--border-color)" stroke-width="0.5" stroke-dasharray="3,3"/>';
             }
         }
 
@@ -12193,8 +12200,8 @@ const YearStatsView = {
         html += '<circle cx="' + lastX.toFixed(1) + '" cy="' + lastY.toFixed(1) + '" r="3" fill="' + momentumColor(lastSlope, maxSlope) + '"/>';
 
         // Labels Jen / Adversaires
-        html += '<text x="' + (svgWidth - padRight) + '" y="' + (topY + 4) + '" text-anchor="end" font-size="7" fill="#ea4335" opacity="0.6">Jen +</text>';
-        html += '<text x="' + (svgWidth - padRight) + '" y="' + (botY - 1) + '" text-anchor="end" font-size="7" fill="#0056D2" opacity="0.6">Adv +</text>';
+        html += '<text x="' + (svgWidth - padRight) + '" y="' + (topY + 4) + '" text-anchor="end" font-size="7" fill="var(--loss-tx)" opacity="0.6">Jen +</text>';
+        html += '<text x="' + (svgWidth - padRight) + '" y="' + (botY - 1) + '" text-anchor="end" font-size="7" fill="var(--accent-blue-tx)" opacity="0.6">Adv +</text>';
 
         html += '</svg>';
         return html;
@@ -13221,6 +13228,17 @@ const PageLoader = {
         if (typeof RecapView !== 'undefined' && RecapView.isRequested() && !RecapView._story) RecapView.open();
     },
 
+    /** Mode clair / sombre : les graphiques sont redessinés, sur le match et le set déjà affichés. */
+    onThemeChange() {
+        if (!this._shown) return;
+        // Les calculs gardés en mémoire contiennent des couleurs : un tableau neuf les fait refaire
+        if (HistoriqueData._cache) HistoriqueData._cache = HistoriqueData._cache.slice();
+        var picked = MatchStatsView._userPicked;
+        MatchStatsView._userPicked = true;
+        this._render();
+        MatchStatsView._userPicked = picked;
+    },
+
     _message(title, detail) {
         document.querySelector('#histLoading .hist-loading-text').textContent = title;
         document.querySelector('#histLoading .hist-loading-sub').textContent = detail;
@@ -13299,6 +13317,7 @@ function trackAction(action, details) {
     if (typeof RecapView !== 'undefined' && RecapView.isRequested()) RecapView.boot();
 
     PageLoader.start();
+    window.addEventListener('themechange', function() { PageLoader.onThemeChange(); });
 
     PageLoader.sdkLoaded.then(function() {
         if (typeof AppAnalytics !== 'undefined') AppAnalytics.trackPageView('historique');

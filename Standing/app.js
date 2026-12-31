@@ -1657,7 +1657,7 @@ function drawEvolutionChart() {
     const chartHeight = height - padding.top - padding.bottom;
 
     // Clear
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = Theme.css('--bg-primary');
     ctx.fillRect(0, 0, width, height);
 
     // Max values
@@ -1677,13 +1677,13 @@ function drawEvolutionChart() {
     for (let i = 0; i <= maxPoints; i += 3) { // 3 pts = une victoire
         const y = padding.top + chartHeight - (i / maxPoints) * chartHeight;
         ctx.beginPath();
-        ctx.strokeStyle = '#e8e8e8';
+        ctx.strokeStyle = Theme.css('--chart-line');
         ctx.lineWidth = 0.5;
         ctx.moveTo(padding.left, y);
         ctx.lineTo(width - padding.right, y);
         ctx.stroke();
 
-        ctx.fillStyle = '#333';
+        ctx.fillStyle = Theme.css('--chart-axis');
         ctx.font = '11px -apple-system, sans-serif';
         ctx.textAlign = 'right';
         ctx.fillText(i.toString(), padding.left - 10, y + 4);
@@ -1692,13 +1692,13 @@ function drawEvolutionChart() {
     for (let i = 0; i <= maxMatches; i++) {
         const x = padding.left + (i / maxMatches) * chartWidth;
         ctx.beginPath();
-        ctx.strokeStyle = '#e8e8e8';
+        ctx.strokeStyle = Theme.css('--chart-line');
         ctx.lineWidth = 0.5;
         ctx.moveTo(x, padding.top);
         ctx.lineTo(x, height - padding.bottom);
         ctx.stroke();
 
-        ctx.fillStyle = '#333';
+        ctx.fillStyle = Theme.css('--chart-axis');
         ctx.font = '11px -apple-system, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(i.toString(), x, height - padding.bottom + 20);
@@ -1706,7 +1706,7 @@ function drawEvolutionChart() {
 
     // Axes
     ctx.beginPath();
-    ctx.strokeStyle = '#000000';
+    ctx.strokeStyle = Theme.css('--chart-ink');
     ctx.lineWidth = 1.5;
     ctx.moveTo(padding.left, padding.top);
     ctx.lineTo(padding.left, height - padding.bottom);
@@ -1714,7 +1714,7 @@ function drawEvolutionChart() {
     ctx.stroke();
 
     // Axis labels
-    ctx.fillStyle = '#333';
+    ctx.fillStyle = Theme.css('--chart-axis');
     ctx.font = '12px -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Matchs jou\u00e9s', width / 2, height - 10);
@@ -1729,7 +1729,7 @@ function drawEvolutionChart() {
     for (const teamKey in teamsData) {
         const data = teamsData[teamKey];
         const team = DATA.teams[teamKey];
-        const color = team ? team.color : '#999999';
+        const color = Theme.color(team ? team.color : '#999999');
 
         ctx.beginPath();
         ctx.strokeStyle = color;
@@ -1754,7 +1754,7 @@ function drawEvolutionChart() {
             ctx.arc(x, y, 4, 0, Math.PI * 2);
             ctx.fill();
             ctx.beginPath();
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = Theme.css('--bg-primary');
             ctx.arc(x, y, 2, 0, Math.PI * 2);
             ctx.fill();
         });
@@ -1825,6 +1825,7 @@ function drawEvolutionChart() {
 }
 
 window.addEventListener('resize', drawEvolutionChart);
+window.addEventListener('themechange', drawEvolutionChart);
 
 // Desktop: click a team row to unfold / fold its full calendar
 document.addEventListener('click', function(e) {

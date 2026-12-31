@@ -110,6 +110,11 @@ const Storage = {
             console.error('Storage: cannot save match without id');
             return Promise.resolve(false);
         }
+        this._saveOnDevice(match);
+        return this.sendMatch(match);
+    },
+
+    _saveOnDevice(match) {
         match.updatedAt = Math.max(Date.now(), (match.updatedAt || 0) + 1);
         let matches = this.getAllMatches();
         const index = matches.findIndex(m => m.id === match.id);
@@ -152,7 +157,6 @@ const Storage = {
             }
         }
         this.setSync(match.id, { saved: match.updatedAt });
-        return this.sendMatch(match);
     },
 
     // ==================== ENVOI VERS FIRESTORE ====================
@@ -203,11 +207,16 @@ const Storage = {
 
     /**
      * Change la date d'un match. Seul ce champ est écrit dans Firestore : la page peut afficher une copie
-     * plus ancienne que lui. Un match pas encore envoyé part en entier, avec sa nouvelle date.
+     * plus ancienne que lui. Un match pas encore envoyé part en entier, avec sa nouvelle date
+     * et les mêmes contrôles qu'à l'ouverture (rien n'est écrasé sans accord).
      */
     async saveMatchDate(id, matchDate) {
         const unsent = this.getUnsentMatches().find(m => m.id === id);
-        if (unsent) return this.saveMatch({ ...unsent, matchDate });
+        if (unsent) {
+            this._saveOnDevice({ ...unsent, matchDate });
+            if (await FirebaseSync.pushUnsent()) location.reload();
+            return true;
+        }
         const matches = this.getAllMatches();
         const local = matches.find(m => m.id === id);
         if (local) {
