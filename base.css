@@ -5,10 +5,183 @@
 html { -webkit-text-size-adjust: 100%; -moz-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* iPhone : boutons et listes en noir au lieu du bleu système */
-button, select, input, textarea { color: #000; }
+button, select, input, textarea { color: var(--field-text, #000); }
 
 /* Même bleu pour les curseurs et les cases à cocher */
 input { accent-color: #0075ff; }
 
 /* Pas de surlignage gris au toucher */
 button, a, [onclick] { -webkit-tap-highlight-color: transparent; }
+
+/* ==================== COULEURS (mode clair, mode sombre) ====================
+   Toutes les pages prennent leurs couleurs ici. theme.js pose data-theme="dark" sur <html>.
+   Une couleur ajoutée quelque part = une ligne dans chaque liste. */
+:root {
+    color-scheme: light;
+
+    /* Fonds : la page est presque noire, ce qui est posé dessus est plus clair */
+    --bg-primary: #ffffff;  /* page */
+    --bg-header: #f8f9fa;  /* en-têtes de tableaux, boutons */
+    --bg-container: #f1f3f4;  /* blocs gris */
+    --card: #ffffff;  /* cartes, menus et fenêtres posés sur un bloc */
+    --border-color: #e8eaed;
+
+    /* Textes : du plus lisible au plus discret */
+    --text-primary: #202124;
+    --text-secondary: #5f6368;
+    --text-muted: #9aa0a6;
+    --text-faint: #bdc1c6;
+    --field-text: #000000;  /* boutons, listes et champs */
+    --on-ink: #ffffff;  /* texte posé sur --text-primary (bouton noir, blanc en sombre) */
+
+    /* Couleurs de fond avec du texte blanc, points et barres */
+    --accent-blue: #0056D2;
+    --accent-orange: #ff6b35;
+    --win-color: #34a853;
+    --loss-color: #ea4335;
+
+    /* Mêmes couleurs, en texte */
+    --accent-blue-tx: #0056D2;
+    --blue-tx: #1a73e8;
+    --accent-orange-tx: #ff6b35;
+    --win-tx: #34a853;
+    --loss-tx: #ea4335;
+    --draw-color-tx: #f9ab00;
+    --gold-tx: #f59e0b;
+    --ginette-tx: #8b5cf6;
+    --training-tx: #0d9488;
+    --forfeit: #202124;  /* rond « forfait » */
+    --gym-cerdan: #7b1fa2;
+    --cat-passe-tx: #7c3aed;
+    --rank-champion-tx: #1a73e8;
+    --rank-europa-tx: #fbbc04;
+    --postponed-color-tx: #fbbc04;
+
+    /* Graphiques */
+    --chart-grid: #c4c8cd;  /* grille des radars */
+    --chart-season: #c4c7cc;  /* séparations de saisons */
+    --chart-grid-strong: #a9aeb4;
+    --chart-axis: #333333;
+    --chart-line: #e8e8e8;
+    --chart-ink: #000000;
+
+    /* Autres fonds, nommés par leur couleur claire */
+    --bg-fffdf0: #fffdf0; --bg-fafbfc: #fafbfc; --bg-fffbeb: #fffbeb; --bg-fafafa: #fafafa; --bg-f9fafb: #f9fafb;
+    --bg-fff8f4: #fff8f4; --bg-fff9db: #fff9db; --bg-fff8e1: #fff8e1; --bg-f4f8fe: #f4f8fe; --bg-f0f7ff: #f0f7ff;
+    --bg-f5f5f5: #f5f5f5; --bg-fff0e6: #fff0e6; --bg-dcfce7: #dcfce7; --bg-fef3c7: #fef3c7; --bg-f2f2f2: #f2f2f2;
+    --bg-f0f2f5: #f0f2f5; --bg-e8f2ff: #e8f2ff; --bg-e8f5e9: #e8f5e9; --bg-eef0f3: #eef0f3; --bg-eef0f2: #eef0f2;
+    --bg-e3f2fd: #e3f2fd; --bg-e8f0fe: #e8f0fe; --bg-d1fae5: #d1fae5; --bg-fce7f3: #fce7f3; --bg-fce8e6: #fce8e6;
+    --bg-ede9fe: #ede9fe; --bg-e8eaed: #e8eaed; --bg-fee2e2: #fee2e2; --bg-dbeafe: #dbeafe; --bg-e8e8e8: #e8e8e8;
+    --bg-e5e8ec: #e5e8ec; --bg-e2e5e9: #e2e5e9; --bg-c8e6c9: #c8e6c9; --bg-dadce0: #dadce0; --bg-bbdefb: #bbdefb;
+    --bg-c3d4ef: #c3d4ef; --bg-9ca3af: #9ca3af; --bg-9e9e9e: #9e9e9e;
+
+    /* Autres textes, nommés par leur couleur claire */
+    --tx-fbbf24: #fbbf24; --tx-7dd3fc: #7dd3fc; --tx-c4b5fd: #c4b5fd; --tx-9ca3af: #9ca3af; --tx-94a3b8: #94a3b8;
+    --tx-10b981: #10b981; --tx-d48800: #d48800; --tx-d97706: #d97706; --tx-ea580c: #ea580c; --tx-ef4444: #ef4444;
+    --tx-16a34a: #16a34a; --tx-80868b: #80868b; --tx-8b5cf6: #8b5cf6; --tx-059669: #059669; --tx-d93025: #d93025;
+    --tx-dc2626: #dc2626; --tx-1a73e8: #1a73e8; --tx-64748b: #64748b; --tx-6b7280: #6b7280; --tx-2563eb: #2563eb;
+    --tx-7c3aed: #7c3aed; --tx-c5221f: #c5221f; --tx-666666: #666666; --tx-6d28d9: #6d28d9; --tx-606060: #606060;
+    --tx-137333: #137333; --tx-9d174d: #9d174d; --tx-991b1b: #991b1b; --tx-065f46: #065f46; --tx-78350f: #78350f;
+
+    /* Autres bordures, nommés par leur couleur claire */
+    --bd-ffffff: #ffffff; --bd-f3f4f5: #f3f4f5; --bd-f1f3f4: #f1f3f4; --bd-f0f0f0: #f0f0f0; --bd-eef0f2: #eef0f2;
+    --bd-eceef1: #eceef1; --bd-ececec: #ececec; --bd-e9ecef: #e9ecef; --bd-e2e8f0: #e2e8f0; --bd-e5e7eb: #e5e7eb;
+    --bd-fde68a: #fde68a; --bd-e0e0e0: #e0e0e0; --bd-dadce0: #dadce0; --bd-d1d5db: #d1d5db; --bd-c3d4ef: #c3d4ef;
+    --bd-d0d0d0: #d0d0d0;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg-primary: #15171a;
+    --bg-header: #1c1f23;
+    --bg-container: #212429;
+    --card: #2a2e34;
+    --border-color: #363a41;
+
+    --text-primary: #e6e8eb;
+    --text-secondary: #a5abb3;
+    --text-muted: #868d96;
+    --text-faint: #737a84;
+    --field-text: #e6e8eb;
+    --on-ink: #15171a;
+
+    --accent-blue: #1f6ce0;
+    --accent-orange: #f2652f;
+    --win-color: #34a853;
+    --loss-color: #e5483b;
+
+    --accent-blue-tx: #7fb0ff;
+    --blue-tx: #7fb0ff;
+    --accent-orange-tx: #ff8a5c;
+    --win-tx: #55be74;
+    --loss-tx: #ff7a6b;
+    --draw-color-tx: #f5b83d;
+    --gold-tx: #f5b03e;
+    --ginette-tx: #b095ff;
+    --training-tx: #35b8aa;
+    --forfeit: #555b64;
+    --gym-cerdan: #c888e4;
+    --cat-passe-tx: #ab8bff;
+    --rank-champion-tx: #7fb0ff;
+    --rank-europa-tx: #fbc432;
+    --postponed-color-tx: #fbc432;
+
+    --chart-grid: #59606a;
+    --chart-season: #59606a;
+    --chart-grid-strong: #6b727c;
+    --chart-axis: #9299a2;
+    --chart-line: #30343a;
+    --chart-ink: #8a919a;
+
+    --bg-fffdf0: #221f15; --bg-fafbfc: #191c1f; --bg-fffbeb: #2e2913; --bg-fafafa: #1a1c20; --bg-f9fafb: #1a1d20;
+    --bg-fff8f4: #3b291f; --bg-fff9db: #2c2817; --bg-fff8e1: #382d01; --bg-f4f8fe: #242e3e; --bg-f0f7ff: #202f40;
+    --bg-f5f5f5: #202226; --bg-fff0e6: #402715; --bg-dcfce7: #0e3721; --bg-fef3c7: #372d02; --bg-f2f2f2: #242629;
+    --bg-f0f2f5: #24262a; --bg-e8f2ff: #1d2f45; --bg-e8f5e9: #1d3420; --bg-eef0f3: #1e2125; --bg-eef0f2: #26292c;
+    --bg-e3f2fd: #143143; --bg-e8f0fe: #212e45; --bg-d1fae5: #063725; --bg-fce7f3: #412236; --bg-fce8e6: #432421;
+    --bg-ede9fe: #302847; --bg-e8eaed: #2d3033; --bg-fee2e2: #472022; --bg-dbeafe: #182e4b; --bg-e8e8e8: #2f3235;
+    --bg-e5e8ec: #282c31; --bg-e2e5e9: #323538; --bg-c8e6c9: #18361b; --bg-dadce0: #393c40; --bg-bbdefb: #0e3149;
+    --bg-c3d4ef: #1b2e4c; --bg-9ca3af: #5d646f; --bg-9e9e9e: #636363;
+
+    --tx-fbbf24: #f6c145; --tx-7dd3fc: #86d2f7; --tx-c4b5fd: #c4b6f7; --tx-9ca3af: #7e8084; --tx-94a3b8: #95a3b6;
+    --tx-10b981: #36b784; --tx-d48800: #cf8b2a; --tx-d97706: #d88030; --tx-ea580c: #f26f3a; --tx-ef4444: #fa635d;
+    --tx-16a34a: #3ba959; --tx-80868b: #7e8084; --tx-8b5cf6: #a080fe; --tx-059669: #40a77d; --tx-d93025: #fa6555;
+    --tx-dc2626: #fe6357; --tx-1a73e8: #4c95ff; --tx-64748b: #8998ae; --tx-6b7280: #8f96a3; --tx-2563eb: #5d92fe;
+    --tx-7c3aed: #a17fff; --tx-c5221f: #f6685a; --tx-666666: #909296; --tx-6d28d9: #a080fe; --tx-606060: #979a9d;
+    --tx-137333: #5aa569; --tx-9d174d: #e66e90; --tx-991b1b: #e77369; --tx-065f46: #61a289; --tx-78350f: #c98565;
+
+    --bd-ffffff: #2b2e32; --bd-f3f4f5: #2b2e32; --bd-f1f3f4: #2b2e32; --bd-f0f0f0: #2b2e32; --bd-eef0f2: #35383c;
+    --bd-eceef1: #35383c; --bd-ececec: #35383c; --bd-e9ecef: #35383c; --bd-e2e8f0: #45484c; --bd-e5e7eb: #45484c;
+    --bd-fde68a: #6e5c1e; --bd-e0e0e0: #45484c; --bd-dadce0: #45484c; --bd-d1d5db: #45484c; --bd-c3d4ef: #34496b;
+    --bd-d0d0d0: #45484c;
+}
+
+/* Bouton Clair / Sombre, à droite du titre (theme.js) */
+.theme-toggle {
+    display: flex;
+    flex-shrink: 0;
+    margin-left: auto;
+    padding: 2px;
+    background: var(--bg-primary);
+    border: 1px solid var(--bd-dadce0);
+    border-radius: 16px;
+}
+.theme-toggle button {
+    position: relative;
+    padding: 5px 11px;
+    font: 600 11px/1 'Google Sans', Roboto, sans-serif;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 0;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+.theme-toggle button::after { content: ''; position: absolute; inset: -9px 0; } /* zone de toucher plus haute */
+.theme-toggle button[aria-pressed="true"] { background: #1a73e8; color: #fff; }
+#firebase-auth-container:empty { display: none; }
+.theme-toggle button:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
+@media (max-width: 480px) { .theme-toggle button { padding: 6px 9px; } }
+
+/* Logos et étiquettes foncés : un liseré les détache du fond sombre */
+html[data-theme="dark"] :is(.team-logo, .ranking-team-badge, .division-badge) { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }

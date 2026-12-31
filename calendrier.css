@@ -1,13 +1,6 @@
 /* Calendrier de Jen et ses Saints : même visuel que le calendrier déplié du Classement (Standing/styles.css .team-calendar) */
 :root {
-    --bg-primary: #ffffff;
-    --bg-header: #f8f9fa;
-    --text-primary: #202124;
-    --text-secondary: #5f6368;
-    --border-color: #e8eaed;
     --blue: #1a73e8;
-    --win-color: #34a853;
-    --loss-color: #ea4335;
     --close-color: #fa7b17;
     --postponed-color: #fbbc04;
     --ginette: #8b5cf6;
@@ -48,7 +41,7 @@ body {
     border: 1px solid var(--border-color); cursor: pointer;
 }
 .cal-filter:hover { background: var(--bg-header); }
-.cal-filter.active { background: var(--text-primary); color: #fff; border-color: var(--text-primary); }
+.cal-filter.active { background: var(--text-primary); color: var(--on-ink); border-color: var(--text-primary); }
 
 /* Carte */
 .team-calendar { background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; }
@@ -80,9 +73,9 @@ body {
     grid-template-columns: 118px 16px minmax(0, 1fr) 46px 170px 64px;
     align-items: center; column-gap: 6px;
     height: 28px; padding: 0 10px; font-size: 12px;
-    border-bottom: 1px solid #f3f4f5;
+    border-bottom: 1px solid var(--bd-f3f4f5);
 }
-.cal-row:hover { background: #fafbfc; }
+.cal-row:hover { background: var(--bg-fafbfc); }
 .cal-date { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cal-day { color: var(--text-secondary); }
 .cal-time { margin-left: 4px; font-size: 10px; color: var(--text-secondary); }
@@ -92,7 +85,7 @@ body {
     text-align: center; font-size: 9px; font-weight: 600;
     color: var(--text-secondary); background: var(--bg-header); border: 1px solid var(--border-color);
 }
-.cal-venue.home { color: var(--blue); background: rgba(26, 115, 232, 0.08); border-color: rgba(26, 115, 232, 0.25); }
+.cal-venue.home { color: var(--blue-tx); background: rgba(26, 115, 232, 0.08); border-color: rgba(26, 115, 232, 0.25); }
 .cal-venue-cup, .cal-venue-training { border: none; background: none; font-size: 11px; line-height: 16px; }
 
 .cal-opp { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -103,29 +96,29 @@ body {
 }
 .team-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
 a.cal-place { text-decoration: none; }
-a.cal-place:hover { color: var(--training); text-decoration: underline; }
+a.cal-place:hover { color: var(--training-tx); text-decoration: underline; }
 .cal-place { font-size: 11px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal-tag {
     flex-shrink: 0; padding: 0 5px; border-radius: 8px; line-height: 14px;
     font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.2px;
 }
-.cal-tag-ginette { color: var(--ginette); background: rgba(139, 92, 246, 0.1); }
+.cal-tag-ginette { color: var(--ginette-tx); background: rgba(139, 92, 246, 0.1); }
 
 .cal-result { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 .cal-score { font-weight: 600; font-variant-numeric: tabular-nums; }
 .cal-score .separator { color: var(--text-secondary); margin: 0 2px; font-weight: 400; }
-.cal-score.winner { color: var(--win-color); }
+.cal-score.winner { color: var(--win-tx); }
 .cal-score.loser { color: var(--text-secondary); }
-.cal-score.forfeit-loser { color: var(--loss-color); }
-.cal-vs { color: #bdc1c6; padding-left: 17px; }
+.cal-score.forfeit-loser { color: var(--loss-tx); }
+.cal-vs { color: var(--text-faint); padding-left: 17px; }
 .cal-note { font-size: 11px; color: var(--text-secondary); }
 /* Entraînements et semaines de Ginette : le texte occupe aussi les colonnes résultat + sets */
 .cal-training .cal-opp, .cal-ginette-week .cal-opp { grid-column: 3 / 6; }
 .cal-training .cal-result, .cal-training .cal-sets,
 .cal-ginette-week .cal-result, .cal-ginette-week .cal-sets { display: none; }
 .cal-ginette-week .cal-opp .cal-note { margin-left: 4px; }
-.cal-ginette .status-played, .cal-ginette .status-upcoming { color: var(--ginette); }
-.cal-ginette.cal-match .team-logo { box-shadow: 0 0 0 1.5px #fff, 0 0 0 3px rgba(139, 92, 246, 0.55); }
+.cal-ginette .status-played, .cal-ginette .status-upcoming { color: var(--ginette-tx); }
+.cal-ginette.cal-match .team-logo { box-shadow: 0 0 0 1.5px var(--bg-primary), 0 0 0 3px rgba(139, 92, 246, 0.55); }
 
 .cal-sets { white-space: nowrap; overflow: hidden; }
 .cal-set { display: inline-block; margin-right: 4px; font-size: 11px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
@@ -133,11 +126,11 @@ a.cal-place:hover { color: var(--training); text-decoration: underline; }
 
 .cal-status { text-align: right; white-space: nowrap; }
 .cal-status span { font-size: 9px; font-weight: 600; text-transform: uppercase; }
-.status-played { color: var(--win-color); }
-.status-upcoming { color: var(--blue); }
-.status-postponed { color: var(--postponed-color); }
-.status-ginette { color: var(--ginette); }
-.status-training { color: var(--training); }
+.status-played { color: var(--win-tx); }
+.status-upcoming { color: var(--blue-tx); }
+.status-postponed { color: var(--postponed-color-tx); }
+.status-ginette { color: var(--ginette-tx); }
+.status-training { color: var(--training-tx); }
 
 /* Résultats (form discs) */
 .form-item { width: 14px; height: 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -147,15 +140,15 @@ a.cal-place:hover { color: var(--training); text-decoration: underline; }
 .form-loss::after { content: '✕'; color: #fff; font-size: 8px; font-weight: 600; }
 .form-close { background: var(--close-color); }
 .form-close::after { content: '~'; color: #fff; font-size: 12px; font-weight: 700; line-height: 1; margin-top: -2px; }
-.form-forfeit-win { background: #fff; border: 1.5px solid var(--win-color); }
-.form-forfeit-win::after { content: '✓'; color: var(--win-color); font-size: 8px; font-weight: 700; }
-.form-forfeit-loss { background: #202124; }
+.form-forfeit-win { background: var(--bg-primary); border: 1.5px solid var(--win-color); }
+.form-forfeit-win::after { content: '✓'; color: var(--win-tx); font-size: 8px; font-weight: 700; }
+.form-forfeit-loss { background: var(--forfeit); }
 .form-forfeit-loss::after { content: '✕'; color: #fff; font-size: 8px; font-weight: 600; }
 
 /* Types de lignes */
 .cal-ginette-week { background: rgba(139, 92, 246, 0.05); }
-.cal-ginette-week .team-name { color: var(--ginette); font-weight: 500; }
-.cal-training .team-name { color: var(--training); }
+.cal-ginette-week .team-name { color: var(--ginette-tx); font-weight: 500; }
+.cal-training .team-name { color: var(--training-tx); }
 .cal-past { opacity: 0.5; }
 .cal-postponed .team-name { color: var(--text-secondary); }
 .cal-next { background: rgba(26, 115, 232, 0.07); box-shadow: inset 3px 0 0 var(--blue); }
@@ -176,6 +169,9 @@ a.cal-place:hover { color: var(--training); text-decoration: underline; }
 /* Mobile : date, D/E, adversaire, résultat ; sets et statut masqués */
 @media (max-width: 640px) {
     body { padding: 14px 10px; }
+    .header { gap: 10px; }
+    .header-team { display: none; }
+    .header-subtitle::first-letter { text-transform: uppercase; }
     .cal-row { grid-template-columns: 78px 16px minmax(0, 1fr) auto; height: 34px; padding: 0 8px; }
     .cal-sets, .cal-status { display: none; }
     .cal-training .cal-opp, .cal-ginette-week .cal-opp { grid-column: 3 / 5; }

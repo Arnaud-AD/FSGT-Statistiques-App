@@ -490,7 +490,7 @@ const FirebaseAuthUI = {
             const safePhotoURL = photoURL && /^https:\/\//.test(photoURL) ? photoURL : '';
             const avatarImg = safePhotoURL
                 ? `<img src="${safePhotoURL}" alt="" class="firebase-auth-avatar" referrerpolicy="no-referrer">`
-                : `<div class="firebase-auth-avatar" style="display:flex;align-items:center;justify-content:center;background:#e8eaed;font-size:13px;font-weight:500;color:#5f6368;">${initial}</div>`;
+                : `<div class="firebase-auth-avatar" style="display:flex;align-items:center;justify-content:center;background:var(--bg-e8eaed);font-size:13px;font-weight:500;color:var(--text-secondary);">${initial}</div>`;
             container.innerHTML = `
                 <div class="firebase-auth-bar">
                     <button class="firebase-auth-btn firebase-auth-signout" id="firebase-signout-btn">
@@ -563,7 +563,7 @@ window.SyncToast = {
                 font-family: 'Roboto', 'Google Sans', sans-serif;
             }
             .sync-toast {
-                background: #fef3c7; color: #78350f;
+                background: var(--bg-fef3c7); color: var(--tx-78350f);
                 border-left: 4px solid #d97706;
                 padding: 12px 16px; border-radius: 6px;
                 box-shadow: 0 4px 12px rgba(0,0,0,0.15);
@@ -573,7 +573,7 @@ window.SyncToast = {
                 pointer-events: auto; cursor: pointer;
             }
             .sync-toast.visible { opacity: 1; transform: translateX(0); }
-            .sync-toast.error { background: #fee2e2; color: #991b1b; border-left-color: #dc2626; }
+            .sync-toast.error { background: var(--bg-fee2e2); color: var(--tx-991b1b); border-left-color: #dc2626; }
         `;
         document.head.appendChild(style);
         this._styleInjected = true;

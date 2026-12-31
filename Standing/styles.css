@@ -1,18 +1,11 @@
         :root {
-            --bg-primary: #ffffff;
-            --bg-header: #f8f9fa;
-            --text-primary: #202124;
-            --text-secondary: #5f6368;
-            --border-color: #e8eaed;
             --rank-champion: #1a73e8;
             --rank-europe: #34a853;
             --rank-europa: #fbbc04;
             --ginette-principale: #34a853;
             --ginette-consolante: #1a73e8;
             --ginette-elimine: #ea4335;
-            --win-color: #34a853;
             --draw-color: #9aa0a6;
-            --loss-color: #ea4335;
             --close-color: #fa7b17;
         }
 
@@ -241,7 +234,7 @@
         }
 
         tbody tr:hover {
-            background: #f8f9fa;
+            background: var(--bg-header);
         }
 
         tbody tr:last-child td {
@@ -398,13 +391,13 @@
 
         /* Forfait gagné : rond blanc cerclé de vert, coche verte */
         .form-forfeit-win {
-            background: #fff;
+            background: var(--bg-primary);
             border: 1.5px solid var(--win-color);
             box-sizing: border-box;
         }
         .form-forfeit-win::after {
             content: '✓';
-            color: var(--win-color);
+            color: var(--win-tx);
             font-size: 10px;
             font-weight: 700;
         }
@@ -412,7 +405,7 @@
 
         /* Forfait perdu : comme une défaite, en noir */
         .form-forfeit-loss {
-            background: #202124;
+            background: var(--forfeit);
         }
         .form-forfeit-loss::after {
             content: '✕';
@@ -423,12 +416,12 @@
         .form-item-sm.form-forfeit-loss::after { font-size: 8px; }
 
         .form-pending {
-            background: #e8e8e8;
-            border: 1.5px solid #d0d0d0;
+            background: var(--bg-e8e8e8);
+            border: 1.5px solid var(--bd-d0d0d0);
         }
 
         .form-postponed {
-            background: #fff8e1;
+            background: var(--bg-fff8e1);
             border: 1.5px solid #ffe082;
         }
 
@@ -498,7 +491,7 @@
         }
 
         .section-header:hover {
-            background: #eef0f2;
+            background: var(--bg-eef0f2);
         }
 
         .section-header .section-title {
@@ -554,7 +547,7 @@
             display: flex;
             align-items: center;
             transition: background 0.15s ease;
-            border-bottom: 1px solid #f0f0f0;
+            border-bottom: 1px solid var(--bd-f0f0f0);
         }
 
         .match-card:last-child {
@@ -562,7 +555,7 @@
         }
 
         .match-card:hover {
-            background: #fafbfc;
+            background: var(--bg-fafbfc);
         }
 
         .match-date {
@@ -616,7 +609,7 @@
         }
 
         .match-score .winner {
-            color: var(--win-color);
+            color: var(--win-tx);
         }
 
         .match-score .loser {
@@ -629,21 +622,21 @@
         }
 
         .status-played {
-            color: var(--win-color);
+            color: var(--win-tx);
             font-size: 10px;
             font-weight: 600;
             text-transform: uppercase;
         }
 
         .status-upcoming {
-            color: var(--rank-champion);
+            color: var(--rank-champion-tx);
             font-size: 10px;
             font-weight: 600;
             text-transform: uppercase;
         }
 
         .status-postponed {
-            color: var(--rank-europa);
+            color: var(--rank-europa-tx);
             font-size: 10px;
             font-weight: 600;
             text-transform: uppercase;
@@ -656,7 +649,7 @@
         }
 
         .match-card.expanded {
-            background: #f4f8fe;
+            background: var(--bg-f4f8fe);
             border-bottom-color: transparent;
         }
 
@@ -678,9 +671,9 @@
 
         .match-detail {
             display: none;
-            background: #f4f8fe;
+            background: var(--bg-f4f8fe);
             padding: 2px 20px 14px;
-            border-bottom: 1px solid #f0f0f0;
+            border-bottom: 1px solid var(--bd-f0f0f0);
         }
 
         .match-detail.open {
@@ -719,7 +712,7 @@
         }
 
         .sets-table tbody tr + tr {
-            border-top: 1px solid #f0f0f0;
+            border-top: 1px solid var(--bd-f0f0f0);
         }
 
         .sets-table tbody th {
@@ -738,7 +731,7 @@
         }
 
         .sets-table td.set-won {
-            color: var(--win-color);
+            color: var(--win-tx);
             font-weight: 600;
         }
 
@@ -757,20 +750,20 @@
 
         /* Postponed match - subtle yellow tint */
         .match-card-postponed {
-            background: #fffdf0 !important;
+            background: var(--bg-fffdf0) !important;
         }
 
         .match-card-postponed:hover {
-            background: #fff9db !important;
+            background: var(--bg-fff9db) !important;
         }
 
         /* Alternating semaine backgrounds */
         .match-card-sem-even {
-            background: #eef0f3;
+            background: var(--bg-eef0f3);
         }
 
         .match-card-sem-even:hover {
-            background: #e5e8ec;
+            background: var(--bg-e5e8ec);
         }
 
         /* Power Ranking Tab */
@@ -843,13 +836,13 @@
         .bar-rank-8 { background: linear-gradient(135deg, #ff9800, #ff5722); }
         .bar-rank-9 { background: linear-gradient(135deg, #ff5722, #f44336); }
         .bar-rank-10 { background: linear-gradient(135deg, #f44336, #d32f2f); }
-        .bar-rank-rest { background: linear-gradient(135deg, #9e9e9e, #757575); }
+        .bar-rank-rest { background: linear-gradient(135deg, var(--bg-9e9e9e), #757575); }
 
         /* Sub-tabs */
         .sub-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
         .sub-tab { padding: 8px 20px; border-radius: 20px; font-size: 13px; font-weight: 500; color: var(--text-secondary); cursor: pointer; border: 1px solid var(--border-color); background: var(--bg-primary); transition: all 0.2s; }
         .sub-tab:hover { background: var(--bg-header); }
-        .sub-tab.active { background: var(--text-primary); color: white; border-color: var(--text-primary); }
+        .sub-tab.active { background: var(--text-primary); color: var(--on-ink); border-color: var(--text-primary); }
         .sub-tab-content { display: none; animation: fadeIn 0.3s ease; }
         .sub-tab-content.active { display: block; }
         .classement-sub-tab-content { display: none; animation: fadeIn 0.3s ease; }
@@ -873,8 +866,8 @@
             font-weight: 500;
         }
 
-        .diff-easy { background: rgba(34, 197, 94, 0.1); color: #16a34a; }
-        .diff-hard { background: rgba(249, 115, 22, 0.1); color: #ea580c; }
+        .diff-easy { background: rgba(34, 197, 94, 0.1); color: var(--tx-16a34a); }
+        .diff-hard { background: rgba(249, 115, 22, 0.1); color: var(--tx-ea580c); }
 
         .elo-movement {
             display: inline-flex;
@@ -887,12 +880,12 @@
         }
 
         .elo-up {
-            color: #16a34a;
+            color: var(--tx-16a34a);
             background: rgba(34, 197, 94, 0.1);
         }
 
         .elo-down {
-            color: #ea580c;
+            color: var(--tx-ea580c);
             background: rgba(249, 115, 22, 0.1);
         }
 
@@ -1039,7 +1032,7 @@
             display: inline-block;
             font-size: 10px;
             font-weight: 600;
-            color: #ea580c;
+            color: var(--tx-ea580c);
             background: rgba(249, 115, 22, 0.1);
             padding: 1px 8px;
             border-radius: 10px;
@@ -1054,7 +1047,7 @@
             display: inline-block;
             font-size: 10px;
             font-weight: 600;
-            color: #d97706;
+            color: var(--tx-d97706);
             background: rgba(245, 158, 11, 0.12);
             padding: 1px 8px;
             border-radius: 10px;
@@ -1615,7 +1608,7 @@
 
         @media (min-width: 761px) {
             .standings-table .standings-row { cursor: pointer; }
-            .standings-table .standings-row:hover td { background: #fafbfc; }
+            .standings-table .standings-row:hover td { background: var(--bg-fafbfc); }
             .standings-table .standings-row.cal-open td {
                 background: var(--bg-header);
                 border-bottom-color: transparent;
@@ -1657,10 +1650,10 @@
                 height: 26px;
                 padding: 0 10px;
                 font-size: 12px;
-                border-bottom: 1px solid #f3f4f5;
+                border-bottom: 1px solid var(--bd-f3f4f5);
             }
             .cal-col .cal-row:last-child { border-bottom: none; }
-            .cal-row:hover { background: #fafbfc; }
+            .cal-row:hover { background: var(--bg-fafbfc); }
 
             .cal-date { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text-primary); }
             .cal-day { color: var(--text-secondary); text-transform: capitalize; }
@@ -1679,7 +1672,7 @@
                 border: 1px solid var(--border-color);
             }
             .cal-venue.home {
-                color: var(--rank-champion);
+                color: var(--rank-champion-tx);
                 background: rgba(26, 115, 232, 0.08);
                 border-color: rgba(26, 115, 232, 0.25);
             }
@@ -1694,11 +1687,11 @@
             .cal-result .form-item { flex-shrink: 0; margin: 0; }
             .cal-score { font-weight: 600; font-variant-numeric: tabular-nums; }
             .cal-score .separator { color: var(--text-secondary); margin: 0 2px; font-weight: 400; }
-            .cal-score.winner { color: var(--win-color); }
+            .cal-score.winner { color: var(--win-tx); }
             .cal-score.loser { color: var(--text-secondary); }
             .cal-score.cal-forfeit { font-size: 12px; letter-spacing: 0.2px; }
-            .cal-score.forfeit-loser { color: var(--loss-color); }
-            .cal-vs { color: #bdc1c6; padding-left: 17px; }
+            .cal-score.forfeit-loser { color: var(--loss-tx); }
+            .cal-vs { color: var(--text-faint); padding-left: 17px; }
 
             .cal-sets { white-space: nowrap; overflow: hidden; }
             .cal-set {
@@ -1736,7 +1729,7 @@
             border-radius: 8px;
             font-size: 10px;
             font-weight: 600;
-            color: #ea580c;
+            color: var(--tx-ea580c);
             background: rgba(249, 115, 22, 0.1);
         }
 
