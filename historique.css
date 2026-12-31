@@ -3770,6 +3770,7 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         column-gap: 28px;
         align-items: start;
+        align-content: start; /* écran haut : les blocs restent serrés, le vide va en bas */
     }
     #content-yearStats > * {
         grid-column: 1 / -1;

@@ -71,6 +71,10 @@
             object-fit: contain;
         }
 
+        /* Le logo a un fond blanc : en sombre, il est posé sur une pastille ronde */
+        html[data-theme="dark"] .logo { background: #fff; border-radius: 50%; overflow: hidden; }
+        html[data-theme="dark"] .logo img { width: 76%; height: 76%; }
+
         .header-title {
             font-family: 'Google Sans', sans-serif;
             font-size: 22px;
@@ -1569,6 +1573,14 @@
                 margin: 0;
             }
 
+            /* Matchs de Ginette : à la ligne sous le premier, pas sous « Matchs » */
+            .detail-matches { display: flex; flex-wrap: wrap; flex: 1; gap: 4px 14px; }
+
+            /* Ronds du détail : assez grands pour que la coche tienne dedans */
+            .detail-line .form-item { width: 12px; height: 12px; }
+            .detail-line .form-item::after { font-size: 8px; line-height: 1; }
+            .detail-line .form-close::after { font-size: 10px; margin-top: 0; }
+
 
             .mobile-tabs .tab {
                 padding: 6px 10px;
@@ -1593,7 +1605,7 @@
         .ginette-zone-elimine .rank-indicator { background: var(--ginette-elimine); }
         .ginette-standings tr.ginette-zone-break td { border-top: 2px solid var(--text-secondary); }
         .ginette-standings .team-cell .division-badge { flex-shrink: 0; }
-        .ginette-standings .detail-stat .form-item { display: inline-block; vertical-align: middle; margin-right: 4px; }
+        .ginette-standings .detail-stat .form-item { display: inline-flex; vertical-align: middle; margin-right: 3px; }
         .ginette-standings-note {
             margin: 8px 0 12px;
             font-size: 12px;
