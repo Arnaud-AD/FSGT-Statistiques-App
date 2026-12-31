@@ -26,12 +26,14 @@
             background: var(--bg-primary);
             color: var(--text-primary);
             min-height: 100vh;
+            min-height: 100dvh;
             overflow-x: hidden;
         }
 
         /* Layout wrapper */
         .layout-wrapper {
             min-height: 100vh;
+            min-height: 100dvh;
         }
 
         /* Mode classique (sans vidéo) : app centrée 600px */
@@ -183,6 +185,7 @@
             display: flex;
             flex-direction: column;
             min-height: 100vh;
+            min-height: 100dvh;
         }
 
         /* Header Score */
@@ -482,15 +485,6 @@
         .phase-indicator .highlight {
             color: var(--accent-blue);
             font-weight: 600;
-        }
-
-        .phase-indicator .role-dot {
-            display: inline-block;
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            margin-right: 2px;
-            vertical-align: middle;
         }
 
         .phase-indicator .phase-player-badge {
@@ -842,13 +836,6 @@
             background: #ff1493;
         }
 
-        /* Trajectory arrow */
-        .trajectory-line {
-            position: absolute;
-            pointer-events: none;
-            z-index: 5;
-        }
-
         /* Tags container */
         .tags-container {
             margin-bottom: 8px;
@@ -973,16 +960,6 @@
             color: white;
         }
 
-        .action-tag.bloc-direct {
-            border-color: #8b5cf6;
-            color: #8b5cf6;
-        }
-
-        .action-tag.bloc-direct:hover {
-            background: #8b5cf6;
-            color: white;
-        }
-
         .action-tag.faute {
             border-color: var(--loss-color);
             color: var(--loss-color);
@@ -1080,122 +1057,9 @@
             color: white;
         }
 
-        /* Result tags (legacy) */
-        .result-tag {
-            padding: 10px 16px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .result-tag.point {
-            background: #d1fae5;
-            color: #059669;
-            border: 2px solid #059669;
-        }
-
-        .result-tag.point:hover {
-            background: #059669;
-            color: white;
-        }
-
-        .result-tag.defended {
-            background: #fef3c7;
-            color: #d97706;
-            border: 2px solid #d97706;
-        }
-
-        .result-tag.defended:hover {
-            background: #d97706;
-            color: white;
-        }
-
-        .result-tag.blocked {
-            background: #fee2e2;
-            color: #dc2626;
-            border: 2px solid #dc2626;
-        }
-
-        .result-tag.blocked:hover {
-            background: #dc2626;
-            color: white;
-        }
-
         /* Hidden */
         .hidden {
             display: none !important;
-        }
-
-        /* Control bar */
-        .control-bar {
-            display: flex;
-            gap: 8px;
-            padding: 6px 12px;
-            justify-content: space-between;
-        }
-
-        .control-bar-left {
-            display: flex;
-            gap: 8px;
-        }
-
-        .control-bar-right {
-            display: flex;
-            gap: 8px;
-        }
-
-        .control-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            padding: 6px 10px;
-            border-radius: 6px;
-            font-size: 11px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s;
-            border: none;
-            opacity: 0.7;
-        }
-
-        .control-btn:hover {
-            opacity: 1;
-        }
-
-        .control-btn.substitute {
-            background: #dbeafe;
-            color: #1d4ed8;
-        }
-
-        .control-btn.substitute:hover {
-            background: #1d4ed8;
-            color: white;
-        }
-
-        .control-btn.cancel {
-            background: #fee2e2;
-            color: #dc2626;
-        }
-
-        .control-btn.cancel:hover {
-            background: #dc2626;
-            color: white;
-        }
-
-        .control-btn.undo {
-            background: #e5e7eb;
-            color: #374151;
-        }
-
-        .control-btn.undo:hover {
-            background: #374151;
-            color: white;
         }
 
         /* Modal de changement */
@@ -1313,12 +1177,6 @@
             box-shadow: 0 0 0 2px #fbbf24;
         }
 
-        .sub-court-slot.drag-over {
-            border-color: white;
-            background: rgba(255,255,255,0.4);
-            transform: scale(1.05);
-        }
-
         .sub-court-slot .slot-role {
             font-size: 9px;
             font-weight: 600;
@@ -1375,11 +1233,6 @@
             border-color: #16a34a;
             background: #dcfce7;
             color: #16a34a;
-        }
-
-        .sub-bench-player.drag-over {
-            border-color: #3b82f6;
-            background: #dbeafe;
         }
 
         .sub-no-player {
@@ -1867,13 +1720,6 @@
         .arrow-head-defense { fill: #8b5cf6; }
         .arrow-head-block { fill: #8b5cf6; }
         .arrow-head-block-touch { fill: #ff1493; }
-
-        /* Out zone indicator */
-        .out-zone {
-            position: absolute;
-            background: rgba(234, 67, 53, 0.1);
-            pointer-events: none;
-        }
 
         /* Service zone */
         .service-zone {
@@ -2685,17 +2531,6 @@
             color: white;
         }
 
-        /* Bouton Fin du Set */
-        .control-btn.end-set {
-            background: #fef3c7;
-            color: #92400e;
-            border: 1px solid #f59e0b;
-        }
-
-        .control-btn.end-set:active {
-            background: #fde68a;
-        }
-
         /* Modal fin de set */
         .end-set-overlay {
             display: none;
@@ -2951,122 +2786,6 @@
             background: #93c5fd;
             cursor: not-allowed;
         }
-
-/* ==================== CHOIX SET SUIVANT / FIN MATCH ==================== */
-.end-set-next-step {
-    margin-top: 16px;
-}
-
-.match-score-summary {
-    background: #f8f9fa;
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 16px;
-    text-align: center;
-}
-
-.match-score-title {
-    font-family: 'Google Sans', sans-serif;
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 8px;
-}
-
-.match-score-sets {
-    font-family: 'Google Sans', sans-serif;
-    font-size: 16px;
-    font-weight: 600;
-    margin-bottom: 6px;
-}
-
-.match-score-team.leading {
-    color: #34a853;
-}
-
-.match-score-sep {
-    color: var(--text-secondary);
-    margin: 0 4px;
-}
-
-.match-score-detail {
-    font-size: 12px;
-    color: var(--text-secondary);
-}
-
-.match-score-detail .set-won {
-    color: #34a853;
-    font-weight: 600;
-}
-
-.match-score-detail .set-lost {
-    color: #ea4335;
-}
-
-.next-step-buttons {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.next-step-btn {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 16px;
-    border: 2px solid var(--border-color);
-    border-radius: 12px;
-    background: white;
-    cursor: pointer;
-    transition: all 0.2s;
-    text-align: left;
-    width: 100%;
-}
-
-.next-step-btn:hover {
-    border-color: var(--accent-blue);
-    background: #f0f4ff;
-}
-
-.next-step-btn:active {
-    transform: scale(0.98);
-}
-
-.next-step-btn.next-set {
-    border-color: #34a853;
-}
-
-.next-step-btn.next-set:hover {
-    background: #e6f4ea;
-}
-
-.next-step-btn.end-match {
-    border-color: #f59e0b;
-}
-
-.next-step-btn.end-match:hover {
-    background: #fef7e0;
-}
-
-.next-step-icon {
-    font-size: 24px;
-    flex-shrink: 0;
-}
-
-.next-step-title {
-    font-family: 'Google Sans', sans-serif;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--text-primary);
-}
-
-.next-step-desc {
-    font-size: 12px;
-    color: var(--text-secondary);
-    margin-top: 2px;
-}
 
 /* ==================== MODAL FIN DE MATCH ==================== */
 .end-match-overlay {

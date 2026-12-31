@@ -106,7 +106,7 @@ const Storage = {
             console.error('Storage: cannot save match without id');
             return;
         }
-        const matches = this.getAllMatches();
+        let matches = this.getAllMatches();
         const index = matches.findIndex(m => m.id === match.id);
         if (index >= 0) {
             matches[index] = match;
@@ -134,7 +134,7 @@ const Storage = {
                 } catch (e2) {
                     // V26.5 : Purge auto des matchs terminés (ils sont dans Firebase)
                     const before = matches.length;
-                    matches = matches.filter(m => m.status !== 'completed');
+                    matches = matches.filter(m => m.status !== 'completed' || m.id === match.id);
                     console.warn('[Storage] Purge auto: ' + (before - matches.length) + ' matchs terminés supprimés du localStorage');
                     try {
                         localStorage.setItem(this.KEYS.MATCHES, JSON.stringify(matches));

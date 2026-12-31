@@ -17,13 +17,10 @@ const FirebaseSync = {
     COLLECTION: 'matches',
 
     /**
-     * Vérifie si Firebase est correctement configuré
+     * Firebase est-il disponible ? (SDK chargé et firebase-config.js exécuté)
      */
     isConfigured() {
-        return typeof firebase !== 'undefined'
-            && typeof db !== 'undefined'
-            && typeof firebaseConfig !== 'undefined'
-            && firebaseConfig.apiKey !== 'REMPLACER_PAR_VOTRE_API_KEY';
+        return typeof db !== 'undefined';
     },
 
     /**
@@ -74,14 +71,14 @@ const FirebaseSync = {
             .where('status', '==', 'completed')
             .get({ source: 'server' });
 
-        return snapshot.docs.map(doc => {
-            const data = doc.data();
-            // Convertir les Firestore Timestamps en nombres
-            if (data.syncedAt && data.syncedAt.toMillis) {
-                data.syncedAt = data.syncedAt.toMillis();
-            }
-            return data;
-        });
+        return snapshot.docs.map(doc => this._plain(doc));
+    },
+
+    /** Données d'un document, date de synchro convertie en nombre */
+    _plain(doc) {
+        const data = doc.data();
+        if (data.syncedAt && data.syncedAt.toMillis) data.syncedAt = data.syncedAt.toMillis();
+        return data;
     },
 
     /**
@@ -181,39 +178,6 @@ const FirebaseSync = {
             .sort((a, b) => (b.matchDate || b.timestamp || 0) - (a.matchDate || a.timestamp || 0));
     },
 
-    /**
-     * Migration one-shot : upload tous les matchs locaux vers Firebase
-     * Appelé une seule fois après la première authentification
-     * @returns {Promise<number>} Nombre de matchs migrés
-     */
-    async migrateLocalMatches() {
-        if (!this.isConfigured()) return 0;
-
-        const user = auth.currentUser;
-        if (!user || !this.isAdmin()) return 0;
-
-        const localMatches = Storage.getAllMatches()
-            .filter(m => m.status === 'completed');
-
-        if (localMatches.length === 0) return 0;
-
-        // Vérifier quels matchs existent déjà dans Firebase
-        const existingIds = new Set();
-        const snapshot = await db.collection(this.COLLECTION).get();
-        snapshot.docs.forEach(doc => existingIds.add(doc.id));
-
-        let migrated = 0;
-        for (const match of localMatches) {
-            if (!existingIds.has(match.id)) {
-                await this.uploadMatch(match);
-                migrated++;
-            }
-        }
-
-        console.log(`[FirebaseSync] Migration : ${migrated}/${localMatches.length} matchs uploadés`);
-        return migrated;
-    },
-
     // ==================== ROSTER SYNC ====================
 
     /**
@@ -264,13 +228,17 @@ const FirebaseSync = {
     async getAllMatches() {
         if (!this.isConfigured()) return [];
         const snapshot = await db.collection(this.COLLECTION).get();
-        return snapshot.docs.map(doc => {
-            const data = doc.data();
-            if (data.syncedAt && data.syncedAt.toMillis) {
-                data.syncedAt = data.syncedAt.toMillis();
-            }
-            return data;
-        });
+        return snapshot.docs.map(doc => this._plain(doc));
+    },
+
+    /**
+     * Charger les matchs en cours (non terminés) depuis Firestore
+     * @returns {Promise<Array>}
+     */
+    async getInProgressMatches() {
+        if (!this.isConfigured()) return [];
+        const snapshot = await db.collection(this.COLLECTION).where('status', '==', 'in_progress').get();
+        return snapshot.docs.map(doc => this._plain(doc));
     },
 
     /**
@@ -282,11 +250,7 @@ const FirebaseSync = {
         if (!this.isConfigured()) return null;
         const doc = await db.collection(this.COLLECTION).doc(matchId).get();
         if (!doc.exists) return null;
-        const data = doc.data();
-        if (data.syncedAt && data.syncedAt.toMillis) {
-            data.syncedAt = data.syncedAt.toMillis();
-        }
-        return data;
+        return this._plain(doc);
     },
 
     // ==================== PASS GRIDS SYNC ====================
@@ -404,14 +368,9 @@ const FirebaseSync = {
         }
 
         // Matchs : merge Firebase + local — V26.5 : ne garder que les matchs in_progress en local
-        const remoteMatches = await this.getAllMatches();
-        if (remoteMatches.length > 0) {
-            const localMatches = Storage.getAllMatches();
-            // Ne merger que les matchs non-terminés (les completed restent uniquement dans Firebase)
-            const remoteInProgress = remoteMatches.filter(m => m.status !== 'completed');
-            const merged = this.mergeMatches(localMatches, remoteInProgress);
-            localStorage.setItem(Storage.KEYS.MATCHES, JSON.stringify(merged));
-        }
+        const remoteInProgress = await this.getInProgressMatches();
+        const merged = this.mergeMatches(Storage.getAllMatches(), remoteInProgress);
+        localStorage.setItem(Storage.KEYS.MATCHES, JSON.stringify(merged));
 
         // Current match ID
         const remoteId = await this.getCurrentMatchId();

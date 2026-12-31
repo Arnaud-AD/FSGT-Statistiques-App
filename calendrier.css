@@ -19,6 +19,7 @@ body {
     background: var(--bg-primary);
     color: var(--text-primary);
     min-height: 100vh;
+    min-height: 100dvh;
     padding: 24px;
 }
 .container { max-width: 1200px; margin: 0 auto; }

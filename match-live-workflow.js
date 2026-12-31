@@ -399,25 +399,6 @@ const WorkflowEngine = {
 
     // ==================== HELPERS ====================
 
-    /**
-     * Retourne le côté terrain opposé à l'équipe donnée.
-     */
-    getOppositeCourtSide(team) {
-        const side = getCourtSideForTeam(team);
-        return side === 'top' ? 'bottom' : 'top';
-    },
-
-    /**
-     * Affiche les labels OUT correctement selon l'équipe.
-     */
-    showOutLabels(team) {
-        const courtSide = team ? getCourtSideForTeam(team) : null;
-        document.getElementById('outLabelTop').style.display =
-            (!team || courtSide === 'top') ? 'block' : 'none';
-        document.getElementById('outLabelBottom').style.display =
-            (!team || courtSide === 'bottom') ? 'block' : 'none';
-    },
-
     // ==================== INITIALISATION ====================
 
     /**
