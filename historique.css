@@ -1088,6 +1088,13 @@ body {
 .stats-table .stat-pct { font-size: 10px; color: var(--text-secondary); font-weight: 400; }
 .stats-table .stat-secondary { font-size: 10px; color: var(--text-secondary); font-weight: 400; }
 
+/* Téléphone : % toujours sous le nombre, pour que toutes les lignes aient la même hauteur */
+@media (max-width: 480px) {
+    .stats-table td { height: 37px; padding-block: 5px; line-height: 15px; }
+    .stats-table .stat-pct,
+    .stats-table .stat-secondary { display: block; line-height: 1.1; }
+}
+
 /* ==================== TABLE STATS DESKTOP COMPLÈTE (V29.2) ====================
    Une seule table propre (esthétique mobile) avec toutes les catégories visibles,
    en-têtes de groupe colorés et séparateurs verticaux entre catégories. */
