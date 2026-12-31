@@ -23,10 +23,7 @@ const Theme = {
 
     choose(theme) {
         try { localStorage.setItem(this.KEY, theme); } catch (e) { /* navigation privée : valable pour cette page */ }
-        const change = () => this.apply(theme);
-        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (document.startViewTransition && !calm) document.startViewTransition(change); // fondu
-        else change();
+        this.apply(theme);
     },
 
     _syncButtons() {
