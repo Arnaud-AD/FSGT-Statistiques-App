@@ -36,7 +36,8 @@ button, a, [onclick] { -webkit-tap-highlight-color: transparent; }
     --text-muted: #9aa0a6;
     --text-faint: #bdc1c6;
     --field-text: #000000;  /* boutons, listes et champs */
-    --on-ink: #ffffff;  /* texte posé sur --text-primary (bouton noir, blanc en sombre) */
+    --ink: #202124;  /* bouton neutre choisi (saison, filtres), texte blanc */
+    --ink-bd: #202124;  /* son contour */
 
     /* Couleurs de fond avec du texte blanc, points et barres */
     --accent-blue: #0056D2;
@@ -121,7 +122,8 @@ html[data-theme="dark"] {
     --text-muted: #909090;
     --text-faint: #7b7b7b;
     --field-text: #f1f1f1;
-    --on-ink: #0f0f0f;
+    --ink: #454545;
+    --ink-bd: #5c5c5c;
 
     --accent-blue: #1f6ce0;
     --accent-orange: #f2652f;
@@ -188,31 +190,50 @@ html[data-theme="dark"] {
     html[data-theme="dark"] { --bg-primary: #000; --bg-tray: #000; --bg-block: var(--card); --bg-f9fafb: var(--card); }
 }
 
-/* Bouton Clair / Sombre, à droite du titre (theme.js) */
+/* Interrupteur clair / sombre, à droite du titre (theme.js) : la pastille glisse sous le mode actif, dont l'icône prend sa couleur */
 .theme-toggle {
+    --rest: 50%; /* place laissée au mode inactif */
+    position: relative;
+    box-sizing: border-box;
     display: flex;
-    flex-shrink: 0;
+    flex: none;
+    width: 166px;
+    height: 32px;
     margin-left: auto;
     padding: 2px;
-    background: var(--bg-primary);
+    font: 600 12px/1 'Google Sans', Roboto, sans-serif;
+    color: var(--text-secondary);
+    background: var(--bg-container);
     border: 1px solid var(--bd-dadce0);
     border-radius: 16px;
-}
-.theme-toggle button {
-    position: relative;
-    padding: 5px 11px;
-    font: 600 11px/1 'Google Sans', Roboto, sans-serif;
-    color: var(--text-secondary);
-    background: transparent;
-    border: 0;
-    border-radius: 14px;
     cursor: pointer;
 }
-.theme-toggle button::after { content: ''; position: absolute; inset: -9px 0; } /* zone de toucher plus haute */
-.theme-toggle button[aria-pressed="true"] { background: #1a73e8; color: #fff; }
+.theme-toggle::before {
+    content: '';
+    position: absolute;
+    inset: 2px var(--rest) 2px 2px;
+    background: #fff;
+    border-radius: 13px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: left 0.2s, right 0.2s;
+}
+.theme-toggle::after { content: ''; position: absolute; inset: -7px 0; } /* zone de toucher plus haute */
+.theme-toggle span { position: relative; display: flex; flex: 1; align-items: center; justify-content: center; gap: 5px; }
+.theme-toggle span::before { content: ''; width: 15px; height: 15px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+.theme-toggle span:first-child { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41z'/%3E%3C/svg%3E"); }
+.theme-toggle span:last-child { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z'/%3E%3C/svg%3E"); }
+html[data-theme="light"] .theme-toggle span:first-child, html[data-theme="dark"] .theme-toggle span:last-child { color: var(--text-primary); }
+html[data-theme="light"] .theme-toggle span:first-child::before { background: #e58a00; }
+html[data-theme="dark"] .theme-toggle span:last-child::before { background: #ffd479; }
+html[data-theme="dark"] .theme-toggle::before { background: #454545; inset: 2px 2px 2px var(--rest); }
+.theme-toggle:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
+/* Téléphone : le mode inactif se réduit à son icône */
+@media (max-width: 480px) {
+    .theme-toggle { --rest: 30px; width: 102px; }
+    html[data-theme="light"] .theme-toggle span:last-child, html[data-theme="dark"] .theme-toggle span:first-child { flex: 0 0 28px; gap: 0; font-size: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .theme-toggle::before { transition: none; } }
 #firebase-auth-container:empty { display: none; }
-.theme-toggle button:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
-@media (max-width: 480px) { .theme-toggle button { padding: 6px 9px; } }
 
 /* Logos et étiquettes foncés : un liseré les détache du fond sombre */
 html[data-theme="dark"] :is(.team-logo, .ranking-team-badge, .division-badge) { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }

@@ -41,7 +41,7 @@ body {
     border: 1px solid var(--border-color); cursor: pointer;
 }
 .cal-filter:hover { background: var(--bg-header); }
-.cal-filter.active { background: var(--text-primary); color: var(--on-ink); border-color: var(--text-primary); }
+.cal-filter.active { background: var(--ink); color: #fff; border-color: var(--ink-bd); }
 
 /* Carte */
 .team-calendar { background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; }
