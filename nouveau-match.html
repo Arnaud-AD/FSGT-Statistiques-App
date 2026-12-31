@@ -12,20 +12,12 @@
     </script>
     <title>Nouveau Match - Jen et ses Saints</title>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="base.css?v=30.07">
+    <script src="theme.js?v=30.08"></script>
+    <link rel="stylesheet" href="base.css?v=30.08">
     <style>
         :root {
-            --bg-primary: #ffffff;
-            --bg-header: #f8f9fa;
-            --text-primary: #202124;
-            --text-secondary: #5f6368;
-            --border-color: #e8eaed;
-            --accent-orange: #ff6b35;
             --accent-orange-dark: #e55a2b;
-            --accent-blue: #0056D2;
             --accent-gold: #D4A400;
-            --win-color: #34a853;
-            --loss-color: #ea4335;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -45,7 +37,7 @@
             display: flex;
             flex-direction: column;
             min-height: 100vh;
-            min-height: 100dvh;
+            min-height: min(100dvh, 900px); /* écran très haut : le bouton du bas reste près du contenu */
         }
 
         .header {
@@ -97,11 +89,11 @@
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
         .match-type-btn.championnat { border-color: var(--accent-blue); }
-        .match-type-btn.championnat:hover { background: #f0f7ff; }
+        .match-type-btn.championnat:hover { background: var(--bg-f0f7ff); }
         .match-type-btn.ginette { border-color: var(--accent-gold); }
-        .match-type-btn.ginette:hover { background: #fffbeb; }
+        .match-type-btn.ginette:hover { background: var(--bg-fffbeb); }
         .match-type-btn.season { border-color: var(--text-secondary); }
-        .match-type-btn.season:hover { background: #f5f5f5; }
+        .match-type-btn.season:hover { background: var(--bg-f5f5f5); }
 
         .match-type-icon {
             width: 56px; height: 56px; border-radius: 12px;
@@ -120,10 +112,10 @@
         .change-season-btn {
             align-self: center; margin-bottom: 8px;
             background: none; border: none; cursor: pointer;
-            font-size: 14px; color: var(--accent-blue);
+            font-size: 14px; color: var(--accent-blue-tx);
             padding: 8px 12px; border-radius: 8px;
         }
-        .change-season-btn:hover { background: #f0f7ff; }
+        .change-season-btn:hover { background: var(--bg-f0f7ff); }
 
         /* Liste des matchs */
         .section-title {
@@ -150,9 +142,9 @@
             font-size: 12px; font-weight: 600;
             text-transform: uppercase; letter-spacing: 0.5px;
         }
-        .section-header-label.in-progress { color: var(--accent-orange); }
-        .section-header-label.to-play { color: var(--accent-blue); }
-        .section-header-label.completed { color: var(--win-color); }
+        .section-header-label.in-progress { color: var(--accent-orange-tx); }
+        .section-header-label.to-play { color: var(--accent-blue-tx); }
+        .section-header-label.completed { color: var(--win-tx); }
         .section-header-count {
             font-size: 11px; color: var(--text-secondary);
             background: var(--bg-header); padding: 1px 7px; border-radius: 10px;
@@ -164,13 +156,13 @@
             padding: 16px; border: 1px solid var(--border-color);
             border-radius: 12px; cursor: pointer; transition: all 0.2s;
         }
-        .match-item:hover { border-color: var(--accent-blue); background: #f8faff; }
+        .match-item:hover { border-color: var(--accent-blue); background: var(--bg-f8faff); }
 
         .match-item.in-progress {
-            border-color: var(--accent-orange); background: #fff8f4;
+            border-color: var(--accent-orange); background: var(--bg-fff8f4);
         }
         .match-item.in-progress:hover {
-            border-color: var(--accent-orange); background: #fff0e6;
+            border-color: var(--accent-orange); background: var(--bg-fff0e6);
         }
 
         .match-item.completed-match {
@@ -178,7 +170,7 @@
             cursor: default;
         }
         .match-item.completed-match:hover {
-            border-color: var(--border-color); background: #f0f1f3;
+            border-color: var(--border-color); background: var(--bg-f0f1f3);
         }
 
         .match-number {
@@ -203,20 +195,20 @@
             display: inline-block; padding: 2px 8px;
             border-radius: 4px; font-size: 11px; font-weight: 500;
         }
-        .location-badge.domicile { background: #d1fae5; color: #059669; }
-        .location-badge.exterieur { background: #fee2e2; color: #dc2626; }
+        .location-badge.domicile { background: var(--bg-d1fae5); color: var(--tx-059669); }
+        .location-badge.exterieur { background: var(--bg-fee2e2); color: var(--tx-dc2626); }
 
         .match-status {
             font-size: 11px; color: var(--text-secondary); margin-top: 2px;
         }
-        .match-status .set-score { font-weight: 600; color: var(--accent-orange); }
+        .match-status .set-score { font-weight: 600; color: var(--accent-orange-tx); }
 
         .match-result-badge {
             display: inline-block; padding: 2px 8px;
             border-radius: 4px; font-size: 11px; font-weight: 600;
         }
-        .match-result-badge.win { background: #d1fae5; color: #059669; }
-        .match-result-badge.loss { background: #fee2e2; color: #dc2626; }
+        .match-result-badge.win { background: var(--bg-d1fae5); color: var(--tx-059669); }
+        .match-result-badge.loss { background: var(--bg-fee2e2); color: var(--tx-dc2626); }
 
         .match-sets-detail {
             font-size: 11px; color: var(--text-secondary); margin-top: 2px;
@@ -242,7 +234,7 @@
             width: 32px; height: 32px;
             display: flex; align-items: center; justify-content: center;
         }
-        .match-action-btn.delete:hover { background: #fee2e2; color: var(--loss-color); }
+        .match-action-btn.delete:hover { background: var(--bg-fee2e2); color: var(--loss-tx); }
 
         /* Context menu */
         .context-menu-overlay {
@@ -250,7 +242,7 @@
         }
         .context-menu-overlay.active { display: block; }
         .context-menu {
-            position: fixed; background: white; border-radius: 8px;
+            position: fixed; background: var(--card); border-radius: 8px;
             box-shadow: 0 4px 20px rgba(0,0,0,0.15);
             padding: 4px 0; min-width: 180px; z-index: 91;
         }
@@ -261,7 +253,7 @@
             width: 100%; text-align: left; color: var(--text-primary);
         }
         .context-menu-item:hover { background: var(--bg-header); }
-        .context-menu-item.danger { color: #dc2626; }
+        .context-menu-item.danger { color: var(--tx-dc2626); }
         .context-menu-item svg { flex-shrink: 0; }
 
         .empty-state {
@@ -281,7 +273,7 @@
         }
         .modal-overlay.active { display: flex; }
         .modal {
-            background: white; border-radius: 16px; padding: 24px;
+            background: var(--card); border-radius: 16px; padding: 24px;
             width: 90%; max-width: 360px;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); text-align: center;
         }
@@ -305,7 +297,7 @@
             border-radius: 12px; cursor: pointer; transition: all 0.2s;
             background: var(--bg-primary);
         }
-        .round-btn:hover { border-color: var(--accent-gold); background: #fffbeb; }
+        .round-btn:hover { border-color: var(--accent-gold); background: var(--bg-fffbeb); }
         .round-btn.finale { border-color: var(--accent-gold); }
         .round-number {
             width: 32px; height: 32px; border-radius: 50%;
@@ -350,6 +342,7 @@
                 <h1 class="header-title" id="headerTitle">Nouveau Match</h1>
                 <p class="header-subtitle" id="headerSubtitle">Choisir la saison</p>
             </div>
+            <div class="theme-toggle" role="group" aria-label="Couleurs"><button type="button" data-theme="light">Clair</button><button type="button" data-theme="dark">Sombre</button></div>
         </header>
 
         <!-- Vue 0: Choix de la saison -->
@@ -476,12 +469,12 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" integrity="sha384-I1LYojsZ5RM1cOda44Z2h42Qa6YfsQ1XkXxREnhp4ueYBR/4d1pG1K+NZM537Vsj" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js" integrity="sha384-Tsd7RAB2e2isM7pHHNFd4hZbrHBtszy6x4HCQqkLDM7PTHvRAjrMZKBOP2ntQDqc" crossorigin="anonymous"></script>
-    <script src="firebase-config.js?v=30.07"></script>
+    <script src="firebase-config.js?v=30.08"></script>
     <script>if (!/\.github\.io$/.test(location.hostname)) document.write('<script src="admin-config.js"><\/script>'); // absent du site public</script>
-    <script src="firebase-sync.js?v=30.07"></script>
-    <script src="admin-guard.js?v=30.07"></script>
+    <script src="firebase-sync.js?v=30.08"></script>
+    <script src="admin-guard.js?v=30.08"></script>
 
-    <script src="storage.js?v=30.07"></script>
+    <script src="storage.js?v=30.08"></script>
     <script>
         function escapeHtml(s){if(!s)return'';var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
 

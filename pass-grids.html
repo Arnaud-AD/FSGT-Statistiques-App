@@ -8,16 +8,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Zones de passe - Jen et ses Saints</title>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="base.css?v=30.07">
+    <script src="theme.js?v=30.08"></script>
+    <link rel="stylesheet" href="base.css?v=30.08">
     <style>
         :root {
-            --bg-primary: #ffffff;
-            --bg-header: #f8f9fa;
-            --text-primary: #202124;
-            --text-secondary: #5f6368;
-            --border-color: #e8eaed;
             --accent-violet: #8b5cf6;
-            --accent-violet-light: #ede9fe;
+            --accent-violet-light: var(--bg-ede9fe);
             --q4-color: #22c55e;
             --q3-color: #a3e635;
             --q2-color: #f97316;
@@ -192,7 +188,7 @@
             margin-bottom: 12px;
             font-size: 13px;
             font-weight: 500;
-            color: var(--accent-violet);
+            color: var(--tx-8b5cf6);
         }
 
         /* Court container */
@@ -201,7 +197,7 @@
             border: 2px solid var(--text-primary);
             border-radius: 4px;
             margin-bottom: 16px;
-            background: #f0fdf4;
+            background: var(--bg-f0fdf4);
         }
 
         /* Zone de détail (4m derrière le filet) — colonnes dynamiques via JS */
@@ -421,6 +417,7 @@
                 <h1 class="header-title">Zones de passe</h1>
                 <p class="header-subtitle">Calibrer les grilles de qualite</p>
             </div>
+            <div class="theme-toggle" role="group" aria-label="Couleurs"><button type="button" data-theme="light">Clair</button><button type="button" data-theme="dark">Sombre</button></div>
         </header>
 
         <!-- Selecteurs Zone + Contexte -->
@@ -493,15 +490,15 @@
         </footer>
     </div>
 
-    <script src="match-live-helpers.js?v=30.07"></script>
+    <script src="match-live-helpers.js?v=30.08"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" integrity="sha384-ZaR6mWzmJtrRibZ1Vm7SoHFr8OXjyAuGAXalGDKqbxFT18oi/z+oZLIRFkpeNor1" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" integrity="sha384-I1LYojsZ5RM1cOda44Z2h42Qa6YfsQ1XkXxREnhp4ueYBR/4d1pG1K+NZM537Vsj" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js" integrity="sha384-Tsd7RAB2e2isM7pHHNFd4hZbrHBtszy6x4HCQqkLDM7PTHvRAjrMZKBOP2ntQDqc" crossorigin="anonymous"></script>
-    <script src="firebase-config.js?v=30.07"></script>
+    <script src="firebase-config.js?v=30.08"></script>
     <script>if (!/\.github\.io$/.test(location.hostname)) document.write('<script src="admin-config.js"><\/script>'); // absent du site public</script>
-    <script src="firebase-sync.js?v=30.07"></script>
-    <script src="admin-guard.js?v=30.07"></script>
+    <script src="firebase-sync.js?v=30.08"></script>
+    <script src="admin-guard.js?v=30.08"></script>
 
     <script>
         // ==================== CONFIGURATION ====================
