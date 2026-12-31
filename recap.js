@@ -225,21 +225,6 @@
             var teamStats = StatsAggregator.initPlayerStats();
             players.forEach(function (name) { BilanView._mergePlayerStats(teamStats, statsMap[name]); });
 
-            // Distinctions officielles de l'année (moteur historique, MVP retiré).
-            // On garde des chiffres identiques à la modale « Distinctions ».
-            var distinctions = [];
-            try {
-                distinctions = (BilanView.computeYearDistinctions(matches) || [])
-                    .filter(function (d) { return d && d.label !== 'MVP' && d.name; });
-            } catch (e) { distinctions = []; }
-
-            // Palmarès par joueur : quelles distinctions chaque joueur détient
-            var honorsByPlayer = {};
-            distinctions.forEach(function (d) {
-                if (!honorsByPlayer[d.name]) honorsByPlayer[d.name] = [];
-                honorsByPlayer[d.name].push(d);
-            });
-
             return {
                 label: seasonLabel,
                 matches: matches,
@@ -256,10 +241,15 @@
                 setsPlayed: setsPlayed,
                 pointsFor: pointsFor,
                 pointsAgainst: pointsAgainst,
-                biggestWin: biggestWin,
-                distinctions: distinctions,
-                honorsByPlayer: honorsByPlayer
+                biggestWin: biggestWin
             };
+        },
+
+        // Distinctions de l'année, sans le MVP : mêmes lignes et mêmes chiffres que la fenêtre « Distinctions ».
+        // Calculées à l'ouverture des diapositives, quand la saison passée (Progression) a eu le temps d'arriver.
+        _distinctions: function () {
+            try { return Distinctions.forRecap(this._season.matches); }
+            catch (e) { return []; }
         },
 
         // Libellé court d'une distinction pour les listes (retire "Meilleur·e"/"Joueur")
@@ -267,7 +257,8 @@
             return String(label || '')
                 .replace(/^Meilleure?\s+/i, '')
                 .replace(/^Joueur\s+/i, '')
-                .replace(/^Plus\s+/i, '');
+                .replace(/^Plus\s+/i, '')
+                .replace(/^./, function (c) { return c.toUpperCase(); });
         },
 
         _playerColor: function (name, role) {
@@ -687,7 +678,7 @@
             }
 
             // 10. Distinctions de l'année du joueur (toutes les catégories remportées)
-            var mine = s.honorsByPlayer[name] || [];
+            var mine = this._distinctions().filter(function (d) { return d.name === name; });
             if (mine.length === 1) {
                 var h0 = mine[0];
                 slides.push({
@@ -708,7 +699,7 @@
                     kicker: 'Tes distinctions de l\'année',
                     headline: mine.length + ' titres cette saison !',
                     list: mine.map(function (d) {
-                        return { left: d.emoji, name: RecapView._shortDistLabel(d.label), val: d.highlight };
+                        return { left: d.emoji, name: RecapView._shortDistLabel(d.label), val: d.short };
                     })
                 });
             }
@@ -866,7 +857,7 @@
             }
 
             // Distinctions de l'année — toutes les catégories (MVP retiré), par paquets
-            var dist = s.distinctions || [];
+            var dist = this._distinctions();
             var perSlide = 5;
             var nChunks = Math.ceil(dist.length / perSlide);
             for (var di = 0; di < dist.length; di += perSlide) {
@@ -877,7 +868,7 @@
                     emoji: '🏅',
                     kicker: 'Distinctions de l\'année' + part,
                     list: chunk.map(function (d) {
-                        return { left: d.emoji + ' ' + RecapView._shortDistLabel(d.label), name: d.name, val: d.highlight };
+                        return { left: d.emoji + ' ' + RecapView._shortDistLabel(d.label), name: d.name, val: d.short };
                     })
                 });
             }
