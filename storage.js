@@ -13,6 +13,8 @@ const Storage = {
         MATCHES: 'volleyball_matches',
         CURRENT_ID: 'volleyball_current_match_id',
         PLAYERS: 'volleyball_players',
+        SYNC: 'volleyball_match_sync',
+        DISCARDED: 'volleyball_discarded_match',
         // Legacy keys (migration)
         LEGACY_CURRENT: 'volleyball_current_match',
         LEGACY_PLAYED: 'volleyball_played_matches',
@@ -98,15 +100,18 @@ const Storage = {
     },
 
     /**
-     * Save (insert or update) a match in the collection
+     * Enregistre un match sur cet appareil, puis l'envoie à Firestore.
+     * `updatedAt` date chaque enregistrement : entre deux versions d'un match, la plus récente gagne.
      * @param {Object} match - Match object (must have .id)
+     * @returns {Promise<boolean>} true quand Firestore a confirmé (hors connexion : pas de réponse)
      */
     saveMatch(match) {
         if (!match || !match.id) {
             console.error('Storage: cannot save match without id');
-            return;
+            return Promise.resolve(false);
         }
-        const matches = this.getAllMatches();
+        match.updatedAt = Math.max(Date.now(), (match.updatedAt || 0) + 1);
+        let matches = this.getAllMatches();
         const index = matches.findIndex(m => m.id === match.id);
         if (index >= 0) {
             matches[index] = match;
@@ -132,21 +137,94 @@ const Storage = {
                 try {
                     localStorage.setItem(this.KEYS.MATCHES, JSON.stringify(matches));
                 } catch (e2) {
-                    // Aucun match n'est effacé pour faire de la place : il pourrait ne jamais être parti vers Firestore
-                    console.error('localStorage plein', e2);
-                    alert('⚠️ Stockage plein ! Les données ne sont plus sauvegardées sur cet appareil.');
+                    // Faire de la place avec les seuls matchs terminés que Firestore a confirmés
+                    const sync = this._sync();
+                    matches = matches.filter(m => m.id === match.id || !this._isSent(m, sync));
+                    try {
+                        localStorage.setItem(this.KEYS.MATCHES, JSON.stringify(matches));
+                    } catch (e3) {
+                        console.error('localStorage plein', e3);
+                        alert('⚠️ Stockage plein ! Les données ne sont plus sauvegardées sur cet appareil.');
+                    }
                 }
             } else {
                 throw e;
             }
         }
-        // Sync Firebase (non-bloquant)
-        if (typeof FirebaseSync !== 'undefined' && FirebaseSync.isConfigured() && FirebaseSync.isAdmin()) {
-            FirebaseSync.saveMatchAny(match).catch(err => {
-                console.warn('[Storage] saveMatch sync failed', err);
-                if (typeof SyncToast !== 'undefined') SyncToast.syncFailed('saveMatch');
-            });
+        this.setSync(match.id, { saved: match.updatedAt });
+        return this.sendMatch(match);
+    },
+
+    // ==================== ENVOI VERS FIRESTORE ====================
+    // Pour chaque match saisi ici : { saved, confirmed } = dates (updatedAt) de la dernière version
+    // enregistrée sur cet appareil et de la dernière confirmée par Firestore. Si elles diffèrent
+    // (réseau coupé, page fermée trop tôt), FirebaseSync.pushUnsent() renvoie à l'ouverture suivante.
+
+    _sync() {
+        try { return JSON.parse(localStorage.getItem(this.KEYS.SYNC)) || {}; }
+        catch (e) { return {}; }
+    },
+
+    /** @param {Object|null} change - Dates à noter pour ce match, null pour l'oublier */
+    setSync(id, change) {
+        const sync = this._sync();
+        if (change) sync[id] = { ...sync[id], ...change }; else delete sync[id];
+        try { localStorage.setItem(this.KEYS.SYNC, JSON.stringify(sync)); }
+        catch (e) { console.warn('[Storage] Suivi des envois non enregistré :', e.message); }
+    },
+
+    /** Match terminé dont Firestore a confirmé la version de cet appareil : il peut être retiré d'ici */
+    _isSent(match, sync) {
+        return match.status === 'completed' && !!match.updatedAt && (sync[match.id] || {}).confirmed === match.updatedAt;
+    },
+
+    /** Matchs de cet appareil dont Firestore n'a pas confirmé la dernière version */
+    getUnsentMatches() {
+        const sync = this._sync();
+        return this.getAllMatches().filter(m => sync[m.id] && sync[m.id].saved !== sync[m.id].confirmed);
+    },
+
+    /** Ce match a-t-il déjà existé dans Firestore, à la connaissance de cet appareil ? */
+    wasInFirestore(match) {
+        return !!match.syncedAt || !!(this._sync()[match.id] || {}).confirmed;
+    },
+
+    /** Remplace la copie de cet appareil par celle de Firestore, sans rien renvoyer */
+    replaceMatch(match) {
+        const matches = this.getAllMatches().map(m => m.id === match.id ? match : m);
+        localStorage.setItem(this.KEYS.MATCHES, JSON.stringify(matches));
+        this.setSync(match.id, { saved: match.updatedAt, confirmed: match.updatedAt });
+    },
+
+    /** Garde une copie de la version écartée (la dernière seulement). Pas de place : erreur, rien n'est remplacé. */
+    keepDiscarded(match) {
+        localStorage.setItem(this.KEYS.DISCARDED, JSON.stringify(match));
+    },
+
+    async sendMatch(match) {
+        if (typeof FirebaseSync === 'undefined' || !FirebaseSync.isConfigured() || !FirebaseSync.isAdmin()) return false;
+        const version = match.updatedAt;
+        try {
+            await FirebaseSync.saveMatchAny(match);
+        } catch (err) {
+            console.warn('[Storage] saveMatch sync failed', err);
+            if (typeof SyncToast !== 'undefined') SyncToast.syncFailed('saveMatch');
+            return false;
         }
+        this.setSync(match.id, { confirmed: version });
+        return true;
+    },
+
+    /**
+     * Fait de la place : retire de cet appareil les matchs terminés dont Firestore a tout reçu.
+     * Le match `keepId`, les matchs en cours et ceux à envoyer restent.
+     */
+    purgeSentMatches(keepId) {
+        const sync = this._sync();
+        const all = this.getAllMatches();
+        const kept = all.filter(m => m.id === keepId || !this._isSent(m, sync));
+        localStorage.setItem(this.KEYS.MATCHES, JSON.stringify(kept));
+        console.log('[Storage] ' + (all.length - kept.length) + ' ancien(s) match(s) retiré(s) de cet appareil (conservés dans Firestore)');
     },
 
     /**
@@ -157,6 +235,7 @@ const Storage = {
         const matches = this.getAllMatches();
         const filtered = matches.filter(m => m.id !== id);
         localStorage.setItem(this.KEYS.MATCHES, JSON.stringify(filtered));
+        this.setSync(id, null);
         // Clear current ID if it was this match
         if (this.getCurrentMatchId() === id) {
             this.clearCurrentMatchId();
@@ -218,7 +297,7 @@ const Storage = {
      * @param {Object} match - Match object
      */
     saveCurrentMatch(match) {
-        this.saveMatch(match);
+        return this.saveMatch(match);
     },
 
     // ==================== CANCEL / CLEANUP ====================
@@ -351,6 +430,7 @@ const Storage = {
      * Finalize a match as completed
      * @param {Object} match
      * @param {string} endReason - 'normal' | 'interruption'
+     * @returns {Promise<boolean>} true quand Firestore a confirmé
      */
     finalizeMatch(match, endReason = 'normal') {
         // V20.27 : Nettoyer les caches _undoStack des points (inutiles après finalisation)
@@ -390,8 +470,9 @@ const Storage = {
             }
         }
 
-        this.saveMatch(match);
+        const sent = this.saveMatch(match);
         this.clearCurrentMatchId();
+        return sent;
     },
 
     /**

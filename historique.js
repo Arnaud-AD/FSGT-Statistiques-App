@@ -226,9 +226,10 @@ const HistoriqueData = {
     _remoteMatches(local) {
         const remote = MatchStore.matches();
         if (this.fromServer || !local.length) return remote;
-        const localEnd = {};
-        local.forEach(m => { localEnd[m.id] = m.completedAt || 0; });
-        return remote.filter(m => !(localEnd[m.id] > (m.completedAt || 0)));
+        const date = m => m.updatedAt || m.completedAt || 0;
+        const localDate = {};
+        local.forEach(m => { localDate[m.id] = date(m); });
+        return remote.filter(m => !(localDate[m.id] > date(m)));
     },
 
     /** À appeler après la modification d'un match : nouveau tableau, donc caches des vues à refaire. */
@@ -13302,7 +13303,7 @@ function trackAction(action, details) {
         FirebaseAuthUI.init();
         if (!FirebaseSync.isConfigured()) return;
 
-        auth.onAuthStateChanged(async function(user) {
+        auth.onAuthStateChanged(function(user) {
             // Boutons réservés à l'admin
             var startBtn = document.getElementById('emptyStateStartMatch');
             if (startBtn) startBtn.style.display = FirebaseSync.isAdmin() ? '' : 'none';
@@ -13311,14 +13312,13 @@ function trackAction(action, details) {
                 MatchStatsView.setupDatePicker(MatchStatsView.currentMatch);
             }
 
-            // Première connexion sur cet appareil : envoi des données locales vers Firebase
-            if (user && !localStorage.getItem('firebase_migrated')) {
-                try {
-                    await FirebaseSync.pushAll();
-                    localStorage.setItem('firebase_migrated', 'true');
-                } catch (err) {
-                    console.warn('[Historique] Migration Firebase échouée :', err.message);
-                }
+            // Match terminé sans connexion ou page fermée trop tôt : il repart vers Firestore
+            if (user) {
+                FirebaseSync.pushUnsent().then(function(replaced) {
+                    if (replaced) location.reload();
+                }).catch(function(err) {
+                    console.warn('[Historique] Envoi reporté à la prochaine ouverture :', err.message);
+                });
             }
         });
     });
