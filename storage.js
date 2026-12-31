@@ -106,7 +106,7 @@ const Storage = {
             console.error('Storage: cannot save match without id');
             return;
         }
-        let matches = this.getAllMatches();
+        const matches = this.getAllMatches();
         const index = matches.findIndex(m => m.id === match.id);
         if (index >= 0) {
             matches[index] = match;
@@ -132,16 +132,9 @@ const Storage = {
                 try {
                     localStorage.setItem(this.KEYS.MATCHES, JSON.stringify(matches));
                 } catch (e2) {
-                    // V26.5 : Purge auto des matchs terminés (ils sont dans Firebase)
-                    const before = matches.length;
-                    matches = matches.filter(m => m.status !== 'completed' || m.id === match.id);
-                    console.warn('[Storage] Purge auto: ' + (before - matches.length) + ' matchs terminés supprimés du localStorage');
-                    try {
-                        localStorage.setItem(this.KEYS.MATCHES, JSON.stringify(matches));
-                    } catch (e3) {
-                        console.error('localStorage plein même après purge complète', e3);
-                        alert('⚠️ Stockage plein ! Les données ne sont plus sauvegardées.');
-                    }
+                    // Aucun match n'est effacé pour faire de la place : il pourrait ne jamais être parti vers Firestore
+                    console.error('localStorage plein', e2);
+                    alert('⚠️ Stockage plein ! Les données ne sont plus sauvegardées sur cet appareil.');
                 }
             } else {
                 throw e;
