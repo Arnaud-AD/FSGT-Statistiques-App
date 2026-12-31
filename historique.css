@@ -30,6 +30,9 @@
 
 html[data-theme="dark"] {
     --home-color: #1f6ce0;
+    --role-passeur: #9e76f8;
+    --role-r4: #4b8cf7;
+    --role-centre: #f36161;
 
     --cat-service-bg: #14304a;
     --cat-service: #2f7fd6;

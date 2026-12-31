@@ -4473,11 +4473,14 @@ const BilanView = {
     FAMILY_ORDER: ['Passeur', 'Ailier', 'Centre'],
     FAMILY_LABELS: { 'Passeur': 'Passeur', 'Ailier': 'Ailiers', 'Centre': 'Centre' },
 
-    ROLE_COLORS: {
-        'Passeur': '#8b5cf6',
-        'R4': '#3b82f6',
-        'Centre': '#ef4444',
-        'Pointu': '#22c55e'
+    // Mêmes teintes en mode sombre, un peu plus claires (Theme.color ; pour le CSS : --role-*)
+    get ROLE_COLORS() {
+        return {
+            'Passeur': Theme.color('#8b5cf6'),
+            'R4': Theme.color('#3b82f6'),
+            'Centre': Theme.color('#ef4444'),
+            'Pointu': Theme.color('#22c55e')
+        };
     },
 
     // Couleurs adverses : meme famille, teinte decalee (contraste fort)
@@ -9127,7 +9130,7 @@ const ProgressionView = {
         } else {
             series = [
                 { vals: this._data.teamData.map(function(d) { return d && d[metricKey] != null ? d[metricKey] * mul : null; }), color: Theme.color('#0056D2'), team: 'home', label: 'Jen' },
-                { vals: this._data.awayData.map(function(d) { return d && d[metricKey] != null ? d[metricKey] * mul : null; }), color: '#ea4335', team: 'away', label: 'Adversaire' }
+                { vals: this._data.awayData.map(function(d) { return d && d[metricKey] != null ? d[metricKey] * mul : null; }), color: Theme.color('#ea4335'), team: 'away', label: 'Adversaire' }
             ];
         }
 
@@ -13228,6 +13231,7 @@ const PageLoader = {
     /** Mode clair / sombre : les graphiques sont redessinés, sur le match et le set déjà affichés. */
     onThemeChange() {
         if (!this._shown) return;
+        HistoriqueData.touch(); // les calculs gardés en mémoire contiennent des couleurs
         var picked = MatchStatsView._userPicked;
         MatchStatsView._userPicked = true;
         this._render();
