@@ -76,7 +76,6 @@
             height: 78%;
             object-fit: contain;
         }
-        @media (max-width: 350px) { .logo { width: 36px; height: 36px; } }
 
         .header-title {
             font-family: 'Google Sans', sans-serif;
