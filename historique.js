@@ -12088,123 +12088,68 @@ const YearStatsView = {
         container.innerHTML = html;
     },
 
-    // Graphique SVG du momentum a partir d'une courbe d'ecart (Jen - Adv).
-    // Couleur des segments selon la pente : rouge = Jen chauffe, bleu = l'adversaire (voulu, echelle de chaleur).
+    // Graphique SVG du momentum à partir d'une courbe d'écart (Jen - Adv), dans le style de Data > Évolution et des radars :
+    // trait fin, grille légère, remplissage dégradé, point creux au bout.
+    // Au-dessus de 0 : rouge, Jen chauffe. En dessous : bleu, l'adversaire (échelle de chaleur voulue, ne pas inverser).
     buildMomentumSvg(rawCurve, opts) {
         opts = opts || {};
 
-        // EMA (Exponential Moving Average) pour lisser legerement
-        // alpha bas = plus lisse, alpha haut = plus nerveux
+        // Lissage léger (moyenne mobile exponentielle)
         var alpha = 0.95;
-        var avgCurve = [rawCurve[0]];
-        for (var i = 1; i < rawCurve.length; i++) {
-            avgCurve.push(alpha * rawCurve[i] + (1 - alpha) * avgCurve[i - 1]);
-        }
+        var curve = [rawCurve[0]];
+        for (var i = 1; i < rawCurve.length; i++) curve.push(alpha * rawCurve[i] + (1 - alpha) * curve[i - 1]);
 
-        // Echelle symetrique
-        var absMax = 0;
-        for (var i = 0; i < avgCurve.length; i++) {
-            var a = Math.abs(avgCurve[i]);
-            if (a > absMax) absMax = a;
-        }
-        if (absMax === 0) absMax = 1;
-        // Set seul : marge et echelle paire pour que la courbe ne touche pas les labels Jen + / Adv +
+        // Échelle symétrique. Set seul : marge et échelle paire pour que la courbe ne touche pas les bords
+        var absMax = Math.max.apply(null, curve.map(Math.abs)) || 1;
         var scaleMax = opts.integerScale ? Math.ceil((absMax + 1) / 2) * 2 : Math.ceil(absMax * 2) / 2;
 
-        var n = avgCurve.length - 1;
+        var W = 340, H = 160, left = 4, right = W - 22, top = 10, bottom = H - 18, mid = (top + bottom) / 2;
+        var n = curve.length - 1;
+        var x = function(i) { return (left + (i / n) * (right - left)).toFixed(1); };
+        var y = function(v) { return (mid - (v / scaleMax) * (bottom - mid)).toFixed(1); };
+        var line = function(x1, y1, x2, y2, color, dash) {
+            return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="var(' + color + ')"' + (dash ? ' stroke-dasharray="3 4"' : '') + '/>';
+        };
+        var text = function(tx, ty, anchor, color, label, weight) {
+            return '<text x="' + tx + '" y="' + ty + '" text-anchor="' + anchor + '" fill="var(' + color + ')"' + (weight ? ' font-weight="600"' : '') + '>' + label + '</text>';
+        };
+        var stop = function(offset, color, opacity) {
+            return '<stop offset="' + offset + '" style="stop-color:var(' + color + ');stop-opacity:' + opacity + '"/>';
+        };
+        var HOT = '--loss-tx', COLD = '--accent-blue-tx';
 
-        // Dimensions SVG
-        var svgWidth = 340;
-        var svgHeight = 160;
-        var padLeft = 24;
-        var padRight = 4;
-        var padTop = 10;
-        var padBottom = 18;
-        var chartW = svgWidth - padLeft - padRight;
-        var chartH = svgHeight - padTop - padBottom;
-        var midY = padTop + chartH / 2;
-        var topY = padTop;
-        var botY = padTop + chartH;
+        // Deux dégradés de haut en bas, qui changent de couleur à 0. Un nom par graphique : la page en a plusieurs.
+        var id = 'momentum' + (this._momentumCount = (this._momentumCount || 0) + 1);
+        var gradient = function(name, stops) {
+            return '<linearGradient id="' + id + name + '" gradientUnits="userSpaceOnUse" x1="0" y1="' + top + '" x2="0" y2="' + bottom + '">' + stops + '</linearGradient>';
+        };
+        var html = '<svg class="momentum-chart" viewBox="0 0 ' + W + ' ' + H + '"><defs>' +
+            gradient('Line', stop(0.5, HOT, 1) + stop(0.5, COLD, 1)) +
+            gradient('Area', stop(0, HOT, 0.38) + stop(0.5, HOT, 0.05) + stop(0.5, COLD, 0.05) + stop(1, COLD, 0.38)) + '</defs>';
 
-        // Helper : interpolation couleur bleu (froid) → rouge (chaud) selon valeur normalisee [-1, +1]
-        // -1 (adversaire domine) = bleu #0056D2 (plus clair en mode sombre), 0 = gris #888, +1 (Jen domine) = rouge #ea4335
-        var blue = Theme.isDark ? [66, 139, 250] : [0, 86, 210];
-        function momentumColor(val, max) {
-            var t = max > 0 ? val / max : 0; // [-1, +1]
-            var r, g, b;
-            if (t >= 0) {
-                // gris → rouge
-                r = Math.round(136 + t * (234 - 136));
-                g = Math.round(136 - t * (136 - 67));
-                b = Math.round(136 - t * (136 - 53));
-            } else {
-                // gris → bleu
-                var s = -t;
-                r = Math.round(136 + s * (blue[0] - 136));
-                g = Math.round(136 + s * (blue[1] - 136));
-                b = Math.round(136 + s * (blue[2] - 136));
-            }
-            return 'rgb(' + r + ',' + g + ',' + b + ')';
-        }
+        // Grille et échelle à droite, comme dans Data
+        [1, 0.5, 0, -0.5, -1].forEach(function(part) {
+            var v = part * scaleMax, gy = y(v);
+            html += line(left, gy, right, gy, part ? '--bd-eef0f2' : '--chart-season');
+            if (part % 1 === 0) html += text(W - 1, +gy + 2.5, 'end', '--text-muted', (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v));
+        });
 
-        var html = '<svg class="momentum-chart" viewBox="0 0 ' + svgWidth + ' ' + svgHeight + '">';
+        // Tiers du set
+        ['Début', 'Milieu', 'Fin'].forEach(function(label, t) {
+            var tx = left + (t / 3) * (right - left);
+            html += text((tx + (right - left) / 6).toFixed(1), bottom + 11, 'middle', '--text-secondary', label);
+            if (t > 0) html += line(tx.toFixed(1), top, tx.toFixed(1), bottom, '--chart-season', true);
+        });
 
-        // Grilles legeres
-        html += '<line x1="' + padLeft + '" y1="' + topY + '" x2="' + (svgWidth - padRight) + '" y2="' + topY + '" stroke="var(--border-color)" stroke-width="0.5"/>';
-        html += '<line x1="' + padLeft + '" y1="' + botY + '" x2="' + (svgWidth - padRight) + '" y2="' + botY + '" stroke="var(--border-color)" stroke-width="0.5"/>';
+        // Courbe
+        var points = curve.map(function(v, i) { return x(i) + ' ' + y(v); }).join('L');
+        html += '<path d="M' + x(0) + ' ' + mid + 'L' + points + 'L' + x(n) + ' ' + mid + 'Z" fill="url(#' + id + 'Area)"/>';
+        html += '<path d="M' + points + '" fill="none" stroke="url(#' + id + 'Line)" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/>';
+        html += '<circle cx="' + x(n) + '" cy="' + y(curve[n]) + '" r="2.4" fill="var(--bg-primary)" stroke="var(' + (curve[n] < 0 ? COLD : HOT) + ')" stroke-width="1.5"/>';
 
-        // Labels echelle
-        var scaleLabel = scaleMax % 1 === 0 ? scaleMax.toFixed(0) : scaleMax.toFixed(1);
-        html += '<text x="' + (padLeft - 3) + '" y="' + (topY + 4) + '" text-anchor="end" font-size="8" fill="var(--text-secondary)">+' + scaleLabel + '</text>';
-        html += '<text x="' + (padLeft - 3) + '" y="' + (midY + 3) + '" text-anchor="end" font-size="8" fill="var(--text-secondary)">0</text>';
-        html += '<text x="' + (padLeft - 3) + '" y="' + (botY + 1) + '" text-anchor="end" font-size="8" fill="var(--text-secondary)">-' + scaleLabel + '</text>';
-
-        // Ligne zero
-        html += '<line x1="' + padLeft + '" y1="' + midY + '" x2="' + (svgWidth - padRight) + '" y2="' + midY + '" stroke="var(--chart-axis)" stroke-width="1"/>';
-
-        // Separateurs tiers + labels abscisse
-        var thirds = ['Début', 'Milieu', 'Fin'];
-        for (var t = 0; t < 3; t++) {
-            var thirdX = padLeft + ((t + 0.5) / 3) * chartW;
-            html += '<text x="' + thirdX.toFixed(1) + '" y="' + (botY + 9) + '" text-anchor="middle" font-size="7" fill="var(--text-secondary)">' + thirds[t] + '</text>';
-            if (t > 0) {
-                var sepX = padLeft + (t / 3) * chartW;
-                html += '<line x1="' + sepX.toFixed(1) + '" y1="' + topY + '" x2="' + sepX.toFixed(1) + '" y2="' + botY + '" stroke="var(--border-color)" stroke-width="0.5" stroke-dasharray="3,3"/>';
-            }
-        }
-
-        // Calculer les pentes (derivee) pour la colorisation
-        var slopes = [];
-        var maxSlope = 0;
-        for (var i = 0; i < n; i++) {
-            var slope = avgCurve[i + 1] - avgCurve[i];
-            slopes.push(slope);
-            if (Math.abs(slope) > maxSlope) maxSlope = Math.abs(slope);
-        }
-        if (maxSlope === 0) maxSlope = 1;
-
-        // Courbe segment par segment : couleur selon la pente
-        // Pente positive (Jen accelere) = rouge chaud, pente negative (Adv accelere) = bleu froid
-        for (var i = 0; i < n; i++) {
-            var x1 = padLeft + (i / n) * chartW;
-            var x2 = padLeft + ((i + 1) / n) * chartW;
-            var y1 = midY - (avgCurve[i] / scaleMax) * (chartH / 2);
-            var y2 = midY - (avgCurve[i + 1] / scaleMax) * (chartH / 2);
-            html += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + momentumColor(slopes[i], maxSlope) + '" stroke-width="2" stroke-linecap="round"/>';
-        }
-
-        // Pastille finale coloree selon derniere pente
-        var lastX = padLeft + chartW;
-        var lastY = midY - (avgCurve[n] / scaleMax) * (chartH / 2);
-        var lastSlope = slopes.length > 0 ? slopes[slopes.length - 1] : 0;
-        html += '<circle cx="' + lastX.toFixed(1) + '" cy="' + lastY.toFixed(1) + '" r="3" fill="' + momentumColor(lastSlope, maxSlope) + '"/>';
-
-        // Labels Jen / Adversaires
-        html += '<text x="' + (svgWidth - padRight) + '" y="' + (topY + 4) + '" text-anchor="end" font-size="7" fill="var(--loss-tx)" opacity="0.6">Jen +</text>';
-        html += '<text x="' + (svgWidth - padRight) + '" y="' + (botY - 1) + '" text-anchor="end" font-size="7" fill="var(--accent-blue-tx)" opacity="0.6">Adv +</text>';
-
-        html += '</svg>';
-        return html;
+        // À gauche, la courbe part de 0 : les noms ne la touchent pas
+        html += text(left + 3, top + 9, 'start', HOT, 'Jen +', true) + text(left + 3, bottom - 4, 'start', COLD, 'Adv +', true);
+        return html + '</svg>';
     },
 
     renderPlayerStats(matches) {

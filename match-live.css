@@ -392,11 +392,6 @@
             width: 60px;
         }
 
-        .score-header-right .theme-toggle button {
-            padding: 5px 7px;
-            font-size: 10px;
-        }
-
         @media (max-width: 380px) {
             .team-name { max-width: 56px !important; }
         }

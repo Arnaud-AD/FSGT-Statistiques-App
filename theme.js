@@ -1,7 +1,7 @@
 /**
  * Mode clair / sombre. Chargé dans le <head>, avant l'affichage : la page n'apparaît jamais dans la mauvaise couleur.
  * Le choix reste dans ce navigateur (localStorage, rien n'est envoyé). Sans choix : réglage clair/sombre de l'appareil.
- * Couleurs : base.css. Bouton : <div class="theme-toggle"> dans l'en-tête de chaque page.
+ * Couleurs : base.css. Interrupteur : <button class="theme-toggle"> dans l'en-tête de chaque page.
  */
 const Theme = {
     KEY: 'theme',
@@ -28,9 +28,7 @@ const Theme = {
     },
 
     _syncButtons() {
-        document.querySelectorAll('.theme-toggle button').forEach(b => {
-            b.setAttribute('aria-pressed', String((b.dataset.theme === 'dark') === this.isDark));
-        });
+        document.querySelectorAll('.theme-toggle').forEach(b => b.setAttribute('aria-checked', String(this.isDark)));
     },
 
     /** Valeur actuelle d'une couleur de base.css, pour les dessins sur <canvas> */
@@ -55,9 +53,9 @@ document.addEventListener('DOMContentLoaded', () => {
     Theme._syncButtons();
     document.querySelectorAll('.app-version').forEach(el => { el.textContent = ' - v' + Theme.VERSION; }); // pied de page
     document.addEventListener('click', e => {
-        const button = e.target.closest('.theme-toggle button');
+        const button = e.target.closest('.theme-toggle');
         if (!button) return;
         if (e.detail) button.blur(); // clic à la souris : pas de contour de sélection qui reste
-        if ((button.dataset.theme === 'dark') !== Theme.isDark) Theme.choose(button.dataset.theme);
+        Theme.choose(Theme.isDark ? 'light' : 'dark');
     });
 });

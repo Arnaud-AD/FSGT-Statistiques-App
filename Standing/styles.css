@@ -846,7 +846,7 @@
         .sub-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
         .sub-tab { padding: 8px 20px; border-radius: 20px; font-size: 13px; font-weight: 500; color: var(--text-secondary); cursor: pointer; border: 1px solid var(--border-color); background: var(--bg-primary); transition: all 0.2s; }
         .sub-tab:hover { background: var(--bg-header); }
-        .sub-tab.active { background: var(--text-primary); color: var(--on-ink); border-color: var(--text-primary); }
+        .sub-tab.active { background: var(--ink); color: #fff; border-color: var(--ink-bd); }
         .sub-tab-content { display: none; animation: fadeIn 0.3s ease; }
         .sub-tab-content.active { display: block; }
         .classement-sub-tab-content { display: none; animation: fadeIn 0.3s ease; }

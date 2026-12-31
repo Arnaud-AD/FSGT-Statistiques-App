@@ -220,9 +220,9 @@ body {
 }
 
 .season-btn.active {
-    background: var(--text-primary);
-    color: var(--on-ink);
-    border-color: var(--text-primary);
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink-bd);
     font-weight: 700;
 }
 
@@ -877,6 +877,9 @@ body {
     width: 100%;
     display: block;
 }
+.momentum-chart text { font: 7.5px 'Google Sans', Roboto, sans-serif; }
+.momentum-chart text[font-weight] { font-weight: 600; }
+.momentum-chart :is(line, path, circle) { vector-effect: non-scaling-stroke; } /* traits aussi fins sur grand écran */
 
 /* Detail d'un match : meme taille que dans l'onglet Annee sur ordinateur */
 #momentumMatchSection .momentum-chart {
