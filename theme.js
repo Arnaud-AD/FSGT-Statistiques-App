@@ -54,6 +54,8 @@ document.addEventListener('DOMContentLoaded', () => {
     Theme._syncButtons();
     document.addEventListener('click', e => {
         const button = e.target.closest('.theme-toggle button');
-        if (button && (button.dataset.theme === 'dark') !== Theme.isDark) Theme.choose(button.dataset.theme);
+        if (!button) return;
+        if (e.detail) button.blur(); // clic à la souris : pas de contour de sélection qui reste
+        if ((button.dataset.theme === 'dark') !== Theme.isDark) Theme.choose(button.dataset.theme);
     });
 });

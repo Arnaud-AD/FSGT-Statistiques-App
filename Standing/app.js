@@ -1286,7 +1286,7 @@ function renderGinetteStandings() {
                     '<span class="detail-stat"><em>Pén.</em> ' + (t.penalty ? '-' + t.penalty : '0') + '</span>' +
                 '</div>' +
                 '<div class="detail-line">' +
-                    '<span class="detail-label">Matchs</span>' + resultsHtml(t) +
+                    '<span class="detail-label">Matchs</span><span class="detail-matches">' + resultsHtml(t) + '</span>' +
                 '</div>' +
             '</td>' +
         '</tr>' +

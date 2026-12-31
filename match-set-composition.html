@@ -8,19 +8,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Composition Set - Jen et ses Saints</title>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="base.css?v=30.07">
+    <script src="theme.js?v=30.08"></script>
+    <link rel="stylesheet" href="base.css?v=30.08">
     <style>
         :root {
-            --bg-primary: #ffffff;
-            --bg-header: #f8f9fa;
-            --text-primary: #202124;
-            --text-secondary: #5f6368;
-            --border-color: #e8eaed;
-            --accent-blue: #0056D2;
             --court-blue: #2563eb;
             --court-orange: #f59e0b;
-            --win-color: #34a853;
-            --loss-color: #ea4335;
         }
 
         * {
@@ -44,7 +37,7 @@
             display: flex;
             flex-direction: column;
             min-height: 100vh;
-            min-height: 100dvh;
+            min-height: min(100dvh, 900px); /* écran très haut : le bouton du bas reste près du contenu */
         }
 
         /* Header */
@@ -401,7 +394,7 @@
             font-weight: 500;
             cursor: pointer;
             border: 2px solid var(--border-color);
-            background: white;
+            background: var(--bg-primary);
             transition: all 0.2s;
         }
 
@@ -462,11 +455,11 @@
         }
 
         .status-message.warning {
-            color: var(--loss-color);
+            color: var(--loss-tx);
         }
 
         .status-message.success {
-            color: var(--win-color);
+            color: var(--win-tx);
         }
 
         /* Modal */
@@ -488,7 +481,7 @@
         }
 
         .modal {
-            background: white;
+            background: var(--card);
             border-radius: 16px;
             padding: 24px;
             width: 90%;
@@ -500,7 +493,7 @@
             width: 48px;
             height: 48px;
             border-radius: 50%;
-            background: #fef3c7;
+            background: var(--bg-fef3c7);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -532,7 +525,7 @@
             flex: 1;
             padding: 12px;
             border: 1px solid var(--border-color);
-            background: white;
+            background: var(--bg-primary);
             border-radius: 8px;
             font-size: 14px;
             font-weight: 500;
@@ -575,6 +568,7 @@
                 <h1 class="header-title">Composition de départ</h1>
                 <p class="header-subtitle" id="matchInfo">Set 1</p>
             </div>
+            <div class="theme-toggle" role="group" aria-label="Couleurs"><button type="button" data-theme="light">Clair</button><button type="button" data-theme="dark">Sombre</button></div>
             <span class="set-badge">SET 1</span>
         </header>
 
@@ -738,12 +732,12 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" integrity="sha384-I1LYojsZ5RM1cOda44Z2h42Qa6YfsQ1XkXxREnhp4ueYBR/4d1pG1K+NZM537Vsj" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js" integrity="sha384-Tsd7RAB2e2isM7pHHNFd4hZbrHBtszy6x4HCQqkLDM7PTHvRAjrMZKBOP2ntQDqc" crossorigin="anonymous"></script>
-    <script src="firebase-config.js?v=30.07"></script>
+    <script src="firebase-config.js?v=30.08"></script>
     <script>if (!/\.github\.io$/.test(location.hostname)) document.write('<script src="admin-config.js"><\/script>'); // absent du site public</script>
-    <script src="firebase-sync.js?v=30.07"></script>
-    <script src="admin-guard.js?v=30.07"></script>
+    <script src="firebase-sync.js?v=30.08"></script>
+    <script src="admin-guard.js?v=30.08"></script>
 
-    <script src="storage.js?v=30.07"></script>
+    <script src="storage.js?v=30.08"></script>
     <script>
         function escapeHtml(s){if(!s)return'';var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
 

@@ -12,19 +12,9 @@
     </script>
     <title>Équipe Manager - Jen et ses Saints</title>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="base.css?v=30.07">
+    <script src="theme.js?v=30.08"></script>
+    <link rel="stylesheet" href="base.css?v=30.08">
     <style>
-        :root {
-            --bg-primary: #ffffff;
-            --bg-header: #f8f9fa;
-            --text-primary: #202124;
-            --text-secondary: #5f6368;
-            --border-color: #e8eaed;
-            --accent-orange: #ff6b35;
-            --accent-blue: #0056D2;
-            --win-color: #34a853;
-            --loss-color: #ea4335;
-        }
 
         * {
             margin: 0;
@@ -172,34 +162,34 @@
         }
 
         .poste-passeur {
-            background: #ede9fe;
-            color: #7c3aed;
+            background: var(--bg-ede9fe);
+            color: var(--tx-7c3aed);
         }
 
         .poste-penetrant {
-            background: #f3f4f6;
-            color: #4b5563;
+            background: var(--bg-f3f4f6);
+            color: var(--tx-4b5563);
         }
 
         .form-hint {
             margin: 6px 0 0;
             font-size: 12px;
-            color: #6b7280;
+            color: var(--tx-6b7280);
         }
 
         .poste-r4 {
-            background: #dbeafe;
-            color: #2563eb;
+            background: var(--bg-dbeafe);
+            color: var(--tx-2563eb);
         }
 
         .poste-centre {
-            background: #fee2e2;
-            color: #dc2626;
+            background: var(--bg-fee2e2);
+            color: var(--tx-dc2626);
         }
 
         .poste-pointu {
-            background: #dcfce7;
-            color: #16a34a;
+            background: var(--bg-dcfce7);
+            color: var(--tx-16a34a);
         }
 
         .actions-cell {
@@ -223,8 +213,8 @@
         }
 
         .action-btn.delete:hover {
-            background: #fee2e2;
-            color: var(--loss-color);
+            background: var(--bg-fee2e2);
+            color: var(--loss-tx);
         }
 
         /* Add button */
@@ -270,7 +260,7 @@
         }
 
         .modal {
-            background: white;
+            background: var(--card);
             border-radius: 16px;
             padding: 24px;
             width: 90%;
@@ -319,7 +309,7 @@
             border-radius: 8px;
             font-size: 14px;
             font-family: inherit;
-            background: white;
+            background: var(--bg-primary);
             cursor: pointer;
         }
 
@@ -349,12 +339,12 @@
 
         .checkbox-item:hover {
             border-color: var(--accent-blue);
-            background: #f0f7ff;
+            background: var(--bg-f0f7ff);
         }
 
         .checkbox-item:has(input:checked) {
             border-color: var(--accent-blue);
-            background: #e8f2ff;
+            background: var(--bg-e8f2ff);
         }
 
         .checkbox-item input[type="checkbox"] {
@@ -379,7 +369,7 @@
             flex: 1;
             padding: 12px;
             border: 1px solid var(--border-color);
-            background: white;
+            background: var(--bg-primary);
             border-radius: 8px;
             font-size: 14px;
             font-weight: 500;
@@ -440,6 +430,7 @@
                 <h1 class="header-title">Équipe Manager</h1>
                 <p class="header-subtitle">Jen et ses Saints</p>
             </div>
+            <div class="theme-toggle" role="group" aria-label="Couleurs"><button type="button" data-theme="light">Clair</button><button type="button" data-theme="dark">Sombre</button></div>
         </header>
 
         <!-- Section joueurs -->
@@ -531,13 +522,13 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" integrity="sha384-I1LYojsZ5RM1cOda44Z2h42Qa6YfsQ1XkXxREnhp4ueYBR/4d1pG1K+NZM537Vsj" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js" integrity="sha384-Tsd7RAB2e2isM7pHHNFd4hZbrHBtszy6x4HCQqkLDM7PTHvRAjrMZKBOP2ntQDqc" crossorigin="anonymous"></script>
-    <script src="firebase-config.js?v=30.07"></script>
+    <script src="firebase-config.js?v=30.08"></script>
     <script>if (!/\.github\.io$/.test(location.hostname)) document.write('<script src="admin-config.js"><\/script>'); // absent du site public</script>
-    <script src="firebase-sync.js?v=30.07"></script>
-    <script src="analytics.js?v=30.07"></script>
-    <script src="admin-guard.js?v=30.07"></script>
+    <script src="firebase-sync.js?v=30.08"></script>
+    <script src="analytics.js?v=30.08"></script>
+    <script src="admin-guard.js?v=30.08"></script>
 
-    <script src="storage.js?v=30.07"></script>
+    <script src="storage.js?v=30.08"></script>
     <script>
         function escapeHtml(s){if(!s)return'';var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
 

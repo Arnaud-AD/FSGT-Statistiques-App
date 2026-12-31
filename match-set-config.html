@@ -12,19 +12,9 @@
     </script>
     <title>Configuration Set - Jen et ses Saints</title>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="base.css?v=30.07">
+    <script src="theme.js?v=30.08"></script>
+    <link rel="stylesheet" href="base.css?v=30.08">
     <style>
-        :root {
-            --bg-primary: #ffffff;
-            --bg-header: #f8f9fa;
-            --text-primary: #202124;
-            --text-secondary: #5f6368;
-            --border-color: #e8eaed;
-            --accent-blue: #0056D2;
-            --accent-orange: #ff6b35;
-            --win-color: #34a853;
-            --loss-color: #ea4335;
-        }
 
         * {
             margin: 0;
@@ -47,7 +37,7 @@
             display: flex;
             flex-direction: column;
             min-height: 100vh;
-            min-height: 100dvh;
+            min-height: min(100dvh, 900px); /* écran très haut : le bouton du bas reste près du contenu */
         }
 
         /* Header */
@@ -186,7 +176,7 @@
         }
 
         .toggle-status.on {
-            color: var(--win-color);
+            color: var(--win-tx);
             font-weight: 500;
         }
 
@@ -219,7 +209,7 @@
             border-radius: 8px;
             font-size: 14px;
             font-family: inherit;
-            background: white;
+            background: var(--bg-primary);
             cursor: pointer;
             appearance: none;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%235f6368' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
@@ -282,7 +272,7 @@
         .score-final-preview {
             margin-top: 12px;
             padding: 10px;
-            background: white;
+            background: var(--bg-primary);
             border: 1px solid var(--border-color);
             border-radius: 8px;
             text-align: center;
@@ -335,7 +325,7 @@
         .radio-option label {
             display: block;
             padding: 10px 12px;
-            background: white;
+            background: var(--bg-primary);
             border: 2px solid var(--border-color);
             border-radius: 8px;
             text-align: center;
@@ -347,8 +337,8 @@
 
         .radio-option input:checked + label {
             border-color: var(--accent-blue);
-            background: #e8f0fe;
-            color: var(--accent-blue);
+            background: var(--bg-e8f0fe);
+            color: var(--accent-blue-tx);
         }
 
         .radio-option label:hover {
@@ -421,7 +411,7 @@
         .score-preview {
             margin-top: 16px;
             padding: 12px 16px;
-            background: white;
+            background: var(--bg-primary);
             border: 1px solid var(--border-color);
             border-radius: 10px;
             text-align: center;
@@ -483,7 +473,7 @@
         }
 
         .modal {
-            background: white;
+            background: var(--card);
             border-radius: 16px;
             padding: 24px;
             width: 90%;
@@ -495,7 +485,7 @@
             width: 48px;
             height: 48px;
             border-radius: 50%;
-            background: #fef3c7;
+            background: var(--bg-fef3c7);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -527,7 +517,7 @@
             flex: 1;
             padding: 12px;
             border: 1px solid var(--border-color);
-            background: white;
+            background: var(--bg-primary);
             border-radius: 8px;
             font-size: 14px;
             font-weight: 500;
@@ -570,6 +560,7 @@
                 <h1 class="header-title">Configuration du Set</h1>
                 <p class="header-subtitle" id="matchInfo">vs Adversaire</p>
             </div>
+            <div class="theme-toggle" role="group" aria-label="Couleurs"><button type="button" data-theme="light">Clair</button><button type="button" data-theme="dark">Sombre</button></div>
             <span class="set-badge" id="setBadge">SET 1</span>
         </header>
 
@@ -638,7 +629,7 @@
                 </div>
                 <input type="url" id="youtubeUrl"
                        placeholder="https://www.youtube.com/watch?v=..."
-                       style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; font-family: inherit; background: white;"
+                       style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; font-family: inherit; background: var(--bg-primary); color: var(--field-text);"
                        onfocus="this.style.borderColor='var(--accent-blue)'"
                        onblur="this.style.borderColor='var(--border-color)'">
             </div>
@@ -709,12 +700,12 @@
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" integrity="sha384-I1LYojsZ5RM1cOda44Z2h42Qa6YfsQ1XkXxREnhp4ueYBR/4d1pG1K+NZM537Vsj" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js" integrity="sha384-Tsd7RAB2e2isM7pHHNFd4hZbrHBtszy6x4HCQqkLDM7PTHvRAjrMZKBOP2ntQDqc" crossorigin="anonymous"></script>
-    <script src="firebase-config.js?v=30.07"></script>
+    <script src="firebase-config.js?v=30.08"></script>
     <script>if (!/\.github\.io$/.test(location.hostname)) document.write('<script src="admin-config.js"><\/script>'); // absent du site public</script>
-    <script src="firebase-sync.js?v=30.07"></script>
-    <script src="admin-guard.js?v=30.07"></script>
+    <script src="firebase-sync.js?v=30.08"></script>
+    <script src="admin-guard.js?v=30.08"></script>
 
-    <script src="storage.js?v=30.07"></script>
+    <script src="storage.js?v=30.08"></script>
     <script>
         // Récupérer les données du match
         const currentMatch = Storage.getCurrentMatch();
