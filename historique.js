@@ -13231,7 +13231,8 @@ const PageLoader = {
     /** Mode clair / sombre : les graphiques sont redessinés, sur le match et le set déjà affichés. */
     onThemeChange() {
         if (!this._shown) return;
-        HistoriqueData.touch(); // les calculs gardés en mémoire contiennent des couleurs
+        // Les calculs gardés en mémoire contiennent des couleurs : un tableau neuf les fait refaire
+        if (HistoriqueData._cache) HistoriqueData._cache = HistoriqueData._cache.slice();
         var picked = MatchStatsView._userPicked;
         MatchStatsView._userPicked = true;
         this._render();
