@@ -191,40 +191,6 @@
     },
     {
       "rank": 5,
-      "team": "coc2",
-      "mj": 4,
-      "g": 1,
-      "p": 3,
-      "setPlus": 8,
-      "setMinus": 10,
-      "ds": -2,
-      "coefSet": "0.80",
-      "ptsPlus": 382,
-      "ptsMinus": 386,
-      "dp": "-4",
-      "coefPts": "0.99",
-      "pts": 8,
-      "formAller": [
-        "C",
-        "C",
-        "D",
-        "L",
-        "W",
-        "D",
-        "P"
-      ],
-      "formRetour": [
-        "D",
-        "D",
-        "D",
-        "D",
-        "P",
-        "P",
-        "P"
-      ]
-    },
-    {
-      "rank": 6,
       "team": "gail",
       "mj": 4,
       "g": 2,
@@ -252,6 +218,40 @@
         "D",
         "D",
         "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    {
+      "rank": 6,
+      "team": "coc2",
+      "mj": 4,
+      "g": 1,
+      "p": 3,
+      "setPlus": 8,
+      "setMinus": 10,
+      "ds": -2,
+      "coefSet": "0.80",
+      "ptsPlus": 382,
+      "ptsMinus": 386,
+      "dp": "-4",
+      "coefPts": "0.99",
+      "pts": 8,
+      "formAller": [
+        "C",
+        "C",
+        "D",
+        "L",
+        "W",
+        "D",
+        "P"
+      ],
+      "formRetour": [
+        "D",
+        "D",
+        "D",
+        "D",
         "P",
         "P",
         "P"
@@ -1333,7 +1333,7 @@
           5,
           8
         ],
-        "rank": 5
+        "rank": 6
       },
       "gail": {
         "points": [
@@ -1343,7 +1343,7 @@
           7,
           8
         ],
-        "rank": 6
+        "rank": 5
       },
       "miel": {
         "points": [

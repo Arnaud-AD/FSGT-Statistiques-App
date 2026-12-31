@@ -319,43 +319,6 @@
     },
     {
       "rank": 8,
-      "team": "rsc",
-      "mj": 5,
-      "g": 1,
-      "p": 4,
-      "setPlus": 6,
-      "setMinus": 13,
-      "ds": -7,
-      "coefSet": "0.46",
-      "ptsPlus": 394,
-      "ptsMinus": 442,
-      "dp": "-48",
-      "coefPts": "0.89",
-      "pts": 7,
-      "pen": 0,
-      "formAller": [
-        "L",
-        "L",
-        "D",
-        "L",
-        "W",
-        "L",
-        "P",
-        "P"
-      ],
-      "formRetour": [
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P",
-        "P"
-      ]
-    },
-    {
-      "rank": 9,
       "team": "bier",
       "mj": 5,
       "g": 1,
@@ -377,6 +340,43 @@
         "L",
         "L",
         "P",
+        "P",
+        "P"
+      ],
+      "formRetour": [
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P"
+      ]
+    },
+    {
+      "rank": 9,
+      "team": "rsc",
+      "mj": 5,
+      "g": 1,
+      "p": 4,
+      "setPlus": 6,
+      "setMinus": 13,
+      "ds": -7,
+      "coefSet": "0.46",
+      "ptsPlus": 394,
+      "ptsMinus": 442,
+      "dp": "-48",
+      "coefPts": "0.89",
+      "pts": 7,
+      "pen": 0,
+      "formAller": [
+        "L",
+        "L",
+        "D",
+        "L",
+        "W",
+        "L",
         "P",
         "P"
       ],
@@ -1664,7 +1664,7 @@
           6,
           7
         ],
-        "rank": 8
+        "rank": 9
       },
       "bier": {
         "points": [
@@ -1675,7 +1675,7 @@
           6,
           7
         ],
-        "rank": 9
+        "rank": 8
       }
     }
   }
