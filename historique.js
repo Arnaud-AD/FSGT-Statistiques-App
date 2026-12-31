@@ -6386,7 +6386,8 @@ const ImpactView = {
 // Le MVP, puis trois groupes :
 //   Technique : un titre par geste, de Service à Bloc, et Libéro ;
 //   Décisif   : Plus longue série, Clutch, Side-out ;
-//   Collectif : Leader de vestiaire, Porte-bonheur, Progression, Polyvalent. Sur la saison seulement.
+//   Collectif : Joueur leader, Porte-bonheur, Progression, Polyvalent. Sur la saison seulement.
+//               Joueur leader passe en dernier tant qu'il n'est pas rempli (vote de fin de saison).
 // Tous les matchs ont les mêmes lignes : si personne n'a le minimum, la ligne affiche un tiret.
 //
 // Minimum de toutes les lignes : un quart des points, ou 5 sets (PlusMinusCalculator.regulars).
@@ -6394,8 +6395,9 @@ const ImpactView = {
 const Distinctions = {
 
     // Vote de l'équipe en fin de saison (« Joueur Leader » dans vote.html), jamais un calcul : aucune stat ne le
-    // retrouve. Une ligne à ajouter après chaque vote. Une saison plus récente que le dernier vote affiche « À élire ».
-    LEADER_DE_VESTIAIRE: {
+    // retrouve. Une ligne à ajouter après chaque vote. Sans vote, la ligne passe en dernier :
+    // « À élire » pour la saison en cours, « Pas de vote » pour une saison plus ancienne.
+    JOUEUR_LEADER: {
         '2025-2026': 'Jennifer'
     },
 
@@ -6452,7 +6454,7 @@ const Distinctions = {
      * @param {Array} matches - un match, ou tous ceux de la saison affichée
      * @param {{isSeason: boolean, filter: function}} opts - filter : même filtre de matchs pour la saison passée
      * @returns {{mvp, groups: Array<{title, lines}>, foot, roles}}
-     *   ligne : { emoji, label, title, winners: [{ name, how }], value, unit, short, podium: [{ name, text, share }] }
+     *   ligne : { emoji, label, title, winners: [{ name, how }], value, unit, short, podium: [{ name, text, share, parts }] }
      */
     compute(matches, opts) {
         var self = this;
@@ -6464,9 +6466,12 @@ const Distinctions = {
         ];
         if (c.isSeason) {
             // Ces lignes-là sont cachées quand elles sont vides
-            groups.push({ title: 'Collectif', lines: [
-                this._leader(c), this._porteBonheur(c), this._progression(c, opts.filter), this._polyvalent(c)
-            ].filter(Boolean) });
+            var leader = this._leader(c);
+            var lines = [this._porteBonheur(c), this._progression(c, opts.filter), this._polyvalent(c)];
+            // Joueur leader : en dernier tant qu'il n'est pas rempli, en premier dès que l'élu est inscrit
+            if (leader && !leader.winners.length) lines.push(leader);
+            else lines.unshift(leader);
+            groups.push({ title: 'Collectif', lines: lines.filter(Boolean) });
         }
         // Au-delà de 20 sets, 5 sets sont plus faciles à atteindre qu'un quart des points
         var min = c.sets.length >= 4 * PlusMinusCalculator.MIN_SETS ? PlusMinusCalculator.MIN_SETS + ' sets' : 'un quart des points';
@@ -6500,7 +6505,8 @@ const Distinctions = {
     },
 
     // Une ligne : le premier du classement, son chiffre et le podium.
-    // candidates : [{ name, score (classement), text (podium), share (barre, 0 à 100), shown, how }]
+    // candidates : [{ name, score (classement), text (podium), share (barre, 0 à 100), shown, how, parts }]
+    // parts : [{ role, share }], une barre découpée par poste à la place de share
     // À score égal, le meilleur chiffre affiché passe devant. S'il est égal aussi, le titre est partagé.
     // shared : partagé dès que le chiffre affiché est égal, même si les décimales cachées diffèrent.
     _line(def, candidates) {
@@ -6514,7 +6520,8 @@ const Distinctions = {
             return r.shown.value === first.shown.value && (def.shared || r.score === first.score);
         }).map(function(r) { return { name: r.name, how: r.how || def.how }; });
         line.podium = ranked.map(function(r) {
-            return { name: r.name, text: r.text, share: Math.round(r.share !== undefined ? r.share : 100 * r.score / first.score) };
+            return { name: r.name, text: r.text, parts: r.parts,
+                share: Math.round(r.share !== undefined ? r.share : 100 * r.score / first.score) };
         });
         return line;
     },
@@ -6676,14 +6683,16 @@ const Distinctions = {
         return seasons.length && seasons.every(function(s) { return s === seasons[0]; }) ? seasons[0] : null;
     },
 
-    // 📣 Leader de vestiaire : vote de l'équipe (LEADER_DE_VESTIAIRE)
+    // 📣 Joueur leader : vote de l'équipe (JOUEUR_LEADER). Dernier tant que pas rempli : sans élu, la ligne
+    // reste en dernier du groupe Collectif (voir compute). Avec un élu, elle passe en premier.
     _leader(c) {
         var season = this._season(c);
-        var line = { emoji: '📣', label: 'Leader de vestiaire', title: 'Leader de vestiaire', winners: [], podium: [] };
-        var name = this.LEADER_DE_VESTIAIRE[season];
+        var line = { emoji: '📣', label: 'Joueur leader', title: 'Joueur leader', winners: [], podium: [] };
+        var name = this.JOUEUR_LEADER[season];
         if (name) return Object.assign(line, { winners: [{ name: name }], unit: 'vote de l\'équipe', short: 'Vote' });
-        var lastVote = Object.keys(this.LEADER_DE_VESTIAIRE).sort().pop() || '';
-        return season > lastVote ? Object.assign(line, { none: 'À élire', unit: 'en fin de saison' }) : null;
+        var lastVote = Object.keys(this.JOUEUR_LEADER).sort().pop() || '';
+        if (!season) return null; // plusieurs saisons à la fois
+        return Object.assign(line, season > lastVote ? { none: 'À élire', unit: 'en fin de saison' } : { none: 'Pas de vote' });
     },
 
     // 🍀 Porte-bonheur : meilleur +/− par set (colonne +/− du tableau Impact, en Moy). Caché s'il n'est pas positif.
@@ -6728,6 +6737,8 @@ const Distinctions = {
             var pct = Utils.pctParts(roles.map(function(r) { return sets[r]; }), total);
             var text = roles.length + ' postes';
             return { name: name, score: 1 - sets[roles[0]] / total, text: text,
+                // Barre entière = tout son temps de jeu, une couleur par poste
+                parts: roles.map(function(r, i) { return { role: r, share: pct[i] }; }),
                 how: roles.map(function(r, i) { return r + ' ' + pct[i] + '\u00a0%'; }).join(', '),
                 shown: { value: String(roles.length), unit: 'postes', short: text } };
         }).filter(Boolean));
@@ -6754,10 +6765,10 @@ const Distinctions = {
         if (hows.every(function(how) { return how === hows[0]; })) hows = hows.slice(0, 1);
         else hows = line.winners.map(function(w) { return w.how + ' (' + w.name + ')'; });
         var head = '<span class="distinction-emoji">' + line.emoji + '</span>' +
-            '<span><span class="distinction-label">' + line.label + (hows.length ? '<i aria-hidden="true">▾</i>' : '') + '</span>' +
+            '<span class="distinction-title"><span class="distinction-label">' + line.label + (hows.length ? '<i aria-hidden="true">▾</i>' : '') + '</span>' +
             '<span class="distinction-name' + (line.winners.length ? '' : ' distinction-none') + '">' +
             (line.winners.map(function(w) {
-                return esc(w.name) + '<span class="bilan-role-dot" style="background:' + color(w.name) + '"></span>';
+                return '<span>' + esc(w.name) + '<span class="bilan-role-dot" style="background:' + color(w.name) + '"></span></span>';
             }).join(' ') || line.none || '−') + '</span></span>' +
             '<span class="distinction-value">' + (line.value ? '<b>' + line.value + '</b>' : '') + (line.unit || '') + '</span>';
         cls = 'distinction' + (cls ? ' ' + cls : '');
@@ -6766,8 +6777,10 @@ const Distinctions = {
         return '<details class="' + cls + '" name="distinction"><summary class="distinction-head">' + head + '</summary>' +
             '<div class="distinction-more">' + hows.map(function(how) { return '<p>' + esc(how) + '</p>'; }).join('') + (line.podium.length > 1
                 ? '<ol>' + line.podium.map(function(p) {
-                    return '<li><span>' + esc(p.name) + '</span><span class="distinction-bar"><i style="width:' + p.share + '%;background:' +
-                        color(p.name) + '"></i></span><b>' + p.text + '</b></li>';
+                    var bar = (p.parts || [{ share: p.share }]).map(function(part) {
+                        return '<i style="width:' + part.share + '%;background:' + (BilanView.ROLE_COLORS[part.role] || color(p.name)) + '"></i>';
+                    }).join('');
+                    return '<li><span>' + esc(p.name) + '</span><span class="distinction-bar">' + bar + '</span><b>' + p.text + '</b></li>';
                 }).join('') + '</ol>' : '') +
             '</div></details>';
     },
