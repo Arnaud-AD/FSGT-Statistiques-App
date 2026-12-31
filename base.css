@@ -69,6 +69,7 @@ button, a, [onclick] { -webkit-tap-highlight-color: transparent; }
     --chart-grid: #c4c8cd;  /* grille des radars */
     --chart-season: #c4c7cc;  /* séparations de saisons */
     --chart-grid-strong: #a9aeb4;
+    --momentum-even: #9aa0a6;  /* momentum : points équilibrés */
     --chart-axis: #333333;
     --chart-line: #e8e8e8;
     --chart-ink: #000000;
@@ -152,6 +153,7 @@ html[data-theme="dark"] {
     --chart-grid: #5c5c5c;
     --chart-season: #5c5c5c;
     --chart-grid-strong: #707070;
+    --momentum-even: #b4b4b4;
     --chart-axis: #999999;
     --chart-line: #2a2a2a;
     --chart-ink: #8e8e8e;

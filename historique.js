@@ -12090,7 +12090,8 @@ const YearStatsView = {
 
     // Graphique SVG du momentum à partir d'une courbe d'écart (Jen - Adv), dans le style de Data > Évolution et des radars :
     // trait fin, grille légère, remplissage dégradé, point creux au bout.
-    // Au-dessus de 0 : rouge, Jen chauffe. En dessous : bleu, l'adversaire (échelle de chaleur voulue, ne pas inverser).
+    // Couleur = chaleur des séries (voulu par Arnaud) : rouge quand Jen enchaîne les points gagnés, bleu quand elle enchaîne
+    // les points perdus, gris quand ça s'équilibre. Elle ne dépend pas de qui mène.
     buildMomentumSvg(rawCurve, opts) {
         opts = opts || {};
 
@@ -12113,19 +12114,36 @@ const YearStatsView = {
         var text = function(tx, ty, anchor, color, label, weight) {
             return '<text x="' + tx + '" y="' + ty + '" text-anchor="' + anchor + '" fill="var(' + color + ')"' + (weight ? ' font-weight="600"' : '') + '>' + label + '</text>';
         };
-        var stop = function(offset, color, opacity) {
-            return '<stop offset="' + offset + '" style="stop-color:var(' + color + ');stop-opacity:' + opacity + '"/>';
-        };
-        var HOT = '--loss-tx', COLD = '--accent-blue-tx';
 
-        // Deux dégradés de haut en bas, qui changent de couleur à 0. Un nom par graphique : la page en a plusieurs.
-        var id = 'momentum' + (this._momentumCount = (this._momentumCount || 0) + 1);
-        var gradient = function(name, stops) {
-            return '<linearGradient id="' + id + name + '" gradientUnits="userSpaceOnUse" x1="0" y1="' + top + '" x2="0" y2="' + bottom + '">' + stops + '</linearGradient>';
+        // Chaleur entre deux points : moyenne des pentes voisines. Une série la fait monter, une alternance l'annule.
+        var heat = [];
+        for (var k = 0; k < n; k++) {
+            var sum = 0, weights = 0;
+            for (var j = Math.max(0, k - 6); j <= Math.min(n - 1, k + 6); j++) {
+                var weight = Math.exp(-(j - k) * (j - k) / 4.5);
+                sum += weight * (curve[j + 1] - curve[j]);
+                weights += weight;
+            }
+            heat.push(sum / weights);
+        }
+        var heatMax = Math.max.apply(null, heat.map(Math.abs)) || 1;
+        var rgb = function(name) { return Theme.css(name).match(/[0-9a-f]{2}/gi).map(function(h) { return parseInt(h, 16); }); };
+        var hot = rgb('--loss-tx'), cold = rgb('--accent-blue-tx'), even = rgb('--momentum-even');
+        var heatColor = function(k) {
+            var t = heat[k] / heatMax, side = t < 0 ? cold : hot;
+            return 'rgb(' + even.map(function(v, c) { return Math.round(v + (side[c] - v) * Math.pow(Math.abs(t), 0.6)); }).join(',') + ')';
         };
+
+        // Dégradé de gauche à droite pour la chaleur, et voile qui efface le remplissage près de 0.
+        // Un nom par graphique : la page en a plusieurs.
+        var id = 'momentum' + (this._momentumCount = (this._momentumCount || 0) + 1);
         var html = '<svg class="momentum-chart" viewBox="0 0 ' + W + ' ' + H + '"><defs>' +
-            gradient('Line', stop(0.5, HOT, 1) + stop(0.5, COLD, 1)) +
-            gradient('Area', stop(0, HOT, 0.38) + stop(0.5, HOT, 0.05) + stop(0.5, COLD, 0.05) + stop(1, COLD, 0.38)) + '</defs>';
+            '<linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="' + left + '" y1="0" x2="' + right + '" y2="0">' +
+            heat.map(function(_, k) { return '<stop offset="' + ((k + 0.5) / n).toFixed(4) + '" stop-color="' + heatColor(k) + '"/>'; }).join('') + '</linearGradient>' +
+            '<linearGradient id="' + id + 'Fade" x1="0" y1="0" x2="0" y2="1">' +
+            [[0, 0.48], [0.5, 0.06], [1, 0.48]].map(function(f) { return '<stop offset="' + f[0] + '" stop-color="#fff" stop-opacity="' + f[1] + '"/>'; }).join('') + '</linearGradient>' +
+            '<mask id="' + id + 'Mask" maskUnits="userSpaceOnUse" x="0" y="' + top + '" width="' + W + '" height="' + (bottom - top) + '">' +
+            '<rect x="0" y="' + top + '" width="' + W + '" height="' + (bottom - top) + '" fill="url(#' + id + 'Fade)"/></mask></defs>';
 
         // Grille et échelle à droite, comme dans Data
         [1, 0.5, 0, -0.5, -1].forEach(function(part) {
@@ -12143,12 +12161,12 @@ const YearStatsView = {
 
         // Courbe
         var points = curve.map(function(v, i) { return x(i) + ' ' + y(v); }).join('L');
-        html += '<path d="M' + x(0) + ' ' + mid + 'L' + points + 'L' + x(n) + ' ' + mid + 'Z" fill="url(#' + id + 'Area)"/>';
-        html += '<path d="M' + points + '" fill="none" stroke="url(#' + id + 'Line)" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/>';
-        html += '<circle cx="' + x(n) + '" cy="' + y(curve[n]) + '" r="2.4" fill="var(--bg-primary)" stroke="var(' + (curve[n] < 0 ? COLD : HOT) + ')" stroke-width="1.5"/>';
+        html += '<path d="M' + x(0) + ' ' + mid + 'L' + points + 'L' + x(n) + ' ' + mid + 'Z" fill="url(#' + id + ')" mask="url(#' + id + 'Mask)"/>';
+        html += '<path d="M' + points + '" fill="none" stroke="url(#' + id + ')" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/>';
+        html += '<circle cx="' + x(n) + '" cy="' + y(curve[n]) + '" r="2.4" fill="var(--bg-primary)" stroke="' + heatColor(n - 1) + '" stroke-width="1.5"/>';
 
         // À gauche, la courbe part de 0 : les noms ne la touchent pas
-        html += text(left + 3, top + 9, 'start', HOT, 'Jen +', true) + text(left + 3, bottom - 4, 'start', COLD, 'Adv +', true);
+        html += text(left + 3, top + 9, 'start', '--loss-tx', 'Jen +', true) + text(left + 3, bottom - 4, 'start', '--accent-blue-tx', 'Adv +', true);
         return html + '</svg>';
     },
 

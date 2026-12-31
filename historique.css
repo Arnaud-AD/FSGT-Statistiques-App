@@ -1175,11 +1175,13 @@ body {
     flex-shrink: 0;
 }
 
-/* Pastilles empilees verticalement (multi-postes dans stat tables) */
+/* Joueur à plusieurs postes : deux pastilles par colonne, la ligne garde la hauteur d'un joueur à un seul poste */
 .role-dots {
-    display: inline-flex;
-    flex-direction: column;
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-template-rows: auto auto;
     gap: 1px;
+    margin-block: -2px;
     flex-shrink: 0;
     vertical-align: middle;
 }
