@@ -644,7 +644,7 @@ body {
 
 .distinctions-modal-title {
     font-family: 'Google Sans', sans-serif;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--text-primary);
     padding: 16px 44px 8px 16px;
@@ -2044,15 +2044,26 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
 
 .distinction-head {
     display: grid;
-    grid-template-columns: 24px minmax(0, 1fr) auto;
+    grid-template-columns: 18px 108px minmax(min-content, 1fr) auto;
     align-items: center;
-    column-gap: 10px;
-    padding: 7px 12px;
+    column-gap: 6px;
+    padding: 9px 8px;
     list-style: none;
 }
 
 .distinction-head::-webkit-details-marker {
     display: none;
+}
+
+/* Titre et nom sont deux colonnes de la ligne */
+.distinction-title {
+    display: contents;
+}
+
+.distinction-name > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
 summary.distinction-head {
@@ -2066,15 +2077,14 @@ summary.distinction-head {
 }
 
 .distinction-emoji {
-    font-size: 19px;
+    font-size: 13px;
     line-height: 1;
     text-align: center;
 }
 
 .distinction-label {
-    display: block;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.35;
     color: var(--text-secondary);
 }
@@ -2089,60 +2099,50 @@ summary.distinction-head {
 .distinction-name {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     column-gap: 6px;
-    font-size: 15px;
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 500;
     line-height: 1.35;
 }
 
 .distinction-none {
-    font-weight: 600;
     color: var(--text-secondary);
 }
 
 .distinction-value {
-    text-align: right;
-    font-size: 11px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: baseline;
+    column-gap: 4px;
+    font-size: 10px;
     line-height: 1.4;
+    white-space: nowrap;
     color: var(--text-secondary);
 }
 
 .distinction-value b {
-    display: block;
-    font-size: 15px;
+    font-size: 12px;
     font-weight: 700;
-    line-height: 1.3;
     color: var(--text-primary);
     font-variant-numeric: tabular-nums;
 }
 
-/* Pas de chiffre : l'unité s'aligne sur le nom */
-.distinction-value:not(:has(b)) {
-    align-self: end;
-}
-
 .distinction-mvp {
     background: var(--bg-container);
-    border-radius: 14px;
+    border-radius: 10px;
 }
 
 .distinction-mvp .distinction-head {
-    padding: 10px 12px;
     background: none;
 }
 
-.distinction-mvp .distinction-emoji {
-    font-size: 22px;
-}
-
-.distinction-mvp .distinction-name,
-.distinction-mvp .distinction-value b {
-    font-size: 18px;
+.distinction-mvp .distinction-name {
+    font-weight: 700;
 }
 
 .distinctions-group {
-    padding: 16px 12px 4px;
+    padding: 16px 8px 4px;
     font-size: 11px;
     font-weight: 600;
     line-height: 1;
@@ -2153,20 +2153,37 @@ summary.distinction-head {
 
 .distinctions-foot {
     margin: 0;
-    padding: 12px 12px 4px;
+    padding: 12px 8px 4px;
     font-size: 11px;
     line-height: 1.4;
     color: var(--text-secondary);
 }
 
+/* Téléphone étroit : le nom passe sous le titre, l'unité sous le chiffre */
+@media (max-width: 369px) {
+    .distinction-head {
+        grid-template-columns: 18px minmax(0, 1fr) auto;
+    }
+
+    .distinction-title {
+        display: block;
+    }
+
+    .distinction-value {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: flex-end;
+    }
+}
+
 /* Ligne ouverte : une phrase et le podium */
 .distinction-more {
-    padding: 0 12px 12px 46px;
+    padding: 0 8px 12px 32px;
 }
 
 .distinction-more p {
     margin: 0;
-    font-size: 12px;
+    font-size: 11px;
     line-height: 1.4;
     color: var(--text-secondary);
 }
@@ -2177,8 +2194,8 @@ summary.distinction-head {
     margin: 8px 0 0;
     padding: 0;
     list-style: none;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 11px;
+    font-weight: 500;
     line-height: 1;
 }
 
@@ -2191,12 +2208,13 @@ summary.distinction-head {
 
 .distinction-more b {
     min-width: 26px;
-    font-weight: 700;
+    font-weight: 600;
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
 
 .distinction-bar {
+    display: flex;
     height: 4px;
     border-radius: 2px;
     background: var(--bg-container);
@@ -2208,9 +2226,11 @@ summary.distinction-head {
 }
 
 .distinction-bar i {
-    display: block;
     height: 100%;
-    border-radius: 2px;
+}
+
+.distinction-bar i:last-child {
+    border-radius: 0 2px 2px 0;
 }
 
 /* ==================== REMPLACEMENTS ==================== */
