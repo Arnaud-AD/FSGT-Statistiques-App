@@ -5,6 +5,7 @@
  */
 const Theme = {
     KEY: 'theme',
+    VERSION: new URL(document.currentScript.src).searchParams.get('v'), // celle du ?v= de la page : rien d'autre à changer à chaque version
     _system: window.matchMedia('(prefers-color-scheme: dark)'),
 
     get isDark() { return document.documentElement.dataset.theme === 'dark'; },
@@ -52,6 +53,7 @@ Theme._system.addEventListener?.('change', () => Theme.apply());
 window.addEventListener('storage', e => { if (e.key === Theme.KEY) Theme.apply(); }); // autre onglet
 document.addEventListener('DOMContentLoaded', () => {
     Theme._syncButtons();
+    document.querySelectorAll('.app-version').forEach(el => { el.textContent = ' - v' + Theme.VERSION; }); // pied de page
     document.addEventListener('click', e => {
         const button = e.target.closest('.theme-toggle button');
         if (!button) return;

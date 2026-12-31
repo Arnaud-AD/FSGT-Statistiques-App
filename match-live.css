@@ -2922,7 +2922,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(255, 255, 255, 0.97);
+    background: var(--veil-strong);
     z-index: 50;
     align-items: center;
     justify-content: center;
