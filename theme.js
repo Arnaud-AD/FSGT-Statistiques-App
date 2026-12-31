@@ -41,7 +41,7 @@ const Theme = {
         const light = rgb => rgb.map(v => v / 255).map(v => v <= 0.04 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))
             .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
         let rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-        if (Math.max(...rgb) < 48) return '#e6e8eb'; // le noir devient blanc : ne se confond pas avec un gris
+        if (Math.max(...rgb) < 48) return '#f1f1f1'; // le noir devient blanc : ne se confond pas avec un gris
         while (light(rgb) < 0.2) rgb = rgb.map(v => Math.ceil(v + (255 - v) * 0.08)); // contraste de 3,5 environ
         return '#' + rgb.map(v => v.toString(16).padStart(2, '0')).join('');
     }
