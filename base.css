@@ -25,6 +25,8 @@ button, a, [onclick] { -webkit-tap-highlight-color: transparent; }
     --bg-container: #f1f3f4;  /* blocs gris */
     --card: #ffffff;  /* cartes, menus et fenêtres posés sur un bloc */
     --border-color: #e8eaed;
+    --bg-tray: #f1f3f4;  /* plateau qui porte des cartes */
+    --bg-block: #f1f3f4;  /* bloc gris isolé */
     --veil: rgba(255, 255, 255, 0.8);  /* voile de chargement */
     --veil-strong: rgba(255, 255, 255, 0.97);  /* voile avant le début du set */
 
@@ -109,6 +111,8 @@ html[data-theme="dark"] {
     --bg-container: #1f1f1f;
     --card: #282828;
     --border-color: #333333;
+    --bg-tray: #1f1f1f;
+    --bg-block: #1f1f1f;
     --veil: rgba(15, 15, 15, 0.8);
     --veil-strong: rgba(15, 15, 15, 0.97);
 
@@ -178,8 +182,11 @@ html[data-theme="dark"] {
     --bd-d0d0d0: #414141;
 }
 
-/* Téléphones et tablettes : page en noir pur. Un gris presque noir y paraît granuleux (écrans OLED), et le site ne peut pas connaître le type d'écran. */
-@media (pointer: coarse) { html[data-theme="dark"] { --bg-primary: #000; } }
+/* Téléphones et tablettes : noir pur et gris des cartes, rien entre les deux. Les gris presque noirs y paraissent granuleux
+   (écrans OLED à faible luminosité), et le site ne peut pas connaître le type d'écran. */
+@media (pointer: coarse) {
+    html[data-theme="dark"] { --bg-primary: #000; --bg-tray: #000; --bg-block: var(--card); --bg-f9fafb: var(--card); }
+}
 
 /* Bouton Clair / Sombre, à droite du titre (theme.js) */
 .theme-toggle {
