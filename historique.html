@@ -6,14 +6,39 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://api.ipify.org https://www.gstatic.com https://content-firebaseappcheck.googleapis.com https://www.google.com; img-src 'self' data: https://*.googleusercontent.com; frame-src https://accounts.google.com https://*.firebaseapp.com https://www.google.com;">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Historique - Jen et ses Saints</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="historique.css?v=29.56">
-    <link rel="stylesheet" href="recap.css?v=5">
+    <link rel="stylesheet" href="historique.css?v=30.04">
     <script>
-      // Mode recap : masquer l'historique dès le 1er paint pour ne jamais
-      // « passer par » la page Stats matchs passés avant l'ouverture du résumé.
-      if (/[?&]recap=/.test(location.search) || location.hash === '#recap') {
+      // Résumé de l'année (?recap=1) : ses fichiers ne sont chargés que là, et l'historique reste
+      // masqué dès le premier affichage pour ne jamais apparaître en transition.
+      if (/[?&]recap(=|&|$)/.test(location.search) || location.hash === '#recap') {
         document.documentElement.classList.add('recap-mode');
+        document.write('<link rel="stylesheet" href="recap.css?v=5"><script defer src="recap.js?v=7"><\/script>');
+      }
+    </script>
+
+    <!-- Tous les scripts sont en « defer » : téléchargés en parallèle, exécutés dans cet ordre une fois la page lue.
+         La page d'abord (elle affiche les matchs déjà vus), Firebase ensuite (il apporte les nouveautés). -->
+    <script defer src="storage.js?v=30.04"></script>
+    <script defer src="firebase-sync.js?v=30.04"></script>
+    <script defer src="match-store.js?v=30.04"></script>
+    <script defer src="historique.js?v=30.04"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" integrity="sha384-ZaR6mWzmJtrRibZ1Vm7SoHFr8OXjyAuGAXalGDKqbxFT18oi/z+oZLIRFkpeNor1" crossorigin="anonymous"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" integrity="sha384-I1LYojsZ5RM1cOda44Z2h42Qa6YfsQ1XkXxREnhp4ueYBR/4d1pG1K+NZM537Vsj" crossorigin="anonymous"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js" integrity="sha384-Tsd7RAB2e2isM7pHHNFd4hZbrHBtszy6x4HCQqkLDM7PTHvRAjrMZKBOP2ntQDqc" crossorigin="anonymous"></script>
+    <script defer src="firebase-config.js?v=30.04"></script>
+    <script defer src="analytics.js?v=30.04"></script>
+    <script>
+      if (/\.github\.io$/.test(location.hostname)) {
+        // Vérification App Check (reCAPTCHA) : téléchargée dès maintenant, elle ouvre l'accès aux matchs
+        document.write('<link rel="preload" as="script" href="https://www.google.com/recaptcha/enterprise.js">');
+      } else {
+        // admin-config.js (boutons admin) n'existe que sur le Mac d'Arnaud, jamais sur le site public.
+        // La vraie sécurité = règles Firestore.
+        document.write('<script defer src="admin-config.js"><\/script>');
       }
     </script>
 </head>
@@ -51,8 +76,8 @@
             <button class="seg-tab tab-btn" data-tab="ranking">Ranking</button>
         </nav>
 
-        <!-- Chargement des données (V29.64) : visible tant que Firebase n'a pas répondu,
-             pour ne pas afficher « Aucun match enregistré » pendant le chargement -->
+        <!-- Chargement des données : visible tant que les matchs de la saison choisie ne sont pas là,
+             ou message d'erreur s'ils ne peuvent pas venir (PageLoader dans historique.js) -->
         <div class="hist-loading" id="histLoading" role="status" aria-live="polite">
             <div class="hist-loading-court" aria-hidden="true">
                 <div class="hist-loading-ball-x">
@@ -62,6 +87,7 @@
             </div>
             <div class="hist-loading-text">Chargement des matchs…</div>
             <div class="hist-loading-sub">Les statistiques arrivent, quelques secondes.</div>
+            <button type="button" class="hist-loading-retry" id="histLoadingRetry" hidden>Réessayer</button>
         </div>
 
         <!-- ==================== TAB 1 : Stats Matchs ==================== -->
@@ -235,18 +261,6 @@
         </footer>
     </div>
 
-    <!-- Firebase SDK (compat CDN) -->
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" integrity="sha384-ZaR6mWzmJtrRibZ1Vm7SoHFr8OXjyAuGAXalGDKqbxFT18oi/z+oZLIRFkpeNor1" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" integrity="sha384-I1LYojsZ5RM1cOda44Z2h42Qa6YfsQ1XkXxREnhp4ueYBR/4d1pG1K+NZM537Vsj" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js" integrity="sha384-Tsd7RAB2e2isM7pHHNFd4hZbrHBtszy6x4HCQqkLDM7PTHvRAjrMZKBOP2ntQDqc" crossorigin="anonymous"></script>
-    <script src="firebase-config.js?v=17.3"></script>
-    <!-- admin-config.js : gitignoré donc absent du site déployé (ADMIN_UID undefined → isAdmin() false → actions admin masquées en public).
-         En local le fichier existe → restaure les boutons admin (Supprimer ce match, Date du match). La vraie sécurité = Firestore Rules. -->
-    <script src="admin-config.js"></script>
-    <script src="firebase-sync.js?v=17.4"></script>
-    <script src="analytics.js"></script>
-
     <!-- Modal Distinctions -->
     <div class="distinctions-modal-overlay" id="distinctionsModal" style="display:none">
         <div class="distinctions-modal">
@@ -264,11 +278,5 @@
             <div class="ranking-modal-body" id="rankingTeamModalBody"></div>
         </div>
     </div>
-
-    <script src="storage.js?v=20.287"></script>
-    <script src="historique.js?v=30.02"></script>
-    <!-- Filet de sécurité : ne jamais rester bloqué sur l'écran de chargement -->
-    <script>setTimeout(function() { document.body.classList.remove('hist-is-loading'); }, 25000);</script>
-    <script src="recap.js?v=7"></script>
 </body>
 </html>
