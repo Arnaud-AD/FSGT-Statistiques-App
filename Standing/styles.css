@@ -57,23 +57,26 @@
             background: var(--border-color);
         }
 
+        /* Même pastille ronde que le logo de l'accueil, en clair comme en sombre (le logo a un fond blanc) */
         .logo {
-            width: 48px;
-            height: 48px;
+            width: 52px;
+            height: 52px;
             display: flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
+            background: #fff;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            overflow: hidden;
         }
 
         .logo img {
-            width: 100%;
-            height: 100%;
+            width: 78%;
+            height: 78%;
             object-fit: contain;
         }
-
-        /* Le logo a un fond blanc : en sombre, il est posé sur une pastille ronde */
-        html[data-theme="dark"] .logo { background: #fff; border-radius: 50%; overflow: hidden; }
-        html[data-theme="dark"] .logo img { width: 76%; height: 76%; }
+        @media (max-width: 350px) { .logo { width: 36px; height: 36px; } }
 
         .header-title {
             font-family: 'Google Sans', sans-serif;
@@ -1422,11 +1425,6 @@
 
             .header-title {
                 font-size: 16px;
-            }
-
-            .logo {
-                width: 36px;
-                height: 36px;
             }
 
             .table-container {
