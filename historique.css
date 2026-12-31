@@ -1256,7 +1256,7 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
 
 /* ==================== YEAR STATS ==================== */
 .year-summary-card {
-    background: var(--bg-container);
+    background: var(--bg-block);
     border-radius: 10px;
     padding: 16px;
     margin-bottom: 12px;
@@ -1860,7 +1860,7 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
-    background: var(--bg-container);
+    background: var(--bg-tray);
     border-radius: 14px;
     padding: 8px;
 }
@@ -1869,10 +1869,12 @@ th[data-sort-col]:hover .sort-arrow:not(.active) {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
-    background: var(--bg-container);
+    background: var(--bg-tray);
     border-radius: 14px;
     padding: 8px;
 }
+/* Mode sombre sur téléphone : le plateau est noir comme la page, les cartes s'alignent sur ses bords */
+@media (pointer: coarse) { html[data-theme="dark"] :is(.bilan-grid, .bilan-grid-year) { padding: 0; } }
 
 .bilan-player-card {
     background: var(--card);
