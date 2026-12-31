@@ -11430,7 +11430,10 @@ const MatchStatsView = {
             match.matchDate = dateObj.getTime();
 
             // Sauvegarder
-            Storage.saveMatch(match);
+            Storage.saveMatchDate(match.id, match.matchDate).catch(function(err) {
+                console.warn('[Historique] Date non enregistrée :', err.message);
+                SyncToast.syncFailed('saveDate');
+            });
             HistoriqueData.touch();
 
             // Mettre à jour l'affichage meta
@@ -13316,8 +13319,6 @@ function trackAction(action, details) {
             if (user) {
                 FirebaseSync.pushUnsent().then(function(replaced) {
                     if (replaced) location.reload();
-                }).catch(function(err) {
-                    console.warn('[Historique] Envoi reporté à la prochaine ouverture :', err.message);
                 });
             }
         });

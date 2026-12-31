@@ -14,7 +14,7 @@ const Storage = {
         CURRENT_ID: 'volleyball_current_match_id',
         PLAYERS: 'volleyball_players',
         SYNC: 'volleyball_match_sync',
-        DISCARDED: 'volleyball_discarded_match',
+        DISCARDED: 'volleyball_discarded_match_', // + id du match
         // Legacy keys (migration)
         LEGACY_CURRENT: 'volleyball_current_match',
         LEGACY_PLAYED: 'volleyball_played_matches',
@@ -196,9 +196,26 @@ const Storage = {
         this.setSync(match.id, { saved: match.updatedAt, confirmed: match.updatedAt });
     },
 
-    /** Garde une copie de la version écartée (la dernière seulement). Pas de place : erreur, rien n'est remplacé. */
+    /** Garde une copie de la version écartée d'un match. Pas de place : erreur, rien n'est remplacé. */
     keepDiscarded(match) {
-        localStorage.setItem(this.KEYS.DISCARDED, JSON.stringify(match));
+        localStorage.setItem(this.KEYS.DISCARDED + match.id, JSON.stringify(match));
+    },
+
+    /**
+     * Change la date d'un match. Seul ce champ est écrit dans Firestore : la page peut afficher une copie
+     * plus ancienne que lui. Un match pas encore envoyé part en entier, avec sa nouvelle date.
+     */
+    async saveMatchDate(id, matchDate) {
+        const unsent = this.getUnsentMatches().find(m => m.id === id);
+        if (unsent) return this.saveMatch({ ...unsent, matchDate });
+        const matches = this.getAllMatches();
+        const local = matches.find(m => m.id === id);
+        if (local) {
+            local.matchDate = matchDate;
+            localStorage.setItem(this.KEYS.MATCHES, JSON.stringify(matches));
+        }
+        await FirebaseSync.updateMatch(id, { matchDate });
+        return true;
     },
 
     async sendMatch(match) {

@@ -169,6 +169,12 @@ const FirebaseSync = {
         await db.collection(this.COLLECTION).doc(match.id).set(this._matchData(match));
     },
 
+    /** Change seulement quelques champs d'un match déjà dans Firestore */
+    async updateMatch(matchId, fields) {
+        if (!this.isConfigured() || !this.isAdmin()) return;
+        await db.collection(this.COLLECTION).doc(matchId).update(fields);
+    },
+
     /** Match tel qu'il est écrit dans Firestore */
     _matchData(match) {
         return {
@@ -278,33 +284,40 @@ const FirebaseSync = {
         let replaced = false;
         if (!this.isConfigured() || !this.isAdmin()) return replaced;
         for (const match of Storage.getUnsentMatches()) {
-            const remote = await this.getMatch(match.id, { source: 'server' });
-
-            if (!remote && Storage.wasInFirestore(match)) {
-                console.warn('[FirebaseSync] Match supprimé de Firestore, non renvoyé :', match.id);
-                Storage.setSync(match.id, null);
-                continue;
+            try {
+                if (await this._pushMatch(match)) replaced = true;
+            } catch (e) {
+                console.warn('[FirebaseSync] Envoi reporté à la prochaine ouverture :', match.id, e.message);
             }
-            const older = remote && (remote.updatedAt > match.updatedAt
-                || (remote.status === 'completed' && match.status !== 'completed'));
-            if (remote && (older || remote.seal !== this._seal(remote))) {
-                const keepDevice = confirm(
-                    `Match contre ${match.opponent} : la version de cet appareil et celle du site sont différentes.\n\n`
-                    + `Cet appareil : ${this._describe(match)}\nSite : ${this._describe(remote)}\n\n`
-                    + 'OK : garder la version de cet appareil\nAnnuler : garder la version du site');
-                Storage.keepDiscarded(keepDevice ? remote : match);
-                if (!keepDevice) {
-                    Storage.replaceMatch(remote);
-                    replaced = true;
-                    continue;
-                }
-            }
-            // Même version déjà reçue (seule la confirmation manquait) : rien à écrire
-            if (!remote || remote.updatedAt !== match.updatedAt || remote.seal !== this._seal(match)) await this._replaceRemote(match, remote);
-            Storage.setSync(match.id, { confirmed: match.updatedAt });
-            console.log('[FirebaseSync] Match renvoyé :', match.id);
         }
         return replaced;
+    },
+
+    async _pushMatch(match) {
+        const remote = await this.getMatch(match.id, { source: 'server' });
+        if (!remote && Storage.wasInFirestore(match)) {
+            console.warn('[FirebaseSync] Match supprimé de Firestore, non renvoyé :', match.id);
+            Storage.setSync(match.id, null);
+            return false;
+        }
+        const older = remote && (remote.updatedAt > match.updatedAt
+            || (remote.status === 'completed' && match.status !== 'completed'));
+        if (remote && (older || remote.seal !== this._seal(remote))) {
+            const keepDevice = confirm(
+                `Match contre ${match.opponent} : la version de cet appareil et celle du site sont différentes.\n\n`
+                + `Cet appareil : ${this._describe(match)}\nSite : ${this._describe(remote)}\n\n`
+                + 'OK : garder la version de cet appareil\nAnnuler : garder la version du site');
+            Storage.keepDiscarded(keepDevice ? remote : match);
+            if (!keepDevice) {
+                Storage.replaceMatch(remote);
+                return true;
+            }
+        }
+        // Même version déjà reçue (seule la confirmation manquait) : rien à écrire
+        if (!remote || remote.seal !== this._seal(match)) await this._replaceRemote(match, remote);
+        Storage.setSync(match.id, { confirmed: match.updatedAt });
+        console.log('[FirebaseSync] Match renvoyé :', match.id);
+        return false;
     },
 
     /** Écrit un match à condition que Firestore contienne toujours `expected` (null : pas de document) */
@@ -356,8 +369,7 @@ const FirebaseSync = {
     async pullAll() {
         if (!this.isConfigured()) return;
 
-        try { await this.pushUnsent(); }
-        catch (e) { console.warn('[FirebaseSync] Envoi reporté à la prochaine ouverture :', e.message); }
+        await this.pushUnsent();
 
         // Roster
         const roster = await this.getRoster();
@@ -598,6 +610,7 @@ window.SyncToast = {
     syncFailed(operation) {
         const messages = {
             saveMatch:  'Match gardé sur cet appareil, envoi échoué. Il repartira tout seul à la prochaine ouverture.',
+            saveDate:   'Date non enregistrée. Réessayez en ligne.',
             deleteMatch:'Suppression locale OK — sync cloud échouée. Réessayez en ligne.',
             saveRoster: 'Roster sauvegardé localement — sync cloud échouée. Réessayez en ligne.'
         };
