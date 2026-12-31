@@ -453,10 +453,11 @@ const FirebaseAuthUI = {
 
     /**
      * Initialise l'UI d'authentification
-     * Le bouton n'apparaît que si ?admin est dans l'URL (mode admin caché)
+     * Le bouton n'apparaît que si ?admin est dans l'URL, et seulement sur le Mac (start.command)
      */
     init() {
         if (!FirebaseSync.isConfigured()) return;
+        if (/\.github\.io$/.test(location.hostname)) return this._closePublicSession();
 
         const container = document.getElementById(this.CONTAINER_ID);
         if (!container) return;
@@ -475,6 +476,18 @@ const FirebaseAuthUI = {
             }
             // Dispatch un événement custom pour que les pages puissent réagir
             window.dispatchEvent(new CustomEvent('firebase-auth-changed', { detail: { user } }));
+        });
+    },
+
+    /**
+     * Site public : pas d'admin. Une session restée ouverte est fermée, un script malveillant ne pourrait
+     * pas s'en servir. Ce navigateur est noté d'abord, pour que ses visites ne soient jamais comptées.
+     */
+    _closePublicSession() {
+        auth.onAuthStateChanged(user => {
+            if (!user) return;
+            localStorage.setItem('analytics_optout', '1');
+            this.signOut();
         });
     },
 

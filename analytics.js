@@ -29,6 +29,7 @@ const AppAnalytics = {
     shouldTrack() {
         if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') return false;
         if (typeof auth !== 'undefined' && auth.currentUser) return false;
+        if (localStorage.getItem('analytics_optout') === '1') return false; // navigateur d'Arnaud (firebase-sync.js)
         if (typeof db === 'undefined') return false;
         return true;
     },

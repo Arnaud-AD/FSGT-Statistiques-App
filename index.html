@@ -749,9 +749,8 @@
 
         function escapeHtml(s){if(!s)return'';var d=document.createElement('div');d.textContent=s;return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 
-        // Mode admin : vérifié par UID après connexion (+ ?admin pour afficher le bouton connexion)
+        // Mode admin : sur le Mac seulement, vérifié par UID après connexion (index.html?admin affiche le bouton)
         let isAdmin = false;
-        const hasAdminParam = new URLSearchParams(window.location.search).has('admin');
 
         function enableAdminMode() {
             if (isAdmin) return; // Déjà actif
@@ -767,7 +766,7 @@
             // Suivi anonymisé (exclut admin connecté)
             if (typeof AppAnalytics !== 'undefined') AppAnalytics.trackPageView('accueil');
 
-            // Init Firebase Auth UI (visible si ?admin pour permettre la connexion)
+            // Bouton de connexion admin (Mac) ; sur le site public, ferme une session restée ouverte
             if (typeof FirebaseAuthUI !== 'undefined') {
                 FirebaseAuthUI.init();
             }
