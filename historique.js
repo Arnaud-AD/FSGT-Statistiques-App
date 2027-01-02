@@ -11097,13 +11097,25 @@ const MatchStatsView = {
         };
     },
 
-    downloadMatchJson(id, data) {
-        if (typeof data.syncedAt === 'number') data.syncedAt = new Date(data.syncedAt).toISOString();
-        var ts = data.matchDate || data.timestamp;
-        var d = ts ? new Date(ts) : null;
-        var date = d ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') : null;
-        var out = { id: id, date: date, dateSource: data.matchDate ? 'matchDate' : 'timestamp (date de saisie)' };
-        Object.keys(data).forEach(function(k) { if (k !== 'id') out[k] = data[k]; });
+    async downloadMatchJson(id, data) {
+        // match-export.js (vraie date du calendrier + note de chaque action) n'est chargé qu'ici,
+        // au clic de l'admin en local : le site en ligne ne le télécharge jamais.
+        var out = null;
+        try {
+            await this._loadScriptOnce('match-export.js?v=30.17');
+            out = await MatchExport.build(id, data);
+        } catch (err) {
+            console.warn('[Historique] Export complet impossible, document brut seulement :', err);
+        }
+        if (!out) {
+            if (typeof data.syncedAt === 'number') data.syncedAt = new Date(data.syncedAt).toISOString();
+            var ts = data.matchDate || data.timestamp;
+            var d = ts ? new Date(ts) : null;
+            out = { id: id, date: d ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') : null,
+                dateSource: data.matchDate ? 'matchDate' : 'timestamp (date de saisie)' };
+            Object.keys(data).forEach(function(k) { if (k !== 'id') out[k] = data[k]; });
+        }
+        var date = out.date;
 
         var slug = (data.opponent || 'adversaire').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
             .replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -11118,6 +11130,20 @@ const MatchStatsView = {
         a.click();
         a.remove();
         setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    },
+
+    _loadScriptOnce(src) {
+        this._scripts = this._scripts || {};
+        if (!this._scripts[src]) {
+            this._scripts[src] = new Promise(function(resolve, reject) {
+                var el = document.createElement('script');
+                el.src = src;
+                el.onload = resolve;
+                el.onerror = function() { reject(new Error(src + ' introuvable')); };
+                document.head.appendChild(el);
+            });
+        }
+        return this._scripts[src];
     },
 
     exportStats(match) {
@@ -12937,6 +12963,7 @@ function trackAction(action, details) {
             if (user && MatchStatsView.currentMatch) {
                 MatchStatsView.setupDeleteButton(MatchStatsView.currentMatch);
                 MatchStatsView.setupDatePicker(MatchStatsView.currentMatch);
+                MatchStatsView.setupJsonDownloadButton(MatchStatsView.currentMatch);
             }
 
             // Match terminé sans connexion ou page fermée trop tôt : il repart vers Firestore
