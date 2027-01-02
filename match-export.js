@@ -75,14 +75,20 @@ var MatchExport = {
                 var g = await this._json(cal.ginette);
                 (g.matches || []).forEach(function(m) {
                     var other = m.home === self.HOME_TEAM ? m.away : m.away === self.HOME_TEAM ? m.home : null;
-                    if (other === opp && m.date) dates.push(self._frToIso(m.date));
+                    if (other === opp && m.date) {
+                        var js = m.home === self.HOME_TEAM ? [m.homeSets, m.awaySets] : [m.awaySets, m.homeSets];
+                        dates.push({ d: self._frToIso(m.date), score: js });
+                    }
                 });
             } else {
                 var c = await this._json(cal.champ);
                 var teams = c.teams || {};
                 (c.matchesPlayed || []).concat(c.matchesUpcoming || []).forEach(function(m) {
                     var other = m.home === 'jen' ? m.away : m.away === 'jen' ? m.home : null;
-                    if (other && teams[other] && teams[other].name === opp && m.date) dates.push(self._frToIso(m.date));
+                    if (other && teams[other] && teams[other].name === opp && m.date) {
+                        var js = m.home === 'jen' ? [m.scoreHome, m.scoreAway] : [m.scoreAway, m.scoreHome];
+                        dates.push({ d: self._frToIso(m.date), score: js });
+                    }
                 });
             }
         } catch (err) {
@@ -91,9 +97,15 @@ var MatchExport = {
         }
         // Le match est saisi après avoir été joué : dernière rencontre avec cet adversaire
         // jouée au plus tard le jour de la saisie.
-        dates.sort();
-        var best = dates.filter(function(d) { return !saisie || d <= saisie; }).pop();
-        if (!best) return fallback;
+        // Même score en sets quand le calendrier le connaît (aller et retour contre le même adversaire).
+        dates.sort(function(a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+        var before = dates.filter(function(x) { return !saisie || x.d <= saisie; });
+        var won = doc.setsWon, lost = doc.setsLost;
+        var sameScore = before.filter(function(x) { return x.score[0] === won && x.score[1] === lost; });
+        var pick = (sameScore.length ? sameScore : before.filter(function(x) { return x.score[0] == null; })).pop()
+            || (sameScore.length ? null : before[before.length - 1]);
+        if (!pick) return fallback;
+        var best = pick.d;
         return { date: best, source: doc.type === 'ginette' ? 'calendrier Ginette (' + cal.ginette + ')' : 'calendrier du championnat (' + cal.champ + ')', dateSaisie: saisie };
     },
 
