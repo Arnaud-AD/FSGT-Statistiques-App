@@ -11058,7 +11058,7 @@ const MatchStatsView = {
     },
 
     /**
-     * V30.17 : télécharger le JSON d'un match (admin seulement), tel qu'il est dans Firestore
+     * V30.17 : télécharger le JSON d'un match (admin connecté, en localhost seulement), tel qu'il est dans Firestore
      * (relu sur le serveur, en lecture seule) : en mémoire, le match est retouché pour l'affichage
      * (alias de joueurs, aces, réparations). Même format qu'une entrée de matches_plain.json :
      * id, date, dateSource, puis tous les champs du document.
@@ -11068,12 +11068,17 @@ const MatchStatsView = {
         if (!btn) return;
         var self = this;
 
-        var adminOk = typeof FirebaseSync !== 'undefined' && FirebaseSync.isAdmin();
-        btn.style.display = adminOk ? '' : 'none';
+        // Admin connecté ET page servie en local (Mac) : jamais sur le site en ligne
+        function autorise() {
+            var h = location.hostname;
+            var local = h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1';
+            return local && typeof FirebaseSync !== 'undefined' && FirebaseSync.isAdmin();
+        }
+        btn.style.display = autorise() ? '' : 'none';
 
         btn.onclick = async function() {
-            if (typeof FirebaseSync === 'undefined' || !FirebaseSync.isAdmin()) {
-                alert('Seul le propriétaire peut télécharger le JSON d\'un match.');
+            if (!autorise()) {
+                alert('Téléchargement réservé à l\'admin connecté, sur le site local (localhost).');
                 return;
             }
             self._closeGearMenu();
