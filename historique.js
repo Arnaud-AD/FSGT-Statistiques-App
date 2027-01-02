@@ -10512,6 +10512,7 @@ const MatchStatsView = {
         this.setupDeleteButton(match);
         this.setupDatePicker(match);
         this.setupExportButton(match);
+        this.setupJsonDownloadButton(match);
 
         document.getElementById('matchDetailContainer').classList.add('active');
     },
@@ -11054,6 +11055,64 @@ const MatchStatsView = {
             self.exportStats(match);
             self._closeGearMenu();
         };
+    },
+
+    /**
+     * V30.17 : télécharger le JSON d'un match (admin seulement), tel qu'il est dans Firestore
+     * (relu sur le serveur, en lecture seule) : en mémoire, le match est retouché pour l'affichage
+     * (alias de joueurs, aces, réparations). Même format qu'une entrée de matches_plain.json :
+     * id, date, dateSource, puis tous les champs du document.
+     */
+    setupJsonDownloadButton(match) {
+        var btn = document.getElementById('detailJsonBtn');
+        if (!btn) return;
+        var self = this;
+
+        var adminOk = typeof FirebaseSync !== 'undefined' && FirebaseSync.isAdmin();
+        btn.style.display = adminOk ? '' : 'none';
+
+        btn.onclick = async function() {
+            if (typeof FirebaseSync === 'undefined' || !FirebaseSync.isAdmin()) {
+                alert('Seul le propriétaire peut télécharger le JSON d\'un match.');
+                return;
+            }
+            self._closeGearMenu();
+            var data = null;
+            try {
+                data = await FirebaseSync.getMatch(match.id, { source: 'server' });
+            } catch (err) {
+                console.warn('[Historique] Lecture Firestore impossible :', err.message);
+            }
+            if (!data) {
+                if (!confirm('Impossible de relire ce match dans Firestore (hors ligne ou match non synchronisé).\n\nTélécharger la copie affichée sur cet appareil ? Elle peut différer de Firestore (noms de joueurs harmonisés, corrections d\'affichage).')) return;
+                data = JSON.parse(JSON.stringify(match));
+                Object.keys(data).forEach(function(k) { if (k.charAt(0) === '_') delete data[k]; });
+            }
+            self.downloadMatchJson(match.id, data);
+        };
+    },
+
+    downloadMatchJson(id, data) {
+        if (typeof data.syncedAt === 'number') data.syncedAt = new Date(data.syncedAt).toISOString();
+        var ts = data.matchDate || data.timestamp;
+        var d = ts ? new Date(ts) : null;
+        var date = d ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') : null;
+        var out = { id: id, date: date, dateSource: data.matchDate ? 'matchDate' : 'timestamp (date de saisie)' };
+        Object.keys(data).forEach(function(k) { if (k !== 'id') out[k] = data[k]; });
+
+        var slug = (data.opponent || 'adversaire').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        var nom = 'match_' + (date || 'sans-date') + '_' + slug + '_' + id.replace(/[^A-Za-z0-9_-]+/g, '-') + '.json';
+
+        var blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = nom;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
     },
 
     exportStats(match) {
