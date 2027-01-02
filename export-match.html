@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <!-- V30.19 : page d'export réservée à l'admin en local. Elle seule autorise 'unsafe-eval' (match-export.js
+         rejoue le code de match-live.html) et la lecture des fichiers du site ('self' dans connect-src) :
+         historique.html garde sa politique stricte. Sur le site en ligne, rien n'est chargé (voir plus bas). -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://content-firebaseappcheck.googleapis.com; img-src 'self' data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Export du match - Jen et ses Saints</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <script src="theme.js?v=30.19"></script>
+    <link rel="stylesheet" href="base.css?v=30.19">
+    <style>
+        body { font-family: system-ui, sans-serif; background: var(--bg-primary, #111); color: var(--text-primary, #eee); margin: 0; }
+        main { max-width: 640px; margin: 48px auto; padding: 0 20px; }
+        h1 { font-size: 20px; }
+        #etat { line-height: 1.5; white-space: pre-line; }
+        .ok { color: #34a853; } .ko { color: #ea4335; }
+    </style>
+    <script>
+        // Local seulement : en ligne, la page s'arrête ici sans charger Firebase ni match-export.js.
+        var EXPORT_LOCAL = ['localhost', '127.0.0.1', '[::1]', '::1'].indexOf(location.hostname) >= 0;
+        if (EXPORT_LOCAL) {
+            document.write(
+                '<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" integrity="sha384-ZaR6mWzmJtrRibZ1Vm7SoHFr8OXjyAuGAXalGDKqbxFT18oi/z+oZLIRFkpeNor1" crossorigin="anonymous"><\/script>' +
+                '<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous"><\/script>' +
+                '<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" integrity="sha384-I1LYojsZ5RM1cOda44Z2h42Qa6YfsQ1XkXxREnhp4ueYBR/4d1pG1K+NZM537Vsj" crossorigin="anonymous"><\/script>' +
+                '<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js" integrity="sha384-Tsd7RAB2e2isM7pHHNFd4hZbrHBtszy6x4HCQqkLDM7PTHvRAjrMZKBOP2ntQDqc" crossorigin="anonymous"><\/script>' +
+                '<script defer src="firebase-config.js?v=30.19"><\/script>' +
+                '<script defer src="admin-config.js"><\/script>' +
+                '<script defer src="export-match.js?v=30.19"><\/script>');
+        }
+    </script>
+</head>
+<body>
+    <main>
+        <h1>Export du match</h1>
+        <p id="etat">Réservé à l'admin connecté, sur le site local.</p>
+    </main>
+</body>
+</html>

@@ -1,6 +1,7 @@
 /**
- * V30.17 : export d'un match pour l'appli vidéo (admin en local uniquement, chargé au clic
- * sur « Télécharger le JSON » : le site en ligne ne charge jamais ce fichier).
+ * V30.17 : export d'un match pour l'appli vidéo (admin en local uniquement). Depuis V30.19, chargé
+ * seulement par export-match.html, la seule page dont la politique de sécurité permet new Function()
+ * et la lecture des fichiers du site : le site en ligne ne charge jamais ce fichier.
  *
  * Ajoute au document Firestore :
  *  - la vraie date du match, prise dans le calendrier du classement (Standing/data) quand
