@@ -11102,8 +11102,8 @@ const MatchStatsView = {
         // au clic de l'admin en local : le site en ligne ne le télécharge jamais.
         var out = null;
         try {
-            await this._loadScriptOnce('match-export.js?v=30.18');
-            out = await MatchExport.build(id, data);
+            var exporter = await this._exportFrame();
+            out = await exporter.build(id, data);
         } catch (err) {
             console.warn('[Historique] Export complet impossible, document brut seulement :', err);
         }
@@ -11132,18 +11132,26 @@ const MatchStatsView = {
         setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
     },
 
-    _loadScriptOnce(src) {
-        this._scripts = this._scripts || {};
-        if (!this._scripts[src]) {
-            this._scripts[src] = new Promise(function(resolve, reject) {
-                var el = document.createElement('script');
-                el.src = src;
-                el.onload = resolve;
-                el.onerror = function() { reject(new Error(src + ' introuvable')); };
-                document.head.appendChild(el);
+    // match-export.js tourne dans un cadre caché (match-export.html, même site) : ses propres règles de
+    // sécurité lui permettent de lire match-live.html / Standing/data et de rejouer le code de match-live,
+    // sans affaiblir celles de cette page.
+    _exportFrame() {
+        if (!this._exportFramePromise) {
+            var self = this;
+            this._exportFramePromise = new Promise(function(resolve, reject) {
+                var frame = document.createElement('iframe');
+                frame.src = 'match-export.html?v=30.19';
+                frame.hidden = true;
+                frame.setAttribute('aria-hidden', 'true');
+                frame.onload = function() {
+                    var api = frame.contentWindow && frame.contentWindow.MatchExport;
+                    if (api) resolve(api); else reject(new Error('match-export.html sans MatchExport'));
+                };
+                document.body.appendChild(frame);
             });
+            this._exportFramePromise.catch(function() { self._exportFramePromise = null; });
         }
-        return this._scripts[src];
+        return this._exportFramePromise;
     },
 
     exportStats(match) {

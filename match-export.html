@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <!-- Page technique de « Télécharger le JSON » (historique, admin en local) : chargée dans un cadre caché.
+         Ses règles à elle autorisent ce que l'export demande (lire match-live.html et Standing/data,
+         rejouer le code de match-live), sans rien ouvrir de plus sur historique.html ni ailleurs. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; connect-src 'self';">
+    <meta name="robots" content="noindex">
+    <title>Export match</title>
+    <script src="match-export.js?v=30.19"></script>
+</head>
+<body></body>
+</html>
