@@ -11102,7 +11102,7 @@ const MatchStatsView = {
         // au clic de l'admin en local : le site en ligne ne le télécharge jamais.
         var out = null;
         try {
-            await this._loadScriptOnce('match-export.js?v=30.17');
+            await this._loadScriptOnce('match-export.js?v=30.18');
             out = await MatchExport.build(id, data);
         } catch (err) {
             console.warn('[Historique] Export complet impossible, document brut seulement :', err);
