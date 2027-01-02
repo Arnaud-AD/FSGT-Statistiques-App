@@ -1,13 +1,20 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta charset="UTF-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.youtube.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://www.youtube.com https://*.youtube.com https://*.googlevideo.com https://api.ipify.org https://www.gstatic.com https://content-firebaseappcheck.googleapis.com https://www.google.com; img-src 'self' data: https://*.googleusercontent.com https://i.ytimg.com; frame-src https://accounts.google.com https://*.firebaseapp.com https://www.youtube.com https://www.google.com;">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        /* iPhone : pas de zoom automatique quand on touche une liste ou un champ (le zoom à deux doigts reste possible) */
+        if (/iPhone|iPad|iPod/.test(navigator.userAgent)) document.querySelector('meta[name=viewport]').content += ', maximum-scale=1';
+    </script>
     <title>Match Live - Jen et ses Saints</title>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="match-live.css?v=29.73">
+    <script src="theme.js?v=30.17"></script>
+    <link rel="stylesheet" href="base.css?v=30.17">
+    <link rel="stylesheet" href="match-live.css?v=30.17">
 </head>
 <body class="classic-mode">
     <div class="layout-wrapper" id="layoutWrapper">
@@ -34,7 +41,9 @@
                         <div class="team-points" id="awayPoints">0</div>
                     </div>
                 </div>
-                <div class="score-header-right-placeholder"></div>
+                <div class="score-header-right">
+                    <button type="button" class="theme-toggle" role="switch" aria-label="Mode sombre"><span>Clair</span><span>Sombre</span></button>
+                </div>
             </div>
             <div class="score-header-row-bottom">
                 <div class="header-controls-left">
@@ -558,7 +567,7 @@
         <!-- V20.183 : Modal revenir dans le point précédent -->
         <div class="undo-point-overlay" id="resumePointOverlay" onclick="closeResumePointModal(event)">
             <div class="undo-point-modal" onclick="event.stopPropagation()">
-                <div class="undo-point-title" style="color: #2563eb;">↩️ Revenir dans le point précédent ?</div>
+                <div class="undo-point-title" style="color: var(--tx-2563eb);">↩️ Revenir dans le point précédent ?</div>
                 <div class="undo-point-summary" id="resumePointSummary">
                     <!-- Rempli dynamiquement -->
                 </div>
@@ -739,20 +748,20 @@
     </div>
 
     <!-- Firebase SDK (compat CDN) — pour upload du match à la finalisation -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js" integrity="sha384-4gq9w/AGf72FXdNQ3Kn3EqWP7633NbCMjpYHt8YCZyXf23o2opcuAr4cif41tLrC" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js" integrity="sha384-Qgqc/HETq5lqJnRDqWnV1AZGw3pgMYNUVaqLLN1W/55XuWK94epwbCQrOvdoh1Zo" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js" integrity="sha384-xtdq4MQqPj1dB5DQsuw9O7dh4kHhMP/Wp5u8O1jiaWiou13ZfJIgiccjtVK2pBhL" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-check-compat.js" integrity="sha384-NDFDftmSWhHkz3UIclV1BgVjP4jQatEUrT4I3UH3s3rOSAjwtTIGM332IgOKDs/d" crossorigin="anonymous"></script>
-    <script src="firebase-config.js"></script>
-    <script src="admin-config.js"></script>
-    <script src="firebase-sync.js"></script>
-    <script src="analytics.js"></script>
-    <script src="admin-guard.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" integrity="sha384-ZaR6mWzmJtrRibZ1Vm7SoHFr8OXjyAuGAXalGDKqbxFT18oi/z+oZLIRFkpeNor1" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" integrity="sha384-I1LYojsZ5RM1cOda44Z2h42Qa6YfsQ1XkXxREnhp4ueYBR/4d1pG1K+NZM537Vsj" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js" integrity="sha384-Tsd7RAB2e2isM7pHHNFd4hZbrHBtszy6x4HCQqkLDM7PTHvRAjrMZKBOP2ntQDqc" crossorigin="anonymous"></script>
+    <script src="firebase-config.js?v=30.17"></script>
+    <script>if (!/\.github\.io$/.test(location.hostname)) document.write('<script src="admin-config.js"><\/script>'); // absent du site public</script>
+    <script src="firebase-sync.js?v=30.17"></script>
+    <script src="analytics.js?v=30.17"></script>
+    <script src="admin-guard.js?v=30.17"></script>
 
-    <script src="storage.js"></script>
-    <script src="match-live-helpers.js?v=29.73"></script>
-    <script src="match-live-undo.js?v=29.23"></script>
-    <script src="match-live-workflow.js?v=29.73"></script>
+    <script src="storage.js?v=30.17"></script>
+    <script src="match-live-helpers.js?v=30.17"></script>
+    <script src="match-live-undo.js?v=30.17"></script>
+    <script src="match-live-workflow.js?v=30.17"></script>
 
     <!-- YouTube iframe API (chargé dynamiquement) -->
     <script>
@@ -1608,12 +1617,6 @@
             }
         }
 
-        // Bridge pour les anciennes fonctions appelées par les handlers HTML
-        // Ces fonctions ne sont plus directement utilisées mais certains onclick les référencent encore
-        function handleAceFromReception() { WorkflowEngine.handleButton('ace'); }
-        function handleReceptionFault() { WorkflowEngine.handleButton('receptionFault'); }
-        function handleReceptionFaultFromTags() { WorkflowEngine.handleButton('receptionFault'); }
-
         // ==================== INITIALISATION ====================
         function init() {
             // V19.1 : charger les grilles de passe calibrées depuis localStorage
@@ -1694,6 +1697,7 @@
             const isFreshSet = isFilmedSet && (!currentSet.points || currentSet.points.length === 0) && !currentSet.preMatchConfirmed;
             if (isFreshSet) {
                 showPreMatchOverlay();
+                initSetStats(); // les tableaux du bas montrent déjà les joueurs, comme une fois le set démarré
                 // On ne démarre PAS le workflow — on attend confirmPreMatch()
             } else {
                 // Configuration déjà définie (reprise ou confirmée)
@@ -1988,23 +1992,6 @@
             hideAllSections();
             highlightCourt(null);
             showServiceZone();
-        }
-
-        function showServerContinueBanner() {
-            const banner = document.getElementById('serverContinue');
-            const bannerInner = document.getElementById('serverContinueBanner');
-            const nameSpan = document.getElementById('serverContinueName');
-            
-            nameSpan.textContent = gameState.currentServer;
-            
-            // Style selon l'équipe
-            if (gameState.servingTeam === 'away') {
-                bannerInner.classList.add('away');
-            } else {
-                bannerInner.classList.remove('away');
-            }
-            
-            banner.classList.remove('hidden');
         }
 
         // ==================== GESTION DU TERRAIN ====================
@@ -2388,43 +2375,6 @@
             return player;
         }
 
-        // Convertit un clic outArea (coordonnées courtContainer %) en coordonnées court-half
-        // Retourne { x, y, courtSide } si le clic tombe dans la bande Y d'un court-half, null sinon
-        function convertOutToCourtHalf(containerClickData) {
-            const container = document.getElementById('courtContainer');
-            const courtTop = document.getElementById('courtTop');
-            const courtBottom = document.getElementById('courtBottom');
-            const containerRect = container.getBoundingClientRect();
-            const topRect = courtTop.getBoundingClientRect();
-            const bottomRect = courtBottom.getBoundingClientRect();
-
-            // Position du clic en pixels absolus dans le container
-            const clickPxX = containerClickData.x / 100 * containerRect.width;
-            const clickPxY = containerClickData.y / 100 * containerRect.height;
-
-            // Positions relatives des court-halves dans le container
-            const topRelY = topRect.top - containerRect.top;
-            const topH = topRect.height;
-            const bottomRelY = bottomRect.top - containerRect.top;
-            const bottomH = bottomRect.height;
-
-            // X relatif au court (centré dans le container)
-            const court = document.getElementById('court');
-            const courtRect = court.getBoundingClientRect();
-            const courtRelX = courtRect.left - containerRect.left;
-            const xInCourt = (clickPxX - courtRelX) / courtRect.width * 100;
-
-            if (clickPxY >= topRelY && clickPxY <= topRelY + topH) {
-                const yInHalf = (clickPxY - topRelY) / topH * 100;
-                return { x: xInCourt, y: yInHalf, courtSide: 'top' };
-            } else if (clickPxY >= bottomRelY && clickPxY <= bottomRelY + bottomH) {
-                const yInHalf = (clickPxY - bottomRelY) / bottomH * 100;
-                return { x: xInCourt, y: yInHalf, courtSide: 'bottom' };
-            }
-
-            return null; // Vraiment hors zone (au-dessus ou en-dessous des deux terrains)
-        }
-
         // ==================== GESTION DES POINTS ====================
 
         function checkSetEnd() {
@@ -2696,43 +2646,31 @@
         }
 
         function confirmEndMatch() {
-            // Sauvegarder les stats du set courant dans le match
-            if (setStats) {
-                currentSet.stats = { home: {}, away: {} };
-                // Deep copy des stats
-                for (const team of ['home', 'away']) {
-                    for (const [name, data] of Object.entries(setStats[team] || {})) {
-                        currentSet.stats[team][name] = JSON.parse(JSON.stringify(data));
-                    }
-                }
-            }
+            finishMatch('normal', 'endMatchOverlay');
+        }
 
+        /**
+         * Clôture le match, attend que Firestore confirme l'envoi (8 s au plus), puis ouvre l'historique.
+         * Sans connexion, le match reste sur cet appareil et repart à la prochaine ouverture.
+         */
+        async function finishMatch(reason, overlayId) {
+            const button = document.querySelector('#' + overlayId + ' .end-set-btn.confirm');
+            if (button.disabled) return; // double clic
+            document.querySelectorAll('#' + overlayId + ' .end-set-btn').forEach(b => { b.disabled = true; });
+            button.textContent = 'Enregistrement…';
+
+            // Sauvegarder les stats du set courant dans le match (copie complète)
+            if (setStats) {
+                currentSet.stats = JSON.parse(JSON.stringify({ home: setStats.home || {}, away: setStats.away || {} }));
+            }
             currentMatch.sets[setIndex] = currentSet;
 
-            // Finaliser le match (change le statut en 'completed', calcule le résultat)
-            Storage.finalizeMatch(currentMatch, 'normal');
+            const sent = await Promise.race([
+                Storage.finalizeMatch(currentMatch, reason),
+                new Promise(resolve => setTimeout(() => resolve(false), 8000))
+            ]);
+            if (sent) Storage.purgeSentMatches(currentMatch.id);
 
-            // Upload vers Firebase puis purge des anciens matchs du localStorage
-            if (typeof FirebaseSync !== 'undefined' && FirebaseSync.isConfigured()) {
-                FirebaseSync.uploadMatch(currentMatch).then(function() {
-                    // V26.4 : Purge auto — ne garder que le match courant dans localStorage
-                    try {
-                        const allMatches = Storage.getAllMatches();
-                        const currentOnly = allMatches.filter(function(m) { return m.id === currentMatch.id; });
-                        localStorage.setItem(Storage.KEYS.MATCHES, JSON.stringify(currentOnly));
-                        console.log('[Purge] ' + (allMatches.length - currentOnly.length) + ' anciens matchs supprimés du localStorage (conservés dans Firebase)');
-                    } catch(e) {
-                        console.warn('[Purge] Erreur:', e.message);
-                    }
-                }).catch(function(err) {
-                    console.warn('[Firebase] Upload échoué (sera rattrapé au chargement historique) :', err.message);
-                });
-            }
-
-            // Fermer la modal
-            document.getElementById('endMatchOverlay').style.display = 'none';
-
-            // Rediriger vers l'historique
             window.location.href = 'historique.html';
         }
 
@@ -2852,43 +2790,7 @@
             currentSet.statsHomeScore = home;
             currentSet.statsAwayScore = away;
 
-            // Sauvegarder les stats du set courant
-            if (setStats) {
-                currentSet.stats = { home: {}, away: {} };
-                for (const team of ['home', 'away']) {
-                    for (const [name, data] of Object.entries(setStats[team] || {})) {
-                        currentSet.stats[team][name] = JSON.parse(JSON.stringify(data));
-                    }
-                }
-            }
-
-            currentMatch.sets[setIndex] = currentSet;
-
-            // Finaliser le match avec raison 'time'
-            Storage.finalizeMatch(currentMatch, 'time');
-
-            // Upload vers Firebase puis purge des anciens matchs du localStorage
-            if (typeof FirebaseSync !== 'undefined' && FirebaseSync.isConfigured()) {
-                FirebaseSync.uploadMatch(currentMatch).then(function() {
-                    // V26.4 : Purge auto — ne garder que le match courant dans localStorage
-                    try {
-                        const allMatches = Storage.getAllMatches();
-                        const currentOnly = allMatches.filter(function(m) { return m.id === currentMatch.id; });
-                        localStorage.setItem(Storage.KEYS.MATCHES, JSON.stringify(currentOnly));
-                        console.log('[Purge] ' + (allMatches.length - currentOnly.length) + ' anciens matchs supprimés du localStorage (conservés dans Firebase)');
-                    } catch(e) {
-                        console.warn('[Purge] Erreur:', e.message);
-                    }
-                }).catch(function(err) {
-                    console.warn('[Firebase] Upload échoué (sera rattrapé au chargement historique) :', err.message);
-                });
-            }
-
-            // Fermer la modal
-            document.getElementById('timeEndOverlay').style.display = 'none';
-
-            // Rediriger vers l'historique
-            window.location.href = 'historique.html';
+            finishMatch('time', 'timeEndOverlay');
         }
 
         function buildEndSetStatsRecap() {

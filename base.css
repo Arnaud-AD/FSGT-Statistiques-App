@@ -1,0 +1,241 @@
+/* Écarts entre Safari (iPhone, Mac), Chrome, Firefox et Edge.
+   Chargé avant la feuille de chaque page, qui garde le dernier mot. */
+
+/* iPhone en paysage : ne pas agrandir le texte tout seul */
+html { -webkit-text-size-adjust: 100%; -moz-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* iPhone : boutons et listes en noir au lieu du bleu système */
+button, select, input, textarea { color: var(--field-text, #000); }
+
+/* Même bleu pour les curseurs et les cases à cocher */
+input { accent-color: #0075ff; }
+
+/* Pas de surlignage gris au toucher */
+button, a, [onclick] { -webkit-tap-highlight-color: transparent; }
+
+/* ==================== COULEURS (mode clair, mode sombre) ====================
+   Toutes les pages prennent leurs couleurs ici. theme.js pose data-theme="dark" sur <html>.
+   Une couleur ajoutée quelque part = une ligne dans chaque liste. */
+:root {
+    color-scheme: light;
+
+    /* Fonds : la page est presque noire, ce qui est posé dessus est plus clair */
+    --bg-primary: #ffffff;  /* page */
+    --bg-header: #f8f9fa;  /* en-têtes de tableaux, boutons */
+    --bg-container: #f1f3f4;  /* blocs gris */
+    --card: #ffffff;  /* cartes, menus et fenêtres posés sur un bloc */
+    --border-color: #e8eaed;
+    --bg-tray: #f1f3f4;  /* plateau qui porte des cartes */
+    --bg-block: #f1f3f4;  /* bloc gris isolé */
+    --veil: rgba(255, 255, 255, 0.8);  /* voile de chargement */
+    --veil-strong: rgba(255, 255, 255, 0.97);  /* voile avant le début du set */
+
+    /* Textes : du plus lisible au plus discret */
+    --text-primary: #202124;
+    --text-secondary: #5f6368;
+    --text-muted: #9aa0a6;
+    --text-faint: #bdc1c6;
+    --field-text: #000000;  /* boutons, listes et champs */
+    --ink: #202124;  /* bouton neutre choisi (saison, filtres), texte blanc */
+    --ink-bd: #202124;  /* son contour */
+
+    /* Couleurs de fond avec du texte blanc, points et barres */
+    --accent-blue: #0056D2;
+    --accent-orange: #ff6b35;
+    --win-color: #34a853;
+    --loss-color: #ea4335;
+
+    /* Mêmes couleurs, en texte */
+    --accent-blue-tx: #0056D2;
+    --home-color-tx: #0056D2;
+    --away-color-tx: #ea4335;
+    --blue-off: #93c5fd;  /* bouton bleu désactivé */
+    --blue-tx: #1a73e8;
+    --accent-orange-tx: #ff6b35;
+    --win-tx: #34a853;
+    --loss-tx: #ea4335;
+    --draw-color-tx: #f9ab00;
+    --gold-tx: #f59e0b;
+    --ginette-tx: #8b5cf6;
+    --training-tx: #0d9488;
+    --forfeit: #202124;  /* rond « forfait » */
+    --gym-cerdan: #7b1fa2;
+    --cat-passe-tx: #7c3aed;
+    --rank-champion-tx: #1a73e8;
+    --rank-europa-tx: #fbbc04;
+    --postponed-color-tx: #fbbc04;
+
+    /* Graphiques */
+    --chart-grid: #c4c8cd;  /* grille des radars */
+    --chart-season: #c4c7cc;  /* séparations de saisons */
+    --chart-grid-strong: #a9aeb4;
+    --momentum-even: #9aa0a6;  /* momentum : points équilibrés */
+    --chart-axis: #333333;
+    --chart-line: #e8e8e8;
+    --chart-ink: #000000;
+
+    /* Autres fonds, nommés par leur couleur claire */
+    --bg-fffdf0: #fffdf0; --bg-fafbfc: #fafbfc; --bg-fffbeb: #fffbeb; --bg-fafafa: #fafafa; --bg-f8faff: #f8faff;
+    --bg-f9fafb: #f9fafb; --bg-fff8f4: #fff8f4; --bg-f0fdf4: #f0fdf4; --bg-fff7ed: #fff7ed; --bg-fff9db: #fff9db;
+    --bg-fff8e1: #fff8e1; --bg-f4f8fe: #f4f8fe; --bg-f0f7ff: #f0f7ff; --bg-fef2f2: #fef2f2; --bg-eff6ff: #eff6ff;
+    --bg-f5f5f5: #f5f5f5; --bg-fff3e0: #fff3e0; --bg-f3f4f6: #f3f4f6; --bg-fff0e6: #fff0e6; --bg-dcfce7: #dcfce7;
+    --bg-fef3c7: #fef3c7; --bg-f2f2f2: #f2f2f2; --bg-f0f2f5: #f0f2f5; --bg-f0f1f3: #f0f1f3; --bg-e8f2ff: #e8f2ff;
+    --bg-e8f5e9: #e8f5e9; --bg-eef0f3: #eef0f3; --bg-eef0f2: #eef0f2; --bg-e3f2fd: #e3f2fd; --bg-e8f0fe: #e8f0fe;
+    --bg-d1fae5: #d1fae5; --bg-fce7f3: #fce7f3; --bg-fce8e6: #fce8e6; --bg-f3e8ff: #f3e8ff; --bg-ede9fe: #ede9fe;
+    --bg-fce4ec: #fce4ec; --bg-f3e5f5: #f3e5f5; --bg-e8eaed: #e8eaed; --bg-fee2e2: #fee2e2; --bg-dbeafe: #dbeafe;
+    --bg-e8e8e8: #e8e8e8; --bg-e5e8ec: #e5e8ec; --bg-e5e7eb: #e5e7eb; --bg-e2e5e9: #e2e5e9; --bg-c8e6c9: #c8e6c9;
+    --bg-dadce0: #dadce0; --bg-bbdefb: #bbdefb; --bg-c3d4ef: #c3d4ef; --bg-9ca3af: #9ca3af; --bg-9e9e9e: #9e9e9e;
+
+    /* Autres textes, nommés par leur couleur claire */
+    --tx-fbbf24: #fbbf24; --tx-7dd3fc: #7dd3fc; --tx-c4b5fd: #c4b5fd; --tx-f9ab00: #f9ab00; --tx-22c55e: #22c55e;
+    --tx-f57f17: #f57f17; --tx-9ca3af: #9ca3af; --tx-94a3b8: #94a3b8; --tx-10b981: #10b981; --tx-d48800: #d48800;
+    --tx-d97706: #d97706; --tx-27ae60: #27ae60; --tx-ea580c: #ea580c; --tx-ef4444: #ef4444; --tx-e65100: #e65100;
+    --tx-e74c3c: #e74c3c; --tx-16a34a: #16a34a; --tx-888888: #888888; --tx-80868b: #80868b; --tx-0891b2: #0891b2;
+    --tx-8b5cf6: #8b5cf6; --tx-059669: #059669; --tx-d93025: #d93025; --tx-dc2626: #dc2626; --tx-1a73e8: #1a73e8;
+    --tx-64748b: #64748b; --tx-6b7280: #6b7280; --tx-2563eb: #2563eb; --tx-7c3aed: #7c3aed; --tx-c5221f: #c5221f;
+    --tx-c2185b: #c2185b; --tx-15803d: #15803d; --tx-2e7d32: #2e7d32; --tx-1565c0: #1565c0; --tx-666666: #666666;
+    --tx-6d28d9: #6d28d9; --tx-606060: #606060; --tx-1d4ed8: #1d4ed8; --tx-137333: #137333; --tx-92400e: #92400e;
+    --tx-9d174d: #9d174d; --tx-7b1fa2: #7b1fa2; --tx-4b5563: #4b5563; --tx-991b1b: #991b1b; --tx-065f46: #065f46;
+    --tx-78350f: #78350f; --tx-374151: #374151;
+
+    /* Autres bordures, nommés par leur couleur claire */
+    --bd-ffffff: #ffffff; --bd-f3f4f5: #f3f4f5; --bd-f1f3f4: #f1f3f4; --bd-f0f0f0: #f0f0f0; --bd-eef0f2: #eef0f2;
+    --bd-eceef1: #eceef1; --bd-ececec: #ececec; --bd-e9ecef: #e9ecef; --bd-e2e8f0: #e2e8f0; --bd-e5e7eb: #e5e7eb;
+    --bd-fde68a: #fde68a; --bd-e0e0e0: #e0e0e0; --bd-dadce0: #dadce0; --bd-d1d5db: #d1d5db; --bd-c3d4ef: #c3d4ef;
+    --bd-d0d0d0: #d0d0d0;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg-primary: #0f0f0f;
+    --bg-header: #181818;
+    --bg-container: #1f1f1f;
+    --card: #282828;
+    --border-color: #333333;
+    --bg-tray: #1f1f1f;
+    --bg-block: #1f1f1f;
+    --veil: rgba(15, 15, 15, 0.8);
+    --veil-strong: rgba(15, 15, 15, 0.97);
+
+    --text-primary: #f1f1f1;
+    --text-secondary: #aaaaaa;
+    --text-muted: #909090;
+    --text-faint: #7b7b7b;
+    --field-text: #f1f1f1;
+    --ink: #454545;
+    --ink-bd: #5c5c5c;
+
+    --accent-blue: #1f6ce0;
+    --accent-orange: #f2652f;
+    --win-color: #34a853;
+    --loss-color: #e5483b;
+
+    --accent-blue-tx: #7fb0ff;
+    --home-color-tx: #7fb0ff;
+    --away-color-tx: #ff7a6b;
+    --blue-off: #2c4a73;
+    --blue-tx: #7fb0ff;
+    --accent-orange-tx: #ff8a5c;
+    --win-tx: #55be74;
+    --loss-tx: #ff7a6b;
+    --draw-color-tx: #f5b83d;
+    --gold-tx: #f5b03e;
+    --ginette-tx: #b095ff;
+    --training-tx: #35b8aa;
+    --forfeit: #5a5a5a;
+    --gym-cerdan: #c888e4;
+    --cat-passe-tx: #ab8bff;
+    --rank-champion-tx: #7fb0ff;
+    --rank-europa-tx: #fbc432;
+    --postponed-color-tx: #fbc432;
+
+    --chart-grid: #5c5c5c;
+    --chart-season: #5c5c5c;
+    --chart-grid-strong: #707070;
+    --momentum-even: #b4b4b4;
+    --chart-axis: #999999;
+    --chart-line: #2a2a2a;
+    --chart-ink: #8e8e8e;
+
+    --bg-fffdf0: #1e1b0f; --bg-fafbfc: #151515; --bg-fffbeb: #2e2913; --bg-fafafa: #161616; --bg-f8faff: #161616;
+    --bg-f9fafb: #161616; --bg-fff8f4: #3b291f; --bg-f0fdf4: #1a3424; --bg-fff7ed: #3a2b16; --bg-fff9db: #2c2817;
+    --bg-fff8e1: #382d01; --bg-f4f8fe: #242e3e; --bg-f0f7ff: #202f40; --bg-fef2f2: #3e2627; --bg-eff6ff: #202f41;
+    --bg-f5f5f5: #1c1c1c; --bg-fff3e0: #3d2a06; --bg-f3f4f6: #343434; --bg-fff0e6: #402715; --bg-dcfce7: #0e3721;
+    --bg-fef3c7: #372d02; --bg-f2f2f2: #1f1f1f; --bg-f0f2f5: #202020; --bg-f0f1f3: #212121; --bg-e8f2ff: #1d2f45;
+    --bg-e8f5e9: #1d3420; --bg-eef0f3: #1a1a1a; --bg-eef0f2: #222222; --bg-e3f2fd: #143143; --bg-e8f0fe: #212e45;
+    --bg-d1fae5: #063725; --bg-fce7f3: #412236; --bg-fce8e6: #432421; --bg-f3e8ff: #362545; --bg-ede9fe: #302847;
+    --bg-fce4ec: #44212f; --bg-f3e5f5: #3a243e; --bg-e8eaed: #292929; --bg-fee2e2: #472022; --bg-dbeafe: #182e4b;
+    --bg-e8e8e8: #2b2b2b; --bg-e5e8ec: #242424; --bg-e5e7eb: #3d3d3d; --bg-e2e5e9: #2e2e2e; --bg-c8e6c9: #18361b;
+    --bg-dadce0: #353535; --bg-bbdefb: #0e3149; --bg-c3d4ef: #1b2e4c; --bg-9ca3af: #5d646f; --bg-9e9e9e: #656565;
+
+    --tx-fbbf24: #f6c145; --tx-7dd3fc: #86d2f7; --tx-c4b5fd: #c4b6f7; --tx-f9ab00: #f3ad36; --tx-22c55e: #3fc267;
+    --tx-f57f17: #ee8434; --tx-9ca3af: #838383; --tx-94a3b8: #95a3b6; --tx-10b981: #36b784; --tx-d48800: #cf8b2a;
+    --tx-d97706: #d88030; --tx-27ae60: #3dac66; --tx-ea580c: #f26f3a; --tx-ef4444: #fa635d; --tx-e65100: #f36d3a;
+    --tx-e74c3c: #f46958; --tx-16a34a: #3ba959; --tx-888888: #838383; --tx-80868b: #838383; --tx-0891b2: #3fa1bf;
+    --tx-8b5cf6: #a080fe; --tx-059669: #40a77d; --tx-d93025: #fa6555; --tx-dc2626: #fe6357; --tx-1a73e8: #4c95ff;
+    --tx-64748b: #8998ae; --tx-6b7280: #8f96a3; --tx-2563eb: #5d92fe; --tx-7c3aed: #a17fff; --tx-c5221f: #f6685a;
+    --tx-c2185b: #f5648d; --tx-15803d: #53a668; --tx-2e7d32: #60a561; --tx-1565c0: #5698ed; --tx-666666: #959595;
+    --tx-6d28d9: #a080fe; --tx-606060: #9c9c9c; --tx-1d4ed8: #6392fe; --tx-137333: #5aa569; --tx-92400e: #d2825c;
+    --tx-9d174d: #e66e90; --tx-7b1fa2: #c276ea; --tx-4b5563: #b0b0b0; --tx-991b1b: #e77369; --tx-065f46: #61a289;
+    --tx-78350f: #c98565; --tx-374151: #e0e0e0;
+
+    --bd-ffffff: #272727; --bd-f3f4f5: #272727; --bd-f1f3f4: #272727; --bd-f0f0f0: #272727; --bd-eef0f2: #313131;
+    --bd-eceef1: #313131; --bd-ececec: #313131; --bd-e9ecef: #313131; --bd-e2e8f0: #414141; --bd-e5e7eb: #414141;
+    --bd-fde68a: #6e5c1e; --bd-e0e0e0: #414141; --bd-dadce0: #414141; --bd-d1d5db: #414141; --bd-c3d4ef: #34496b;
+    --bd-d0d0d0: #414141;
+}
+
+/* Téléphones et tablettes : noir pur et gris des cartes, rien entre les deux. Les gris presque noirs y paraissent granuleux
+   (écrans OLED à faible luminosité), et le site ne peut pas connaître le type d'écran. */
+@media (pointer: coarse) {
+    html[data-theme="dark"] { --bg-primary: #000; --bg-tray: #000; --bg-block: var(--card); --bg-f9fafb: var(--card); }
+}
+
+/* Interrupteur clair / sombre, à droite du titre (theme.js) : la pastille glisse sous le mode actif, dont l'icône prend sa couleur */
+.theme-toggle {
+    --rest: 50%; /* place laissée au mode inactif */
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    width: 166px;
+    height: 32px;
+    margin-left: auto;
+    padding: 2px;
+    font: 600 12px/1 'Google Sans', Roboto, sans-serif;
+    color: var(--text-secondary);
+    background: var(--bg-container);
+    border: 1px solid var(--bd-dadce0);
+    border-radius: 16px;
+    cursor: pointer;
+}
+.theme-toggle::before {
+    content: '';
+    position: absolute;
+    inset: 2px var(--rest) 2px 2px;
+    background: #fff;
+    border-radius: 13px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: left 0.2s, right 0.2s;
+}
+.theme-toggle::after { content: ''; position: absolute; inset: -7px 0; } /* zone de toucher plus haute */
+.theme-toggle span { position: relative; display: flex; flex: 1; align-items: center; justify-content: center; gap: 5px; }
+.theme-toggle span::before { content: ''; width: 15px; height: 15px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+.theme-toggle span:first-child { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41z'/%3E%3C/svg%3E"); }
+.theme-toggle span:last-child { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z'/%3E%3C/svg%3E"); }
+html[data-theme="light"] .theme-toggle span:first-child, html[data-theme="dark"] .theme-toggle span:last-child { color: var(--text-primary); }
+html[data-theme="light"] .theme-toggle span:first-child::before { background: #e58a00; }
+html[data-theme="dark"] .theme-toggle span:last-child::before { background: #ffd479; }
+html[data-theme="dark"] .theme-toggle::before { background: #454545; inset: 2px 2px 2px var(--rest); }
+.theme-toggle:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
+/* Téléphone : le mode inactif se réduit à son icône */
+@media (max-width: 480px) {
+    .theme-toggle { --rest: 30px; width: 102px; }
+    html[data-theme="light"] .theme-toggle span:last-child, html[data-theme="dark"] .theme-toggle span:first-child { flex: 0 0 28px; gap: 0; font-size: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .theme-toggle::before { transition: none; } }
+#firebase-auth-container:empty { display: none; }
+
+/* Logos et étiquettes foncés : un liseré les détache du fond sombre */
+html[data-theme="dark"] :is(.team-logo, .ranking-team-badge, .division-badge) { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }

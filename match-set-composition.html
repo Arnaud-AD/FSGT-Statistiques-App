@@ -1,24 +1,19 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta charset="UTF-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://www.gstatic.com https://content-firebaseappcheck.googleapis.com https://www.google.com; img-src 'self' data: https://*.googleusercontent.com; frame-src https://accounts.google.com https://*.firebaseapp.com https://www.google.com;">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Composition Set - Jen et ses Saints</title>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <script src="theme.js?v=30.17"></script>
+    <link rel="stylesheet" href="base.css?v=30.17">
     <style>
         :root {
-            --bg-primary: #ffffff;
-            --bg-header: #f8f9fa;
-            --text-primary: #202124;
-            --text-secondary: #5f6368;
-            --border-color: #e8eaed;
-            --accent-blue: #0056D2;
             --court-blue: #2563eb;
             --court-orange: #f59e0b;
-            --win-color: #34a853;
-            --loss-color: #ea4335;
         }
 
         * {
@@ -32,6 +27,7 @@
             background: var(--bg-primary);
             color: var(--text-primary);
             min-height: 100vh;
+            min-height: 100dvh;
             max-width: 600px;
             margin: 0 auto;
         }
@@ -41,6 +37,7 @@
             display: flex;
             flex-direction: column;
             min-height: 100vh;
+            min-height: min(100dvh, 900px); /* écran très haut : le bouton du bas reste près du contenu */
         }
 
         /* Header */
@@ -325,6 +322,7 @@
             font-size: 11px;
             font-weight: 500;
             cursor: pointer;
+            -webkit-user-select: none;
             user-select: none;
             transition: all 0.15s;
             white-space: nowrap;
@@ -396,7 +394,7 @@
             font-weight: 500;
             cursor: pointer;
             border: 2px solid var(--border-color);
-            background: white;
+            background: var(--bg-primary);
             transition: all 0.2s;
         }
 
@@ -457,11 +455,11 @@
         }
 
         .status-message.warning {
-            color: var(--loss-color);
+            color: var(--loss-tx);
         }
 
         .status-message.success {
-            color: var(--win-color);
+            color: var(--win-tx);
         }
 
         /* Modal */
@@ -483,7 +481,7 @@
         }
 
         .modal {
-            background: white;
+            background: var(--card);
             border-radius: 16px;
             padding: 24px;
             width: 90%;
@@ -495,7 +493,7 @@
             width: 48px;
             height: 48px;
             border-radius: 50%;
-            background: #fef3c7;
+            background: var(--bg-fef3c7);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -527,7 +525,7 @@
             flex: 1;
             padding: 12px;
             border: 1px solid var(--border-color);
-            background: white;
+            background: var(--bg-primary);
             border-radius: 8px;
             font-size: 14px;
             font-weight: 500;
@@ -570,6 +568,7 @@
                 <h1 class="header-title">Composition de départ</h1>
                 <p class="header-subtitle" id="matchInfo">Set 1</p>
             </div>
+            <button type="button" class="theme-toggle" role="switch" aria-label="Mode sombre"><span>Clair</span><span>Sombre</span></button>
             <span class="set-badge">SET 1</span>
         </header>
 
@@ -729,16 +728,16 @@
     </div>
 
     <!-- Firebase SDK (compat CDN) -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js" integrity="sha384-4gq9w/AGf72FXdNQ3Kn3EqWP7633NbCMjpYHt8YCZyXf23o2opcuAr4cif41tLrC" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js" integrity="sha384-Qgqc/HETq5lqJnRDqWnV1AZGw3pgMYNUVaqLLN1W/55XuWK94epwbCQrOvdoh1Zo" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js" integrity="sha384-xtdq4MQqPj1dB5DQsuw9O7dh4kHhMP/Wp5u8O1jiaWiou13ZfJIgiccjtVK2pBhL" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-check-compat.js" integrity="sha384-NDFDftmSWhHkz3UIclV1BgVjP4jQatEUrT4I3UH3s3rOSAjwtTIGM332IgOKDs/d" crossorigin="anonymous"></script>
-    <script src="firebase-config.js"></script>
-    <script src="admin-config.js"></script>
-    <script src="firebase-sync.js"></script>
-    <script src="admin-guard.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" integrity="sha384-ZaR6mWzmJtrRibZ1Vm7SoHFr8OXjyAuGAXalGDKqbxFT18oi/z+oZLIRFkpeNor1" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" integrity="sha384-I1LYojsZ5RM1cOda44Z2h42Qa6YfsQ1XkXxREnhp4ueYBR/4d1pG1K+NZM537Vsj" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js" integrity="sha384-Tsd7RAB2e2isM7pHHNFd4hZbrHBtszy6x4HCQqkLDM7PTHvRAjrMZKBOP2ntQDqc" crossorigin="anonymous"></script>
+    <script src="firebase-config.js?v=30.17"></script>
+    <script>if (!/\.github\.io$/.test(location.hostname)) document.write('<script src="admin-config.js"><\/script>'); // absent du site public</script>
+    <script src="firebase-sync.js?v=30.17"></script>
+    <script src="admin-guard.js?v=30.17"></script>
 
-    <script src="storage.js"></script>
+    <script src="storage.js?v=30.17"></script>
     <script>
         function escapeHtml(s){if(!s)return'';var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
 

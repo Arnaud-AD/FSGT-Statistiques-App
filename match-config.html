@@ -1,24 +1,22 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta charset="UTF-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://www.gstatic.com https://content-firebaseappcheck.googleapis.com https://www.google.com; img-src 'self' data: https://*.googleusercontent.com; frame-src https://accounts.google.com https://*.firebaseapp.com https://www.google.com;">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        /* iPhone : pas de zoom automatique quand on touche une liste ou un champ (le zoom à deux doigts reste possible) */
+        if (/iPhone|iPad|iPod/.test(navigator.userAgent)) document.querySelector('meta[name=viewport]').content += ', maximum-scale=1';
+    </script>
     <title>Composition - Jen et ses Saints</title>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <script src="theme.js?v=30.17"></script>
+    <link rel="stylesheet" href="base.css?v=30.17">
     <style>
         :root {
-            --bg-primary: #ffffff;
-            --bg-header: #f8f9fa;
-            --text-primary: #202124;
-            --text-secondary: #5f6368;
-            --border-color: #e8eaed;
-            --accent-orange: #ff6b35;
-            --accent-blue: #0056D2;
             --accent-gold: #D4A400;
-            --win-color: #34a853;
-            --loss-color: #ea4335;
         }
 
         * {
@@ -32,6 +30,7 @@
             background: var(--bg-primary);
             color: var(--text-primary);
             min-height: 100vh;
+            min-height: 100dvh;
             max-width: 600px;
             margin: 0 auto;
         }
@@ -41,6 +40,7 @@
             display: flex;
             flex-direction: column;
             min-height: 100vh;
+            min-height: min(100dvh, 900px); /* écran très haut : le bouton du bas reste près du contenu */
         }
 
         /* Header */
@@ -132,13 +132,13 @@
         }
 
         .location-badge.domicile {
-            background: #d1fae5;
-            color: #059669;
+            background: var(--bg-d1fae5);
+            color: var(--tx-059669);
         }
 
         .location-badge.exterieur {
-            background: #fee2e2;
-            color: #dc2626;
+            background: var(--bg-fee2e2);
+            color: var(--tx-dc2626);
         }
 
         .level-badge {
@@ -147,8 +147,8 @@
             border-radius: 4px;
             font-size: 11px;
             font-weight: 500;
-            background: #f3e8ff;
-            color: #7c3aed;
+            background: var(--bg-f3e8ff);
+            color: var(--tx-7c3aed);
             margin-left: 8px;
         }
 
@@ -181,13 +181,13 @@
         }
 
         .presence-count.warning {
-            background: #fee2e2;
-            color: var(--loss-color);
+            background: var(--bg-fee2e2);
+            color: var(--loss-tx);
         }
 
         .presence-count.ok {
-            background: #d1fae5;
-            color: #059669;
+            background: var(--bg-d1fae5);
+            color: var(--tx-059669);
         }
 
         /* Players list */
@@ -248,10 +248,10 @@
             font-weight: 500;
         }
 
-        .poste-passeur { background: #ede9fe; color: #7c3aed; }
-        .poste-r4 { background: #dbeafe; color: #2563eb; }
-        .poste-centre { background: #fee2e2; color: #dc2626; }
-        .poste-pointu { background: #dcfce7; color: #16a34a; }
+        .poste-passeur { background: var(--bg-ede9fe); color: var(--tx-7c3aed); }
+        .poste-r4 { background: var(--bg-dbeafe); color: var(--tx-2563eb); }
+        .poste-centre { background: var(--bg-fee2e2); color: var(--tx-dc2626); }
+        .poste-pointu { background: var(--bg-dcfce7); color: var(--tx-16a34a); }
 
         /* Validate button */
         .validate-btn {
@@ -339,7 +339,7 @@
         }
 
         .modal {
-            background: white;
+            background: var(--card);
             border-radius: 16px;
             padding: 24px;
             width: 90%;
@@ -393,7 +393,7 @@
             flex: 1;
             padding: 14px;
             border: 1px solid var(--border-color);
-            background: white;
+            background: var(--bg-primary);
             border-radius: 10px;
             font-size: 14px;
             font-weight: 500;
@@ -427,7 +427,7 @@
             width: 48px;
             height: 48px;
             border-radius: 50%;
-            background: #fef3c7;
+            background: var(--bg-fef3c7);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -473,6 +473,7 @@
                 <h1 class="header-title">Composition</h1>
                 <p class="header-subtitle">Jen et ses Saints</p>
             </div>
+            <button type="button" class="theme-toggle" role="switch" aria-label="Mode sombre"><span>Clair</span><span>Sombre</span></button>
         </header>
 
         <!-- Match info -->
@@ -533,16 +534,16 @@
     </div>
 
     <!-- Firebase SDK (compat CDN) -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js" integrity="sha384-4gq9w/AGf72FXdNQ3Kn3EqWP7633NbCMjpYHt8YCZyXf23o2opcuAr4cif41tLrC" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js" integrity="sha384-Qgqc/HETq5lqJnRDqWnV1AZGw3pgMYNUVaqLLN1W/55XuWK94epwbCQrOvdoh1Zo" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js" integrity="sha384-xtdq4MQqPj1dB5DQsuw9O7dh4kHhMP/Wp5u8O1jiaWiou13ZfJIgiccjtVK2pBhL" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-check-compat.js" integrity="sha384-NDFDftmSWhHkz3UIclV1BgVjP4jQatEUrT4I3UH3s3rOSAjwtTIGM332IgOKDs/d" crossorigin="anonymous"></script>
-    <script src="firebase-config.js"></script>
-    <script src="admin-config.js"></script>
-    <script src="firebase-sync.js"></script>
-    <script src="admin-guard.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" integrity="sha384-ZaR6mWzmJtrRibZ1Vm7SoHFr8OXjyAuGAXalGDKqbxFT18oi/z+oZLIRFkpeNor1" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" integrity="sha384-I1LYojsZ5RM1cOda44Z2h42Qa6YfsQ1XkXxREnhp4ueYBR/4d1pG1K+NZM537Vsj" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js" integrity="sha384-Tsd7RAB2e2isM7pHHNFd4hZbrHBtszy6x4HCQqkLDM7PTHvRAjrMZKBOP2ntQDqc" crossorigin="anonymous"></script>
+    <script src="firebase-config.js?v=30.17"></script>
+    <script>if (!/\.github\.io$/.test(location.hostname)) document.write('<script src="admin-config.js"><\/script>'); // absent du site public</script>
+    <script src="firebase-sync.js?v=30.17"></script>
+    <script src="admin-guard.js?v=30.17"></script>
 
-    <script src="storage.js"></script>
+    <script src="storage.js?v=30.17"></script>
     <script>
         function escapeHtml(s){if(!s)return'';var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
 

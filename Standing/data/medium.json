@@ -5,10 +5,10 @@
     "name": "Medium",
     "format": "4x4",
     "url": "https://volley-fsgt94.fr/championnat/3",
-    "lastUpdated": "2026-12-10T05:49:07",
+    "lastUpdated": "2026-12-31T02:05:12",
     "teamCount": 8,
-    "matchesPlayed": 19,
-    "matchesUpcoming": 37
+    "matchesPlayed": 20,
+    "matchesUpcoming": 36
   },
   "teams": {
     "agen": {
@@ -68,6 +68,7 @@
       "dp": "+16",
       "coefPts": "1.03",
       "pts": 16,
+      "pen": 0,
       "formAller": [
         "L",
         "W",
@@ -102,6 +103,7 @@
       "dp": "+17",
       "coefPts": "1.04",
       "pts": 13,
+      "pen": 0,
       "formAller": [
         "W",
         "C",
@@ -128,14 +130,15 @@
       "g": 3,
       "p": 3,
       "setPlus": 11,
-      "setMinus": 12,
-      "ds": -1,
-      "coefSet": "0.92",
-      "ptsPlus": 515,
-      "ptsMinus": 482,
-      "dp": "+33",
-      "coefPts": "1.07",
+      "setMinus": 11,
+      "ds": 0,
+      "coefSet": "1.00",
+      "ptsPlus": 428,
+      "ptsMinus": 420,
+      "dp": "+8",
+      "coefPts": "1.02",
       "pts": 12,
+      "pen": 0,
       "formAller": [
         "L",
         "L",
@@ -170,6 +173,7 @@
       "dp": "+48",
       "coefPts": "1.14",
       "pts": 11,
+      "pen": 0,
       "formAller": [
         "W",
         "D",
@@ -204,6 +208,7 @@
       "dp": "+15",
       "coefPts": "1.04",
       "pts": 10,
+      "pen": 0,
       "formAller": [
         "W",
         "W",
@@ -238,6 +243,7 @@
       "dp": "+5",
       "coefPts": "1.01",
       "pts": 9,
+      "pen": 0,
       "formAller": [
         "D",
         "D",
@@ -260,25 +266,26 @@
     {
       "rank": 7,
       "team": "ryoi",
-      "mj": 3,
-      "g": 1,
+      "mj": 4,
+      "g": 2,
       "p": 2,
-      "setPlus": 4,
+      "setPlus": 6,
       "setMinus": 8,
-      "ds": -4,
-      "coefSet": "0.50",
-      "ptsPlus": 241,
-      "ptsMinus": 275,
-      "dp": "-34",
-      "coefPts": "0.88",
-      "pts": 5,
+      "ds": -2,
+      "coefSet": "0.75",
+      "ptsPlus": 254,
+      "ptsMinus": 243,
+      "dp": "+11",
+      "coefPts": "1.05",
+      "pts": 7,
+      "pen": -1,
       "formAller": [
         "D",
         "W",
         "D",
         "L",
         "L",
-        "D",
+        "W",
         "D"
       ],
       "formRetour": [
@@ -294,25 +301,26 @@
     {
       "rank": 8,
       "team": "boit",
-      "mj": 5,
+      "mj": 6,
       "g": 0,
-      "p": 5,
+      "p": 6,
       "setPlus": 2,
-      "setMinus": 15,
-      "ds": -13,
-      "coefSet": "0.13",
-      "ptsPlus": 321,
-      "ptsMinus": 421,
-      "dp": "-100",
+      "setMinus": 18,
+      "ds": -16,
+      "coefSet": "0.11",
+      "ptsPlus": 376,
+      "ptsMinus": 496,
+      "dp": "-120",
       "coefPts": "0.76",
-      "pts": 5,
+      "pts": 6,
+      "pen": 0,
       "formAller": [
         "L",
         "L",
         "L",
         "L",
         "L",
-        "D",
+        "L",
         "D"
       ],
       "formRetour": [
@@ -328,35 +336,65 @@
   ],
   "matchesPlayed": [
     {
-      "date": "09/12/2026",
+      "date": "15/12/2026",
       "home": "ryoi",
-      "away": "mars",
-      "scoreHome": 1,
-      "scoreAway": 3,
-      "homeWin": false,
+      "away": "boit",
+      "scoreHome": 3,
+      "scoreAway": 0,
+      "homeWin": true,
       "status": "Terminé",
       "time": "20:00",
       "sets": [
         [
-          7,
-          25
-        ],
-        [
-          17,
-          25
+          25,
+          19
         ],
         [
           25,
-          12
+          18
         ],
         [
-          13,
+          25,
+          18
+        ]
+      ],
+      "total": [
+        75,
+        55
+      ]
+    },
+    {
+      "date": "09/12/2026",
+      "home": "ryoi",
+      "away": "mars",
+      "scoreHome": 0,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Forfait",
+      "time": "20:00",
+      "sets": [
+        [
+          0,
+          25
+        ],
+        [
+          0,
+          25
+        ],
+        [
+          0,
           25
         ]
       ],
       "total": [
-        62,
-        87
+        0,
+        75
+      ],
+      "penalties": [
+        {
+          "team": "ryoi",
+          "points": -1
+        }
       ]
     },
     {
@@ -933,13 +971,6 @@
       "time": "20:45"
     },
     {
-      "date": "15/12/2026",
-      "home": "ryoi",
-      "away": "boit",
-      "status": "Reporté",
-      "time": "20:00"
-    },
-    {
       "date": "05/01/2027",
       "home": "agen",
       "away": "rhum",
@@ -1228,12 +1259,12 @@
     },
     {
       "rank": 5,
-      "team": "mars",
-      "elo": 1516.5,
-      "movement": 33.6,
-      "record": "3-3",
-      "power": 59.6,
-      "calendar": "V vs RYŌIKI",
+      "team": "ryoi",
+      "elo": 1513.8,
+      "movement": 19.2,
+      "record": "2-2",
+      "power": 58.0,
+      "calendar": "V vs Boîte",
       "diffClass": "diff-easy"
     },
     {
@@ -1242,28 +1273,28 @@
       "elo": 1484.1,
       "movement": -22.8,
       "record": "2-3",
-      "power": 44.4,
+      "power": 45.1,
       "calendar": "D x3",
       "diffClass": "diff-hard"
     },
     {
       "rank": 7,
-      "team": "ryoi",
-      "elo": 1461.0,
-      "movement": -33.6,
-      "record": "1-2",
-      "power": 36.3,
-      "calendar": "D vs Les",
-      "diffClass": "diff-hard"
+      "team": "mars",
+      "elo": 1482.9,
+      "movement": 27.9,
+      "record": "3-3",
+      "power": 44.7,
+      "calendar": "V vs RYŌIKI",
+      "diffClass": "diff-easy"
     },
     {
       "rank": 8,
       "team": "boit",
-      "elo": 1357.8,
-      "movement": -20.9,
-      "record": "0-5",
+      "elo": 1338.6,
+      "movement": -19.2,
+      "record": "0-6",
       "power": 0.0,
-      "calendar": "D x5",
+      "calendar": "D x6",
       "diffClass": "diff-hard"
     }
   ],
@@ -1292,8 +1323,7 @@
       1446.3,
       1483.6,
       1455.0,
-      1482.9,
-      1516.5
+      1482.9
     ],
     "bats": [
       1500,
@@ -1321,7 +1351,7 @@
       1500,
       1517.2,
       1494.6,
-      1461.0
+      1513.8
     ],
     "boit": [
       1500,
@@ -1329,7 +1359,8 @@
       1440.9,
       1403.6,
       1378.7,
-      1357.8
+      1357.8,
+      1338.6
     ]
   },
   "evolutionData": {
@@ -1405,7 +1436,8 @@
           0,
           3,
           4,
-          5
+          4,
+          7
         ],
         "rank": 7
       },
@@ -1416,7 +1448,8 @@
           2,
           3,
           4,
-          5
+          5,
+          6
         ],
         "rank": 8
       }

@@ -10,6 +10,10 @@
 (function() {
     'use strict';
 
+    // SDK Firebase injoignable (pas de connexion) : la saisie reste possible sur cet appareil.
+    // La vraie protection est dans les règles Firestore.
+    if (typeof firebaseSdkLoaded !== 'undefined' && !firebaseSdkLoaded) return;
+
     // Si Firebase Auth n'est pas dispo, rediriger immédiatement
     if (typeof auth === 'undefined' || typeof FirebaseSync === 'undefined') {
         window.location.replace('index.html');

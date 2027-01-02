@@ -20,7 +20,8 @@ var standingsSort = { col: null, asc: true };
 var ASC_DEFAULT_COLS = { p: true, setMinus: true, ptsMinus: true, pp: true, penalty: true };
 
 // Points perdus : ce qu'une équipe a laissé filer sur ses matchs joués (3 par match max)
-function pointsPerdus(s) { return 3 * s.mj - s.pts; }
+// winPts : points d'une victoire (3 en championnat, 2 en Coupe Ginette)
+function pointsPerdus(s) { return (s.winPts || 3) * s.mj - s.pts; }
 
 // Mobile: teams whose detail row is unfolded (team key → true)
 var standingsExpanded = {};
@@ -70,6 +71,8 @@ async function loadChampionship(slug) {
             await loadGinetteTeamInfo();
             buildGinetteCtx();
             renderGinetteStandings();
+            renderGinetteBrackets();
+            openDefaultGinetteStandingsTab();
             renderGinetteMatches();
             renderGinette();
         } else {
@@ -251,6 +254,18 @@ function showClassementSubTab(subTabId, btn) {
     document.getElementById(subTabId).classList.add('active');
     btn.classList.add('active');
     if (subTabId === 'classement-evolution') setTimeout(drawEvolutionChart, 100);
+}
+
+function showGinetteStandingsTab(id, btn) {
+    document.querySelectorAll('.ginette-sub-tab-content').forEach(function(c) { c.classList.toggle('active', c.id === id); });
+    btn.parentElement.querySelectorAll('.sub-tab').forEach(function(t) { t.classList.toggle('active', t === btn); });
+}
+
+// Classement s'ouvre sur Principale dès que les 1/8 sont tirés, sur Tours 1-2 avant
+function openDefaultGinetteStandingsTab() {
+    var drawn = GINETTE_DATA.matches.some(function(m) { return m.round === '1/8 Principale'; });
+    var btns = document.querySelectorAll('#ginette-classement .sub-tab');
+    showGinetteStandingsTab(drawn ? 'ginette-principale' : 'ginette-tours', btns[drawn ? 1 : 0]);
 }
 
 function showGinetteTab(tabId) {
@@ -653,6 +668,8 @@ function renderMatches() {
             var semMatch = m.status.match(/Sem\.\s*(\d+)/);
             return semMatch ? parseInt(semMatch[1]) : null;
         },
+        // Played matches lose their "Sem. N" status: group them by calendar week instead
+        playedGroupOf: function(m) { return weekStartOf(m.date); },
         badgeOf: function(m) {
             var rH = teamRank[m.home] || 99;
             var rA = teamRank[m.away] || 99;
@@ -679,19 +696,44 @@ function teamLabel(t, isHome) {
 
 // "Résultats" (folded) + "À venir" sections, shared by the championships and the Ginette.
 // ctx: { played, upcoming, teams }; opts: { idPrefix, groupOf(m) → number for alternating backgrounds, badgeOf(m) }
+// Rank of each group (week or round) among the groups present, for alternating backgrounds
+function groupIndexOf(list, groupOf) {
+    var groupSet = new Set();
+    if (groupOf) list.forEach(function(m) {
+        var g = groupOf(m);
+        if (g != null) groupSet.add(g);
+    });
+    var groupIndex = {};
+    Array.from(groupSet).sort(function(a, b) { return a - b; })
+        .forEach(function(g, i) { groupIndex[g] = i; });
+    return groupIndex;
+}
+
+// Monday (timestamp) of the calendar week of a dd/mm/yyyy date; null if no date
+function weekStartOf(dateStr) {
+    var d = parseFrDate(dateStr);
+    if (!d) return null;
+    d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    return d.getTime();
+}
+
 function buildMatchesTab(ctx, opts) {
     var teams = ctx.teams;
     var playedId = opts.idPrefix + 'played-matches-content';
     var upcomingId = opts.idPrefix + 'upcoming-matches-content';
 
-    // Played matches
+    // Played matches (alternating backgrounds by week / round, like upcoming ones)
+    var playedGroupOf = opts.playedGroupOf || opts.groupOf;
+    var playedGroupIndex = groupIndexOf(ctx.played, playedGroupOf);
     let playedCards = '';
     ctx.played.forEach(function(m) {
         const homeTeam = teams[m.home];
         const awayTeam = teams[m.away];
         if (!homeTeam || !awayTeam) return;
         const hasSets = Array.isArray(m.sets) && m.sets.length > 0;
-        playedCards += '<div class="match-card' + (hasSets ? ' match-card-clickable' : '') + (m.forfeit ? ' match-card-forfeit' : '') + '"' +
+        var pg = playedGroupOf ? playedGroupOf(m) : null;
+        var semEven = pg != null && playedGroupIndex[pg] % 2 === 0;
+        playedCards += '<div class="match-card' + (hasSets ? ' match-card-clickable' : '') + (m.forfeit ? ' match-card-forfeit' : '') + (semEven ? ' match-card-sem-even' : '') + '"' +
             (hasSets ? ' onclick="toggleMatchDetail(this)" role="button" tabindex="0" aria-expanded="false"' +
                 ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();toggleMatchDetail(this);}"' : '') + '>' +
             '<div class="match-date">' + esc(m.date) + (m.forfeit ? '<span class="forfeit-badge">Forfait</span>' : '') + '</div>' +
@@ -728,14 +770,7 @@ function buildMatchesTab(ctx, opts) {
     });
 
     // Group (week or round) for alternating backgrounds
-    var groupSet = new Set();
-    sortedUpcoming.forEach(function(m) {
-        var g = opts.groupOf(m);
-        if (g != null) groupSet.add(g);
-    });
-    var groupIndex = {};
-    Array.from(groupSet).sort(function(a, b) { return a - b; })
-        .forEach(function(g, i) { groupIndex[g] = i; });
+    var groupIndex = groupIndexOf(sortedUpcoming, opts.groupOf);
 
     let upcomingCards = '';
     sortedUpcoming.forEach(function(m) {
@@ -1026,6 +1061,11 @@ function renderGinetteMatches() {
         }
         return { ph: ph, ctx: { played: pick(GINETTE_CTX.played), upcoming: pick(GINETTE_CTX.upcoming), teams: GINETTE_CTX.teams } };
     });
+    // 🔥 sur un match du Tour 2 entre deux équipes qui ont gagné au Tour 1 (forfait compris)
+    var t1Winners = {};
+    GINETTE_CTX.played.forEach(function(m) {
+        if (m.round === 'Tour 1') t1Winners[m.homeWin ? m.home : m.away] = true;
+    });
     function body(x) {
         return buildMatchesTab(x.ctx, {
             idPrefix: 'ginette-' + x.ph.id + '-',
@@ -1033,6 +1073,12 @@ function renderGinetteMatches() {
             groupOf: function(m) {
                 var i = GINETTE_ROUND_ORDER.indexOf(m.round);
                 return i === -1 ? null : i;
+            },
+            badgeOf: function(m) {
+                if (m.round === 'Tour 2' && t1Winners[m.home] && t1Winners[m.away]) {
+                    return '<span class="clash-badge" title="Choc de gagnants du Tour 1">\uD83D\uDD25</span>';
+                }
+                return '';
             }
         });
     }
@@ -1073,9 +1119,11 @@ function toggleGinettePhase(phaseId) {
     toggleMatchSection('ginette-phase-' + phaseId);
 }
 
-// Classement après les tours 1 et 2, calculé comme en championnat :
-// victoire 3 pts, défaite serrée (1 set d'écart ou 2-2) 2 pts, défaite 1 pt, forfait 0,
+// Classement après les tours 1 et 2, barème propre à la Coupe Ginette (ancien système FSGT) :
+// victoire 2 pts, défaite 1 pt (pas de bonus de défaite serrée), forfait 0,
 // moins les points de pénalité publiés par le site (penalties : { équipe: points }).
+// Départage : différence de sets (DS), puis différence de points (DP), puis ordre du tirage.
+// Vérifié sur les tirages officiels des 1/8 2025-2026 et 2026-2027.
 // 1-16 → poule principale, 17-32 → poule consolante, au-delà → éliminé.
 function computeGinetteStandings(matches, penalties) {
     var byTeam = {};
@@ -1083,7 +1131,7 @@ function computeGinetteStandings(matches, penalties) {
     function entry(name, division) {
         if (!byTeam[name]) {
             byTeam[name] = { team: name, division: division, drawOrder: order.length, mj: 0, g: 0, p: 0,
-                setPlus: 0, setMinus: 0, ptsPlus: 0, ptsMinus: 0, pts: 0, penalty: 0, results: [] };
+                setPlus: 0, setMinus: 0, ptsPlus: 0, ptsMinus: 0, pts: 0, penalty: 0, winPts: 2, results: [] };
             order.push(name);
         }
         return byTeam[name];
@@ -1110,11 +1158,10 @@ function computeGinetteStandings(matches, penalties) {
             t.ptsPlus += sum(x[3]);
             t.ptsMinus += sum(x[4]);
             var status;
-            if (win) { t.g++; t.pts += 3; status = m.forfeit ? 'FW' : 'W'; }
+            if (win) { t.g++; t.pts += 2; status = m.forfeit ? 'FW' : 'W'; }
             else {
                 t.p++;
                 if (m.forfeit) status = 'F';
-                else if (Math.abs(x[1] - x[2]) <= 1) { t.pts += 2; status = 'C'; }
                 else { t.pts += 1; status = 'L'; }
             }
             t.results.push({ round: round, opponent: x[5], status: status, sets: x[1] + '-' + x[2] });
@@ -1127,13 +1174,14 @@ function computeGinetteStandings(matches, penalties) {
         t.penalty = (penalties && penalties[n]) || 0;
         t.pts -= t.penalty;
         t.ds = t.setPlus - t.setMinus;
+        t.dp = t.ptsPlus - t.ptsMinus;
         t.setAvg = ratio(t.setPlus, t.setMinus);
         t.ptsAvg = ratio(t.ptsPlus, t.ptsMinus);
         return t;
     });
     // Sans résultat, l'ordre reste celui du tirage (comme sur le site)
     list.sort(function(a, b) {
-        return (b.pts - a.pts) || (b.setAvg - a.setAvg) || (b.ptsAvg - a.ptsAvg) || (a.drawOrder - b.drawOrder);
+        return (b.pts - a.pts) || (b.ds - a.ds) || (b.dp - a.dp) || (a.drawOrder - b.drawOrder);
     });
     list.forEach(function(t, i) {
         t.rank = i + 1;
@@ -1181,7 +1229,7 @@ function renderGinetteStandings() {
         list = list.slice().sort(function(a, b) {
             var va = getStandingSortValue(a, sc), vb = getStandingSortValue(b, sc);
             if (va !== vb) return sa ? va - vb : vb - va;
-            if (sc === 'pp' && a.setAvg !== b.setAvg) return b.setAvg - a.setAvg;
+            if (sc === 'pp' && a.ds !== b.ds) return b.ds - a.ds;
             return a.rank - b.rank;
         });
     }
@@ -1216,7 +1264,7 @@ function renderGinetteStandings() {
             '<td class="col-opt">' + fmtAvg(t.setAvg, played) + '</td>' +
             '<td class="col-opt">' + t.ptsPlus + '</td>' +
             '<td class="col-opt">' + t.ptsMinus + '</td>' +
-            '<td class="col-opt">' + fmtAvg(t.ptsAvg, played) + '</td>' +
+            '<td class="col-opt">' + (t.dp > 0 ? '+' : '') + t.dp + '</td>' +
             '<td class="col-opt">' + (t.penalty ? '-' + t.penalty : '0') + '</td>' +
             '<td class="bold-val">' + t.pts + '</td>' +
             '<td class="col-opt"><div class="form-container">' + formItemsHtml(t) + '</div></td>' +
@@ -1234,11 +1282,11 @@ function renderGinetteStandings() {
                     '<span class="detail-label">Points</span>' +
                     '<span class="detail-stat"><em>Pts+</em> ' + t.ptsPlus + '</span>' +
                     '<span class="detail-stat"><em>Pts-</em> ' + t.ptsMinus + '</span>' +
-                    '<span class="detail-stat"><em>Avg</em> ' + fmtAvg(t.ptsAvg, played) + '</span>' +
+                    detailDiffStat('DP', t.dp) +
                     '<span class="detail-stat"><em>Pén.</em> ' + (t.penalty ? '-' + t.penalty : '0') + '</span>' +
                 '</div>' +
                 '<div class="detail-line">' +
-                    '<span class="detail-label">Matchs</span>' + resultsHtml(t) +
+                    '<span class="detail-label">Matchs</span><span class="detail-matches">' + resultsHtml(t) + '</span>' +
                 '</div>' +
             '</td>' +
         '</tr>' +
@@ -1250,7 +1298,7 @@ function renderGinetteStandings() {
 
     function ginetteThead() {
         var cols = [['MJ', 'mj', ''], ['V', 'g', ''], ['D', 'p', ''], ['Set+', 'setPlus', 'col-opt'], ['Set-', 'setMinus', 'col-opt'],
-            ['DS', 'ds', 'bold-col'], ['Set avg', 'setAvg', 'col-opt'], ['Pts+', 'ptsPlus', 'col-opt'], ['Pts-', 'ptsMinus', 'col-opt'], ['Pts avg', 'ptsAvg', 'col-opt'],
+            ['DS', 'ds', 'bold-col'], ['Set avg', 'setAvg', 'col-opt'], ['Pts+', 'ptsPlus', 'col-opt'], ['Pts-', 'ptsMinus', 'col-opt'], ['DP', 'dp', 'col-opt'],
             ['Pén.', 'penalty', 'col-opt'], ['Pts', 'pts', 'bold-col']];
         var h = '<th class="standings-sortable" data-sort-col="pp" title="Trier par points perdus">Équipe' +
             (standingsSort.col === 'pp' ? standingsSortIcon('pp') : '') + '</th>';
@@ -1270,6 +1318,164 @@ function renderGinetteStandings() {
                 '<tbody>' + rows + '</tbody>' +
             '</table>' +
         '</div>';
+}
+
+// Tableaux Principale / Consolante (sous-onglets de Classement), à deux côtés avec la finale au centre.
+// Le site tire chaque tour séparément : tant qu'un tour n'est pas tiré, le précédent est rangé par date.
+// Dès qu'il est tiré, chaque match est replacé en face de celui que joue son vainqueur.
+var GINETTE_BRACKET_ROUNDS = [
+    { round: '1/8', label: '1/8', title: '1/8 de finale', size: 8 },
+    { round: '1/4', label: '1/4', title: '1/4 de finale', size: 4 },
+    { round: '1/2', label: '1/2', title: '1/2 finale', size: 2 },
+    { round: 'Finale', label: 'Finale', title: 'Finale', size: 1 }
+];
+
+// → one array of slots per round (match or null); slots 2j and 2j+1 feed slot j of the next round
+function buildGinetteBracket(matches, pool) {
+    function when(m) {
+        var d = parseFrDate(m.date);
+        return d ? d.getTime() : Infinity;
+    }
+    var slots = [];
+    for (var r = GINETTE_BRACKET_ROUNDS.length - 1; r >= 0; r--) {
+        var def = GINETTE_BRACKET_ROUNDS[r];
+        var left = matches.filter(function(m) { return m.round === def.round + ' ' + pool; });
+        left.sort(function(a, b) {
+            var da = when(a), db = when(b);
+            if (da !== db) return da < db ? -1 : 1;
+            return String(a.time || '99').localeCompare(String(b.time || '99')) || (a.order - b.order);
+        });
+        var row = new Array(def.size).fill(null);
+        (slots[r + 1] || []).forEach(function(next, j) {
+            if (!next) return;
+            [next.home, next.away].forEach(function(team, side) {
+                var i = left.findIndex(function(m) { return m.home === team || m.away === team; });
+                if (i !== -1) row[2 * j + side] = left.splice(i, 1)[0];
+            });
+        });
+        for (var k = 0; k < row.length && left.length; k++) {
+            if (!row[k]) row[k] = left.shift();
+        }
+        slots[r] = row;
+    }
+    return slots;
+}
+
+function ginetteBracketCard(m, teams) {
+    if (!m) {
+        var tbd = '<div class="bk-team bk-tbd"><span class="bk-logo"></span><span class="bk-name">À déterminer</span></div>';
+        return '<div class="bk-card bk-empty">' + tbd + tbd + '</div>';
+    }
+    var played = m.scoreHome != null;
+    function team(key, isHome) {
+        var t = teams[key];
+        var won = played && m.homeWin === isHome;
+        return '<div class="bk-team' + (played ? (won ? ' bk-won' : ' bk-lost') : '') + '">' +
+            '<span class="team-logo logo-' + esc(key) + '">' + esc(t.short) + '</span>' +
+            '<span class="bk-label-team"><span class="bk-name' + (t.name.length > 18 ? ' bk-long' : '') + '" title="' + esc(t.name) + '">' + esc(t.name) + '</span>' + teamDivBadge(t) + '</span>' +
+            (played ? '<span class="bk-score">' + (isHome ? m.scoreHome : m.scoreAway) + '</span>' : '') +
+        '</div>';
+    }
+    var date = parseFrDate(m.date) ? m.date.replace(/\/\d{4}$/, '') : (played ? 'Joué' : 'Date à définir');
+    return '<div class="bk-card">' +
+        '<div class="bk-date">' + esc(date + (!played && m.time ? ' · ' + m.time : '')) + (m.forfeit ? ' · Forfait' : '') + '</div>' +
+        team(m.home, true) + team(m.away, false) +
+    '</div>';
+}
+
+function renderGinetteBrackets() {
+    if (!GINETTE_CTX) return;
+    var all = GINETTE_CTX.played.concat(GINETTE_CTX.upcoming);
+    ['Principale', 'Consolante'].forEach(function(pool) {
+        var container = document.getElementById('ginette-' + pool.toLowerCase());
+        if (!container) return;
+        var slots = buildGinetteBracket(all, pool);
+        function column(r, list) {
+            return '<div class="bk-round bk-r' + r + '">' +
+                '<div class="bk-label">' + GINETTE_BRACKET_ROUNDS[r].label + '</div>' +
+                '<div class="bk-slots">' + list.map(function(m) {
+                    return '<div class="bk-slot">' + ginetteBracketCard(m, GINETTE_CTX.teams) + '</div>';
+                }).join('') + '</div>' +
+            '</div>';
+        }
+        function side(cls, half) {
+            return '<div class="bk-side ' + cls + '">' + [0, 1, 2].map(function(r) {
+                var n = slots[r].length / 2;
+                return column(r, half ? slots[r].slice(n) : slots[r].slice(0, n));
+            }).join('') + '</div>';
+        }
+        var note = '';
+        if (!slots[0].some(Boolean)) note = 'Le tirage des 1/8 n’est pas encore publié.';
+        container.innerHTML =
+            (note ? '<p class="ginette-standings-note">' + note + '</p>' : '') +
+            '<div class="bk">' + side('bk-left', 0) + column(3, slots[3]) + side('bk-right', 1) + '</div>' +
+            ginetteBracketMobile(slots, pool);
+        var el = container.querySelector('.bkm');
+        setGinetteBracketRound(el, +el.dataset.round);
+        bindGinetteBracketSwipe(el);
+    });
+}
+
+// Mobile : tableau à sens unique, deux tours visibles à la fois (le tour affiché et le suivant).
+// Les flèches ou un glissement du doigt changent de tour ; le tour affiché se resserre, le suivant se centre dessus.
+var GINETTE_BRACKET_LAST = GINETTE_BRACKET_ROUNDS.length - 2;   // dernier écran : 1/2 + finale
+
+function ginetteBracketMobile(slots, pool) {
+    // Ouvre sur le premier tour qui n'est pas entièrement joué
+    var current = slots.findIndex(function(row) {
+        return row.some(function(m) { return !m || m.scoreHome == null; });
+    });
+    if (current === -1 || current > GINETTE_BRACKET_LAST) current = GINETTE_BRACKET_LAST;
+    return '<div class="bkm bk-left" data-round="' + current + '" role="group" aria-label="Tableau ' + pool + '">' +
+        '<div class="bkm-nav">' +
+            '<button type="button" class="bkm-arrow" aria-label="Tour précédent" onclick="stepGinetteBracket(this, -1)">&#8249;</button>' +
+            '<span class="bkm-title" aria-live="polite"></span><span class="bkm-title"></span>' +
+            '<button type="button" class="bkm-arrow" aria-label="Tour suivant" onclick="stepGinetteBracket(this, 1)">&#8250;</button>' +
+        '</div>' +
+        '<div class="bkm-view"><div class="bkm-track">' +
+            slots.map(function(row, r) {
+                return '<div class="bkm-round bk-r' + r + '">' + row.map(function(m) {
+                    return '<div class="bk-slot">' + ginetteBracketCard(m, GINETTE_CTX.teams) + '</div>';
+                }).join('') + '</div>';
+            }).join('') +
+        '</div></div>' +
+    '</div>';
+}
+
+function setGinetteBracketRound(el, round) {
+    round = Math.max(0, Math.min(GINETTE_BRACKET_LAST, round));
+    el.dataset.round = round;
+    el.style.setProperty('--bkm-round', round);
+    el.style.setProperty('--bkm-count', GINETTE_BRACKET_ROUNDS[round].size);
+    el.querySelectorAll('.bkm-round').forEach(function(col, r) {
+        col.style.setProperty('--bkm-span', Math.pow(2, r - round));
+        col.classList.toggle('bkm-off', r < round || r > round + 1);
+        col.classList.toggle('bkm-next', r > round);
+    });
+    el.querySelectorAll('.bkm-title').forEach(function(t, i) { t.textContent = GINETTE_BRACKET_ROUNDS[round + i].title; });
+    var arrows = el.querySelectorAll('.bkm-arrow');
+    arrows[0].disabled = round === 0;
+    arrows[1].disabled = round === GINETTE_BRACKET_LAST;
+}
+
+function stepGinetteBracket(btn, step) {
+    var el = btn.closest('.bkm');
+    setGinetteBracketRound(el, +el.dataset.round + step);
+}
+
+function bindGinetteBracketSwipe(el) {
+    var view = el.querySelector('.bkm-view');
+    var start = null;
+    view.addEventListener('touchstart', function(e) {
+        start = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    }, { passive: true });
+    view.addEventListener('touchend', function(e) {
+        if (!start) return;
+        var dx = e.changedTouches[0].clientX - start.x, dy = e.changedTouches[0].clientY - start.y;
+        start = null;
+        if (Math.abs(dx) < 40 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+        setGinetteBracketRound(el, +el.dataset.round + (dx < 0 ? 1 : -1));
+    }, { passive: true });
 }
 
 function renderGinette() {
@@ -1451,7 +1657,7 @@ function drawEvolutionChart() {
     const chartHeight = height - padding.top - padding.bottom;
 
     // Clear
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = Theme.css('--bg-primary');
     ctx.fillRect(0, 0, width, height);
 
     // Max values
@@ -1471,13 +1677,13 @@ function drawEvolutionChart() {
     for (let i = 0; i <= maxPoints; i += 3) { // 3 pts = une victoire
         const y = padding.top + chartHeight - (i / maxPoints) * chartHeight;
         ctx.beginPath();
-        ctx.strokeStyle = '#e8e8e8';
+        ctx.strokeStyle = Theme.css('--chart-line');
         ctx.lineWidth = 0.5;
         ctx.moveTo(padding.left, y);
         ctx.lineTo(width - padding.right, y);
         ctx.stroke();
 
-        ctx.fillStyle = '#333';
+        ctx.fillStyle = Theme.css('--chart-axis');
         ctx.font = '11px -apple-system, sans-serif';
         ctx.textAlign = 'right';
         ctx.fillText(i.toString(), padding.left - 10, y + 4);
@@ -1486,13 +1692,13 @@ function drawEvolutionChart() {
     for (let i = 0; i <= maxMatches; i++) {
         const x = padding.left + (i / maxMatches) * chartWidth;
         ctx.beginPath();
-        ctx.strokeStyle = '#e8e8e8';
+        ctx.strokeStyle = Theme.css('--chart-line');
         ctx.lineWidth = 0.5;
         ctx.moveTo(x, padding.top);
         ctx.lineTo(x, height - padding.bottom);
         ctx.stroke();
 
-        ctx.fillStyle = '#333';
+        ctx.fillStyle = Theme.css('--chart-axis');
         ctx.font = '11px -apple-system, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(i.toString(), x, height - padding.bottom + 20);
@@ -1500,7 +1706,7 @@ function drawEvolutionChart() {
 
     // Axes
     ctx.beginPath();
-    ctx.strokeStyle = '#000000';
+    ctx.strokeStyle = Theme.css('--chart-ink');
     ctx.lineWidth = 1.5;
     ctx.moveTo(padding.left, padding.top);
     ctx.lineTo(padding.left, height - padding.bottom);
@@ -1508,7 +1714,7 @@ function drawEvolutionChart() {
     ctx.stroke();
 
     // Axis labels
-    ctx.fillStyle = '#333';
+    ctx.fillStyle = Theme.css('--chart-axis');
     ctx.font = '12px -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Matchs jou\u00e9s', width / 2, height - 10);
@@ -1523,7 +1729,7 @@ function drawEvolutionChart() {
     for (const teamKey in teamsData) {
         const data = teamsData[teamKey];
         const team = DATA.teams[teamKey];
-        const color = team ? team.color : '#999999';
+        const color = Theme.color(team ? team.color : '#999999');
 
         ctx.beginPath();
         ctx.strokeStyle = color;
@@ -1548,7 +1754,7 @@ function drawEvolutionChart() {
             ctx.arc(x, y, 4, 0, Math.PI * 2);
             ctx.fill();
             ctx.beginPath();
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = Theme.css('--bg-primary');
             ctx.arc(x, y, 2, 0, Math.PI * 2);
             ctx.fill();
         });
@@ -1619,6 +1825,7 @@ function drawEvolutionChart() {
 }
 
 window.addEventListener('resize', drawEvolutionChart);
+window.addEventListener('themechange', drawEvolutionChart);
 
 // Desktop: click a team row to unfold / fold its full calendar
 document.addEventListener('click', function(e) {

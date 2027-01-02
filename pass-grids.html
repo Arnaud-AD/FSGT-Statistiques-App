@@ -1,21 +1,19 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://www.gstatic.com; img-src 'self' data: https://*.googleusercontent.com; frame-src https://accounts.google.com https://*.firebaseapp.com;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://www.gstatic.com https://content-firebaseappcheck.googleapis.com https://www.google.com; img-src 'self' data: https://*.googleusercontent.com; frame-src https://accounts.google.com https://*.firebaseapp.com https://www.google.com;">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Zones de passe - Jen et ses Saints</title>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <script src="theme.js?v=30.17"></script>
+    <link rel="stylesheet" href="base.css?v=30.17">
     <style>
         :root {
-            --bg-primary: #ffffff;
-            --bg-header: #f8f9fa;
-            --text-primary: #202124;
-            --text-secondary: #5f6368;
-            --border-color: #e8eaed;
             --accent-violet: #8b5cf6;
-            --accent-violet-light: #ede9fe;
+            --accent-violet-light: var(--bg-ede9fe);
             --q4-color: #22c55e;
             --q3-color: #a3e635;
             --q2-color: #f97316;
@@ -29,6 +27,7 @@
             background: var(--bg-primary);
             color: var(--text-primary);
             min-height: 100vh;
+            min-height: 100dvh;
             max-width: 600px;
             margin: 0 auto;
         }
@@ -38,6 +37,7 @@
             display: flex;
             flex-direction: column;
             min-height: 100vh;
+            min-height: 100dvh;
         }
 
         /* Header */
@@ -188,7 +188,7 @@
             margin-bottom: 12px;
             font-size: 13px;
             font-weight: 500;
-            color: var(--accent-violet);
+            color: var(--tx-8b5cf6);
         }
 
         /* Court container */
@@ -197,7 +197,7 @@
             border: 2px solid var(--text-primary);
             border-radius: 4px;
             margin-bottom: 16px;
-            background: #f0fdf4;
+            background: var(--bg-f0fdf4);
         }
 
         /* Zone de détail (4m derrière le filet) — colonnes dynamiques via JS */
@@ -417,6 +417,7 @@
                 <h1 class="header-title">Zones de passe</h1>
                 <p class="header-subtitle">Calibrer les grilles de qualite</p>
             </div>
+            <button type="button" class="theme-toggle" role="switch" aria-label="Mode sombre"><span>Clair</span><span>Sombre</span></button>
         </header>
 
         <!-- Selecteurs Zone + Contexte -->
@@ -489,11 +490,15 @@
         </footer>
     </div>
 
-    <script src="match-live-helpers.js"></script>
-    <script src="firebase-config.js"></script>
-    <script src="admin-config.js"></script>
-    <script src="firebase-sync.js"></script>
-    <script src="admin-guard.js"></script>
+    <script src="match-live-helpers.js?v=30.17"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" integrity="sha384-ZaR6mWzmJtrRibZ1Vm7SoHFr8OXjyAuGAXalGDKqbxFT18oi/z+oZLIRFkpeNor1" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" integrity="sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" integrity="sha384-I1LYojsZ5RM1cOda44Z2h42Qa6YfsQ1XkXxREnhp4ueYBR/4d1pG1K+NZM537Vsj" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js" integrity="sha384-Tsd7RAB2e2isM7pHHNFd4hZbrHBtszy6x4HCQqkLDM7PTHvRAjrMZKBOP2ntQDqc" crossorigin="anonymous"></script>
+    <script src="firebase-config.js?v=30.17"></script>
+    <script>if (!/\.github\.io$/.test(location.hostname)) document.write('<script src="admin-config.js"><\/script>'); // absent du site public</script>
+    <script src="firebase-sync.js?v=30.17"></script>
+    <script src="admin-guard.js?v=30.17"></script>
 
     <script>
         // ==================== CONFIGURATION ====================

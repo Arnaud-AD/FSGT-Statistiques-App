@@ -42,3 +42,8 @@ Sauvegarde_Championnat_2025-2026/
 
 # Harnais de test local (non publié)
 tests/
+
+# Dossiers locaux (rangement 2026-12-31) : sauvegardes, archives, outils perso
+_sauvegardes/
+_archives/
+outils/

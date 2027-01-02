@@ -5,10 +5,10 @@
     "name": "Or 6x6",
     "format": "6x6",
     "url": "https://volley-fsgt94.fr/championnat/4",
-    "lastUpdated": "2026-12-10T05:49:39",
+    "lastUpdated": "2026-12-31T02:05:13",
     "teamCount": 11,
-    "matchesPlayed": 26,
-    "matchesUpcoming": 84
+    "matchesPlayed": 28,
+    "matchesUpcoming": 82
   },
   "teams": {
     "cout": {
@@ -21,34 +21,34 @@
       "short": "NS",
       "color": "#3498db"
     },
-    "marv": {
-      "name": "Marvels 6",
-      "short": "M6",
-      "color": "#2ecc71"
-    },
-    "inar": {
-      "name": "Inarizaki",
-      "short": "IN",
-      "color": "#f39c12"
-    },
     "raia": {
       "name": "La Raïa",
       "short": "RA",
-      "color": "#9b59b6"
-    },
-    "smas": {
-      "name": "Smash or Pass",
-      "short": "SO",
-      "color": "#1abc9c"
-    },
-    "neui": {
-      "name": "Neuilly Sa Mère",
-      "short": "N2",
-      "color": "#e67e22"
+      "color": "#2ecc71"
     },
     "oss": {
       "name": "Oss 226",
       "short": "O2",
+      "color": "#f39c12"
+    },
+    "inar": {
+      "name": "Inarizaki",
+      "short": "IN",
+      "color": "#9b59b6"
+    },
+    "marv": {
+      "name": "Marvels 6",
+      "short": "M6",
+      "color": "#1abc9c"
+    },
+    "smas": {
+      "name": "Smash or Pass",
+      "short": "SO",
+      "color": "#e67e22"
+    },
+    "neui": {
+      "name": "Neuilly Sa Mère",
+      "short": "N2",
       "color": "#f1c40f"
     },
     "ivry": {
@@ -78,11 +78,12 @@
       "setMinus": 2,
       "ds": 15,
       "coefSet": "8.50",
-      "ptsPlus": 470,
+      "ptsPlus": 395,
       "ptsMinus": 285,
-      "dp": "+185",
-      "coefPts": "1.65",
+      "dp": "+110",
+      "coefPts": "1.39",
       "pts": 18,
+      "pen": 0,
       "formAller": [
         "W",
         "W",
@@ -123,6 +124,7 @@
       "dp": "+68",
       "coefPts": "1.14",
       "pts": 17,
+      "pen": 0,
       "formAller": [
         "W",
         "W",
@@ -150,26 +152,27 @@
     },
     {
       "rank": 3,
-      "team": "marv",
-      "mj": 5,
-      "g": 3,
+      "team": "raia",
+      "mj": 6,
+      "g": 4,
       "p": 2,
-      "setPlus": 10,
-      "setMinus": 9,
-      "ds": 1,
-      "coefSet": "1.11",
-      "ptsPlus": 395,
-      "ptsMinus": 404,
-      "dp": "-9",
-      "coefPts": "0.98",
-      "pts": 11,
+      "setPlus": 13,
+      "setMinus": 7,
+      "ds": 6,
+      "coefSet": "1.86",
+      "ptsPlus": 386,
+      "ptsMinus": 329,
+      "dp": "+57",
+      "coefPts": "1.17",
+      "pts": 13,
+      "pen": 0,
       "formAller": [
         "W",
+        "W",
+        "L",
         "L",
         "W",
         "W",
-        "L",
-        "P",
         "P",
         "P",
         "P",
@@ -190,26 +193,27 @@
     },
     {
       "rank": 4,
-      "team": "inar",
-      "mj": 5,
+      "team": "oss",
+      "mj": 6,
       "g": 2,
-      "p": 3,
-      "setPlus": 8,
-      "setMinus": 10,
-      "ds": -2,
-      "coefSet": "0.80",
-      "ptsPlus": 374,
-      "ptsMinus": 403,
-      "dp": "-29",
-      "coefPts": "0.93",
-      "pts": 11,
+      "p": 4,
+      "setPlus": 11,
+      "setMinus": 12,
+      "ds": -1,
+      "coefSet": "0.92",
+      "ptsPlus": 458,
+      "ptsMinus": 508,
+      "dp": "-50",
+      "coefPts": "0.90",
+      "pts": 12,
+      "pen": 0,
       "formAller": [
         "W",
-        "D",
-        "W",
+        "C",
+        "C",
         "L",
-        "C",
-        "C",
+        "L",
+        "W",
         "P",
         "P",
         "P",
@@ -230,26 +234,27 @@
     },
     {
       "rank": 5,
-      "team": "raia",
-      "mj": 5,
-      "g": 3,
-      "p": 2,
-      "setPlus": 10,
-      "setMinus": 7,
-      "ds": 3,
-      "coefSet": "1.43",
-      "ptsPlus": 309,
-      "ptsMinus": 343,
-      "dp": "-34",
-      "coefPts": "0.90",
-      "pts": 10,
+      "team": "inar",
+      "mj": 6,
+      "g": 2,
+      "p": 4,
+      "setPlus": 8,
+      "setMinus": 13,
+      "ds": -5,
+      "coefSet": "0.62",
+      "ptsPlus": 435,
+      "ptsMinus": 480,
+      "dp": "-45",
+      "coefPts": "0.91",
+      "pts": 12,
+      "pen": 0,
       "formAller": [
         "W",
-        "D",
-        "L",
         "L",
         "W",
-        "W",
+        "L",
+        "C",
+        "C",
         "P",
         "P",
         "P",
@@ -270,25 +275,26 @@
     },
     {
       "rank": 6,
-      "team": "smas",
-      "mj": 4,
+      "team": "marv",
+      "mj": 5,
       "g": 3,
-      "p": 1,
-      "setPlus": 8,
-      "setMinus": 7,
+      "p": 2,
+      "setPlus": 10,
+      "setMinus": 9,
       "ds": 1,
-      "coefSet": "1.14",
-      "ptsPlus": 332,
-      "ptsMinus": 298,
-      "dp": "+34",
-      "coefPts": "1.11",
-      "pts": 10,
+      "coefSet": "1.11",
+      "ptsPlus": 395,
+      "ptsMinus": 404,
+      "dp": "-9",
+      "coefPts": "0.98",
+      "pts": 11,
+      "pen": 0,
       "formAller": [
+        "W",
         "L",
         "W",
         "W",
-        "D",
-        "W",
+        "L",
         "P",
         "P",
         "P",
@@ -310,25 +316,26 @@
     },
     {
       "rank": 7,
-      "team": "neui",
-      "mj": 5,
-      "g": 1,
-      "p": 4,
+      "team": "smas",
+      "mj": 4,
+      "g": 3,
+      "p": 1,
       "setPlus": 8,
-      "setMinus": 10,
-      "ds": -2,
-      "coefSet": "0.80",
-      "ptsPlus": 384,
-      "ptsMinus": 401,
-      "dp": "-17",
-      "coefPts": "0.96",
+      "setMinus": 7,
+      "ds": 1,
+      "coefSet": "1.14",
+      "ptsPlus": 332,
+      "ptsMinus": 298,
+      "dp": "+34",
+      "coefPts": "1.11",
       "pts": 10,
+      "pen": 0,
       "formAller": [
-        "C",
-        "C",
-        "C",
-        "W",
         "L",
+        "W",
+        "W",
+        "D",
+        "W",
         "P",
         "P",
         "P",
@@ -350,26 +357,27 @@
     },
     {
       "rank": 8,
-      "team": "oss",
+      "team": "neui",
       "mj": 5,
       "g": 1,
       "p": 4,
       "setPlus": 8,
-      "setMinus": 11,
-      "ds": -3,
-      "coefSet": "0.73",
-      "ptsPlus": 372,
-      "ptsMinus": 425,
-      "dp": "-53",
-      "coefPts": "0.88",
-      "pts": 9,
+      "setMinus": 10,
+      "ds": -2,
+      "coefSet": "0.80",
+      "ptsPlus": 384,
+      "ptsMinus": 401,
+      "dp": "-17",
+      "coefPts": "0.96",
+      "pts": 10,
+      "pen": 0,
       "formAller": [
+        "C",
+        "C",
+        "C",
         "W",
-        "C",
-        "C",
         "L",
-        "L",
-        "D",
+        "P",
         "P",
         "P",
         "P",
@@ -403,6 +411,7 @@
       "dp": "-52",
       "coefPts": "0.84",
       "pts": 6,
+      "pen": 0,
       "formAller": [
         "L",
         "L",
@@ -443,6 +452,7 @@
       "dp": "-26",
       "coefPts": "0.91",
       "pts": 6,
+      "pen": 0,
       "formAller": [
         "L",
         "L",
@@ -471,24 +481,25 @@
     {
       "rank": 11,
       "team": "bloc",
-      "mj": 3,
+      "mj": 4,
       "g": 0,
-      "p": 3,
-      "setPlus": 0,
-      "setMinus": 9,
-      "ds": -9,
-      "coefSet": "0.00",
-      "ptsPlus": 159,
-      "ptsMinus": 226,
-      "dp": "-67",
-      "coefPts": "0.70",
-      "pts": 3,
+      "p": 4,
+      "setPlus": 1,
+      "setMinus": 12,
+      "ds": -11,
+      "coefSet": "0.08",
+      "ptsPlus": 242,
+      "ptsMinus": 312,
+      "dp": "-70",
+      "coefPts": "0.78",
+      "pts": 4,
+      "pen": 0,
       "formAller": [
         "L",
         "D",
         "L",
         "L",
-        "D",
+        "L",
         "P",
         "P",
         "P",
@@ -510,6 +521,34 @@
     }
   ],
   "matchesPlayed": [
+    {
+      "date": "16/12/2026",
+      "home": "inar",
+      "away": "raia",
+      "scoreHome": 0,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          20,
+          25
+        ],
+        [
+          16,
+          25
+        ],
+        [
+          25,
+          27
+        ]
+      ],
+      "total": [
+        61,
+        77
+      ]
+    },
     {
       "date": "09/12/2026",
       "home": "cret",
@@ -564,6 +603,38 @@
       "total": [
         50,
         75
+      ]
+    },
+    {
+      "date": "09/12/2026",
+      "home": "bloc",
+      "away": "oss",
+      "scoreHome": 1,
+      "scoreAway": 3,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          19,
+          25
+        ],
+        [
+          25,
+          11
+        ],
+        [
+          22,
+          25
+        ],
+        [
+          17,
+          25
+        ]
+      ],
+      "total": [
+        83,
+        86
       ]
     },
     {
@@ -668,34 +739,6 @@
     },
     {
       "date": "02/12/2026",
-      "home": "inar",
-      "away": "cret",
-      "scoreHome": 1,
-      "scoreAway": 2,
-      "homeWin": false,
-      "status": "Terminé",
-      "time": "20:00",
-      "sets": [
-        [
-          19,
-          25
-        ],
-        [
-          18,
-          25
-        ],
-        [
-          25,
-          23
-        ]
-      ],
-      "total": [
-        62,
-        73
-      ]
-    },
-    {
-      "date": "02/12/2026",
       "home": "bloc",
       "away": "raia",
       "scoreHome": 0,
@@ -720,6 +763,34 @@
       "total": [
         52,
         75
+      ]
+    },
+    {
+      "date": "02/12/2026",
+      "home": "inar",
+      "away": "cret",
+      "scoreHome": 1,
+      "scoreAway": 2,
+      "homeWin": false,
+      "status": "Terminé",
+      "time": "20:00",
+      "sets": [
+        [
+          19,
+          25
+        ],
+        [
+          18,
+          25
+        ],
+        [
+          25,
+          23
+        ]
+      ],
+      "total": [
+        62,
+        73
       ]
     },
     {
@@ -896,7 +967,8 @@
       "total": [
         75,
         0
-      ]
+      ],
+      "forfeitTeam": "raia"
     },
     {
       "date": "10/11/2026",
@@ -1301,20 +1373,6 @@
   ],
   "matchesUpcoming": [
     {
-      "date": "09/12/2026",
-      "home": "bloc",
-      "away": "oss",
-      "status": "Reporté",
-      "time": "20:00"
-    },
-    {
-      "date": "16/12/2026",
-      "home": "inar",
-      "away": "raia",
-      "status": "Reporté",
-      "time": "20:00"
-    },
-    {
       "date": "04/01/2027",
       "home": "cout",
       "away": "cret",
@@ -1330,15 +1388,15 @@
     },
     {
       "date": "07/01/2027",
-      "home": "marv",
-      "away": "bloc",
+      "home": "neui",
+      "away": "raia",
       "status": "Sem. 7",
       "time": "20:30"
     },
     {
       "date": "07/01/2027",
-      "home": "neui",
-      "away": "raia",
+      "home": "marv",
+      "away": "bloc",
       "status": "Sem. 7",
       "time": "20:30"
     },
@@ -1540,17 +1598,17 @@
     },
     {
       "date": "08/03/2027",
-      "home": "inar",
-      "away": "bloc",
-      "status": "Sem. 13",
-      "time": null
-    },
-    {
-      "date": "08/03/2027",
       "home": "oss",
       "away": "smas",
       "status": "Sem. 13",
       "time": "20:15"
+    },
+    {
+      "date": "08/03/2027",
+      "home": "inar",
+      "away": "bloc",
+      "status": "Sem. 13",
+      "time": null
     },
     {
       "date": "11/03/2027",
@@ -1729,17 +1787,17 @@
     },
     {
       "date": "12/05/2027",
-      "home": "bloc",
-      "away": "marv",
-      "status": "Sem. 18",
-      "time": "20:00"
-    },
-    {
-      "date": "12/05/2027",
       "home": "ivry",
       "away": "oss",
       "status": "Sem. 18",
       "time": "20:30"
+    },
+    {
+      "date": "12/05/2027",
+      "home": "bloc",
+      "away": "marv",
+      "status": "Sem. 18",
+      "time": "20:00"
     },
     {
       "date": "13/05/2027",
@@ -1893,8 +1951,8 @@
     {
       "rank": 1,
       "team": "cout",
-      "elo": 1644.7,
-      "movement": 20.4,
+      "elo": 1626.8,
+      "movement": 21.9,
       "record": "6-0",
       "power": 100.0,
       "calendar": "V x6",
@@ -1906,18 +1964,18 @@
       "elo": 1593.8,
       "movement": 26.0,
       "record": "5-1",
-      "power": 82.4,
+      "power": 87.0,
       "calendar": "V vs Cret'1",
       "diffClass": "diff-easy"
     },
     {
       "rank": 3,
       "team": "raia",
-      "elo": 1550.5,
-      "movement": 34.6,
-      "record": "3-2",
-      "power": 67.4,
-      "calendar": "V vs Ivry",
+      "elo": 1593.6,
+      "movement": 25.9,
+      "record": "4-2",
+      "power": 86.9,
+      "calendar": "V x3",
       "diffClass": "diff-easy"
     },
     {
@@ -1926,38 +1984,38 @@
       "elo": 1546.4,
       "movement": 14.1,
       "record": "3-1",
-      "power": 66.0,
+      "power": 68.3,
       "calendar": "V x3",
       "diffClass": "diff-easy"
     },
     {
       "rank": 5,
       "team": "marv",
-      "elo": 1530.4,
-      "movement": -20.4,
+      "elo": 1528.9,
+      "movement": -21.9,
       "record": "3-2",
-      "power": 60.5,
+      "power": 61.4,
       "calendar": "D vs Coutiao",
       "diffClass": "diff-hard"
     },
     {
       "rank": 6,
+      "team": "oss",
+      "elo": 1465.5,
+      "movement": 24.3,
+      "record": "2-4",
+      "power": 36.7,
+      "calendar": "V vs Block",
+      "diffClass": "diff-easy"
+    },
+    {
+      "rank": 7,
       "team": "neui",
       "elo": 1459.5,
       "movement": -27.3,
       "record": "1-4",
-      "power": 31.2,
+      "power": 34.4,
       "calendar": "D vs Ivry",
-      "diffClass": "diff-hard"
-    },
-    {
-      "rank": 7,
-      "team": "inar",
-      "elo": 1457.4,
-      "movement": -14.1,
-      "record": "2-3",
-      "power": 30.3,
-      "calendar": "D x3",
       "diffClass": "diff-hard"
     },
     {
@@ -1966,38 +2024,38 @@
       "elo": 1444.2,
       "movement": -26.0,
       "record": "1-3",
-      "power": 24.1,
+      "power": 28.6,
       "calendar": "D vs No",
       "diffClass": "diff-hard"
     },
     {
       "rank": 9,
-      "team": "oss",
-      "elo": 1443.3,
-      "movement": -26.0,
-      "record": "1-4",
+      "team": "ivry",
+      "elo": 1439.8,
+      "movement": -32.6,
+      "record": "1-3",
+      "power": 26.9,
+      "calendar": "D vs La",
+      "diffClass": "diff-hard"
+    },
+    {
+      "rank": 10,
+      "team": "inar",
+      "elo": 1431.5,
+      "movement": -25.9,
+      "record": "2-4",
       "power": 23.7,
       "calendar": "D x4",
       "diffClass": "diff-hard"
     },
     {
-      "rank": 10,
-      "team": "ivry",
-      "elo": 1437.8,
-      "movement": -34.6,
-      "record": "1-3",
-      "power": 21.2,
-      "calendar": "D vs La",
-      "diffClass": "diff-hard"
-    },
-    {
       "rank": 11,
       "team": "bloc",
-      "elo": 1392.1,
-      "movement": -32.5,
-      "record": "0-3",
+      "elo": 1369.9,
+      "movement": -24.3,
+      "record": "0-4",
       "power": 0.0,
-      "calendar": "D x3",
+      "calendar": "D x4",
       "diffClass": "diff-hard"
     }
   ],
@@ -2008,9 +2066,8 @@
       1539.1,
       1562.9,
       1576.8,
-      1598.2,
-      1624.2,
-      1644.7
+      1604.9,
+      1626.8
     ],
     "no": [
       1500,
@@ -2021,13 +2078,22 @@
       1567.8,
       1593.8
     ],
-    "marv": [
+    "raia": [
       1500,
-      1526.2,
-      1486.5,
-      1528.1,
-      1550.8,
-      1530.4
+      1528.0,
+      1504.8,
+      1535.2,
+      1567.8,
+      1593.6
+    ],
+    "oss": [
+      1500,
+      1531.6,
+      1511.0,
+      1488.9,
+      1469.3,
+      1441.2,
+      1465.5
     ],
     "inar": [
       1500,
@@ -2035,15 +2101,16 @@
       1541.1,
       1499.5,
       1471.5,
-      1457.4
+      1457.4,
+      1431.5
     ],
-    "raia": [
+    "marv": [
       1500,
-      1528.0,
-      1504.8,
-      1483.4,
-      1515.9,
-      1550.5
+      1526.2,
+      1486.5,
+      1528.1,
+      1550.8,
+      1528.9
     ],
     "smas": [
       1500,
@@ -2060,20 +2127,12 @@
       1486.8,
       1459.5
     ],
-    "oss": [
-      1500,
-      1531.6,
-      1511.0,
-      1488.9,
-      1469.3,
-      1443.3
-    ],
     "ivry": [
       1500,
       1468.9,
       1445.1,
       1472.4,
-      1437.8
+      1439.8
     ],
     "cret": [
       1500,
@@ -2086,7 +2145,8 @@
       1500,
       1460.9,
       1424.6,
-      1392.1
+      1394.2,
+      1369.9
     ]
   },
   "evolutionData": {
@@ -2115,6 +2175,42 @@
         ],
         "rank": 2
       },
+      "raia": {
+        "points": [
+          0,
+          3,
+          4,
+          4,
+          7,
+          10,
+          13
+        ],
+        "rank": 3
+      },
+      "oss": {
+        "points": [
+          0,
+          3,
+          5,
+          7,
+          8,
+          9,
+          12
+        ],
+        "rank": 4
+      },
+      "inar": {
+        "points": [
+          0,
+          3,
+          6,
+          7,
+          9,
+          11,
+          12
+        ],
+        "rank": 5
+      },
       "marv": {
         "points": [
           0,
@@ -2124,29 +2220,7 @@
           10,
           11
         ],
-        "rank": 3
-      },
-      "inar": {
-        "points": [
-          0,
-          3,
-          6,
-          7,
-          9,
-          11
-        ],
-        "rank": 4
-      },
-      "raia": {
-        "points": [
-          0,
-          3,
-          4,
-          4,
-          7,
-          10
-        ],
-        "rank": 5
+        "rank": 6
       },
       "smas": {
         "points": [
@@ -2156,7 +2230,7 @@
           7,
           10
         ],
-        "rank": 6
+        "rank": 7
       },
       "neui": {
         "points": [
@@ -2166,17 +2240,6 @@
           6,
           9,
           10
-        ],
-        "rank": 7
-      },
-      "oss": {
-        "points": [
-          0,
-          3,
-          5,
-          7,
-          8,
-          9
         ],
         "rank": 8
       },
@@ -2205,7 +2268,8 @@
           0,
           1,
           2,
-          3
+          3,
+          4
         ],
         "rank": 11
       }

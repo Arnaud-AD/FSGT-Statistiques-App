@@ -17,13 +17,10 @@ const FirebaseSync = {
     COLLECTION: 'matches',
 
     /**
-     * Vérifie si Firebase est correctement configuré
+     * Firebase est-il disponible ? (SDK chargé et firebase-config.js exécuté)
      */
     isConfigured() {
-        return typeof firebase !== 'undefined'
-            && typeof db !== 'undefined'
-            && typeof firebaseConfig !== 'undefined'
-            && firebaseConfig.apiKey !== 'REMPLACER_PAR_VOTRE_API_KEY';
+        return typeof db !== 'undefined';
     },
 
     /**
@@ -38,32 +35,8 @@ const FirebaseSync = {
     },
 
     /**
-     * Upload un match finalisé vers Firestore
-     * @param {Object} match - Le match complet (status === 'completed')
-     * @returns {Promise<void>}
-     */
-    async uploadMatch(match) {
-        if (!this.isConfigured()) return;
-
-        const user = auth.currentUser;
-        if (!user || !this.isAdmin()) {
-            console.warn('[FirebaseSync] Non admin — match sauvé localement uniquement');
-            return;
-        }
-
-        // Ajouter les métadonnées de sync
-        const matchData = {
-            ...match,
-            syncedAt: firebase.firestore.FieldValue.serverTimestamp(),
-            syncedBy: user.uid
-        };
-
-        await db.collection(this.COLLECTION).doc(match.id).set(matchData);
-        console.log('[FirebaseSync] Match uploadé :', match.id);
-    },
-
-    /**
-     * Charger tous les matchs completed depuis Firestore
+     * Charger tous les matchs completed depuis Firestore.
+     * source 'server' : sans réseau, erreur au lieu d'une liste vide prise pour « aucun match ».
      * @returns {Promise<Array>} Liste des matchs
      */
     async getCompletedMatches() {
@@ -71,16 +44,16 @@ const FirebaseSync = {
 
         const snapshot = await db.collection(this.COLLECTION)
             .where('status', '==', 'completed')
-            .get();
+            .get({ source: 'server' });
 
-        return snapshot.docs.map(doc => {
-            const data = doc.data();
-            // Convertir les Firestore Timestamps en nombres
-            if (data.syncedAt && data.syncedAt.toMillis) {
-                data.syncedAt = data.syncedAt.toMillis();
-            }
-            return data;
-        });
+        return snapshot.docs.map(doc => this._plain(doc));
+    },
+
+    /** Données d'un document, date de synchro convertie en nombre */
+    _plain(doc) {
+        const data = doc.data();
+        if (data.syncedAt && data.syncedAt.toMillis) data.syncedAt = data.syncedAt.toMillis();
+        return data;
     },
 
     /**
@@ -111,8 +84,7 @@ const FirebaseSync = {
     },
 
     /**
-     * Merger les matchs locaux et Firebase
-     * Firebase est prioritaire si même ID (données plus récentes / partagées)
+     * Réunit les matchs de cet appareil et ceux de Firestore (même match : voir _remoteWins)
      * @param {Array} localMatches
      * @param {Array} firebaseMatches
      * @returns {Array} Matchs fusionnés
@@ -128,51 +100,11 @@ const FirebaseSync = {
         // Ajouter les matchs locaux
         localMatches.forEach(m => merged.set(m.id, m));
 
-        // Merge Firebase : garder la version la plus complète (offline-first)
-        // Évite qu'un push async non terminé soit écrasé par un pull Firebase stale
         firebaseMatches.forEach(fbMatch => {
             if (tombstones.indexOf(fbMatch.id) !== -1) return;
 
             const localMatch = merged.get(fbMatch.id);
-            if (!localMatch) {
-                // Match uniquement dans Firebase → ajouter
-                merged.set(fbMatch.id, fbMatch);
-                return;
-            }
-
-            // V17.4 : match terminé des deux côtés → Firebase gagne toujours.
-            // Les corrections de données (réparations en console admin) ne sont faites que dans
-            // Firestore et ne changent souvent ni le nombre de sets ni le nombre de points :
-            // sans cette règle, l'appareil qui a saisi le match gardait sa vieille copie locale.
-            if (fbMatch.status === 'completed' && localMatch.status === 'completed') {
-                merged.set(fbMatch.id, fbMatch);
-                return;
-            }
-
-            // Match existe des deux côtés → garder le plus avancé
-            const localSets = localMatch.sets?.length || 0;
-            const fbSets = fbMatch.sets?.length || 0;
-
-            if (fbSets > localSets) {
-                // Firebase a plus de sets → Firebase gagne
-                merged.set(fbMatch.id, fbMatch);
-            } else if (fbSets === localSets) {
-                // Même nombre de sets → comparer le total de points
-                const countPoints = (match) => (match.sets || [])
-                    .reduce((sum, s) => sum + (s.points?.length || 0), 0);
-                const localPoints = countPoints(localMatch);
-                const fbPoints = countPoints(fbMatch);
-                if (fbPoints > localPoints) {
-                    merged.set(fbMatch.id, fbMatch);
-                } else if (fbPoints === localPoints) {
-                    // Tiebreaker : completed > in_progress (finalisé sur un autre device)
-                    if (fbMatch.status === 'completed' && localMatch.status !== 'completed') {
-                        merged.set(fbMatch.id, fbMatch);
-                    }
-                }
-                // Si local a plus de points → garder local (offline-first)
-            }
-            // Si local a plus de sets → garder local (déjà dans la map)
+            if (!localMatch || this._remoteWins(localMatch, fbMatch)) merged.set(fbMatch.id, fbMatch);
         });
 
         // Trier par date décroissante
@@ -181,36 +113,22 @@ const FirebaseSync = {
     },
 
     /**
-     * Migration one-shot : upload tous les matchs locaux vers Firebase
-     * Appelé une seule fois après la première authentification
-     * @returns {Promise<number>} Nombre de matchs migrés
+     * Même match sur cet appareil et dans Firestore : la version de Firestore gagne-t-elle ?
+     * La plus récemment enregistrée gagne (un point annulé hors connexion ne revient donc pas).
      */
-    async migrateLocalMatches() {
-        if (!this.isConfigured()) return 0;
+    _remoteWins(local, remote) {
+        const localDate = local.updatedAt || 0, remoteDate = remote.updatedAt || 0;
+        if (localDate !== remoteDate) return remoteDate > localDate;
+        // Même enregistrement : Firestore peut avoir été corrigé depuis (console admin)
+        if (localDate) return true;
 
-        const user = auth.currentUser;
-        if (!user || !this.isAdmin()) return 0;
-
-        const localMatches = Storage.getAllMatches()
-            .filter(m => m.status === 'completed');
-
-        if (localMatches.length === 0) return 0;
-
-        // Vérifier quels matchs existent déjà dans Firebase
-        const existingIds = new Set();
-        const snapshot = await db.collection(this.COLLECTION).get();
-        snapshot.docs.forEach(doc => existingIds.add(doc.id));
-
-        let migrated = 0;
-        for (const match of localMatches) {
-            if (!existingIds.has(match.id)) {
-                await this.uploadMatch(match);
-                migrated++;
-            }
-        }
-
-        console.log(`[FirebaseSync] Migration : ${migrated}/${localMatches.length} matchs uploadés`);
-        return migrated;
+        // Matchs enregistrés avant la v30.06, sans date : le plus avancé gagne
+        if (remote.status === 'completed' && local.status === 'completed') return true;
+        const sets = m => (m.sets || []).length;
+        const points = m => (m.sets || []).reduce((sum, s) => sum + (s.points?.length || 0), 0);
+        if (sets(remote) !== sets(local)) return sets(remote) > sets(local);
+        if (points(remote) !== points(local)) return points(remote) > points(local);
+        return remote.status === 'completed' && local.status !== 'completed';
     },
 
     // ==================== ROSTER SYNC ====================
@@ -248,12 +166,23 @@ const FirebaseSync = {
      */
     async saveMatchAny(match) {
         if (!this.isConfigured() || !this.isAdmin()) return;
-        const matchData = {
+        await db.collection(this.COLLECTION).doc(match.id).set(this._matchData(match));
+    },
+
+    /** Change seulement quelques champs d'un match déjà dans Firestore */
+    async updateMatch(matchId, fields) {
+        if (!this.isConfigured() || !this.isAdmin()) return;
+        await db.collection(this.COLLECTION).doc(matchId).update(fields);
+    },
+
+    /** Match tel qu'il est écrit dans Firestore */
+    _matchData(match) {
+        return {
             ...match,
+            seal: this._seal(match),
             syncedAt: firebase.firestore.FieldValue.serverTimestamp(),
             syncedBy: auth.currentUser.uid
         };
-        await db.collection(this.COLLECTION).doc(match.id).set(matchData);
     },
 
     /**
@@ -263,29 +192,30 @@ const FirebaseSync = {
     async getAllMatches() {
         if (!this.isConfigured()) return [];
         const snapshot = await db.collection(this.COLLECTION).get();
-        return snapshot.docs.map(doc => {
-            const data = doc.data();
-            if (data.syncedAt && data.syncedAt.toMillis) {
-                data.syncedAt = data.syncedAt.toMillis();
-            }
-            return data;
-        });
+        return snapshot.docs.map(doc => this._plain(doc));
+    },
+
+    /**
+     * Charger les matchs en cours (non terminés) depuis Firestore
+     * @returns {Promise<Array>}
+     */
+    async getInProgressMatches() {
+        if (!this.isConfigured()) return [];
+        const snapshot = await db.collection(this.COLLECTION).where('status', '==', 'in_progress').get();
+        return snapshot.docs.map(doc => this._plain(doc));
     },
 
     /**
      * Charger un match par ID depuis Firestore
      * @param {string} matchId
+     * @param {Object} [options] - { source: 'server' } : erreur sans réseau
      * @returns {Promise<Object|null>} null si absent
      */
-    async getMatch(matchId) {
+    async getMatch(matchId, options) {
         if (!this.isConfigured()) return null;
-        const doc = await db.collection(this.COLLECTION).doc(matchId).get();
+        const doc = await db.collection(this.COLLECTION).doc(matchId).get(options);
         if (!doc.exists) return null;
-        const data = doc.data();
-        if (data.syncedAt && data.syncedAt.toMillis) {
-            data.syncedAt = data.syncedAt.toMillis();
-        }
-        return data;
+        return this._plain(doc);
     },
 
     // ==================== PASS GRIDS SYNC ====================
@@ -345,48 +275,91 @@ const FirebaseSync = {
     // ==================== FULL SYNC ====================
 
     /**
-     * Sync complète : pousse toutes les données localStorage vers Firebase
-     * Appelé après connexion pour garantir que Firebase a les données à jour
+     * Renvoie les matchs dont Firestore n'a pas confirmé la dernière version (réseau coupé, page
+     * fermée trop tôt). Rien n'est écrasé sans accord : si Firestore ne contient plus exactement ce
+     * que cet appareil y avait écrit, l'admin choisit la version à garder.
+     * @returns {Promise<boolean>} true si une copie de cet appareil a été remplacée
      */
-    async pushAll() {
-        if (!this.isConfigured() || !this.isAdmin()) return;
-
-        // Roster
-        const players = Storage.getPlayers();
-        if (players.length > 0) {
-            await this.saveRoster(players);
-        }
-
-        // Tous les matchs
-        const matches = Storage.getAllMatches();
-        for (const match of matches) {
-            await this.saveMatchAny(match);
-        }
-
-        // Current match ID
-        const currentId = Storage.getCurrentMatchId();
-        await this.saveCurrentMatchId(currentId);
-
-        // Pass grids — ne jamais ecraser Firebase avec des grilles vides/default
-        const passGridsRaw = localStorage.getItem('volleyball_pass_grids');
-        if (passGridsRaw) {
-            let parsed;
-            try { parsed = JSON.parse(passGridsRaw); } catch(e) { parsed = null; }
-            if (!parsed) return;
-            // Verifier qu'au moins une cellule est P3 ou P4 (vraie calibration)
-            const hasCalibration = Object.values(parsed).some(zone =>
-                zone && Object.values(zone).some(ctx =>
-                    Array.isArray(ctx) && ctx.some(row =>
-                        Array.isArray(row) && row.some(v => v > 2)
-                    )
-                )
-            );
-            if (hasCalibration) {
-                await this.savePassGrids(parsed);
+    async pushUnsent() {
+        let replaced = false;
+        if (!this.isConfigured() || !this.isAdmin()) return replaced;
+        for (const match of Storage.getUnsentMatches()) {
+            try {
+                if (await this._pushMatch(match)) replaced = true;
+            } catch (e) {
+                console.warn('[FirebaseSync] Envoi reporté à la prochaine ouverture :', match.id, e.message);
             }
         }
+        return replaced;
+    },
 
-        console.log('[FirebaseSync] Push complet : roster, matchs, state, passGrids');
+    async _pushMatch(match) {
+        const remote = await this.getMatch(match.id, { source: 'server' });
+        if (!remote && Storage.wasInFirestore(match)) {
+            console.warn('[FirebaseSync] Match supprimé de Firestore, non renvoyé :', match.id);
+            Storage.setSync(match.id, null);
+            return false;
+        }
+        const older = remote && (remote.updatedAt > match.updatedAt
+            || (remote.status === 'completed' && match.status !== 'completed'));
+        if (remote && (older || remote.seal !== this._seal(remote))) {
+            const keepDevice = confirm(
+                `Match contre ${match.opponent} : la version de cet appareil et celle du site sont différentes.\n\n`
+                + `Cet appareil : ${this._describe(match)}\nSite : ${this._describe(remote)}\n\n`
+                + 'OK : garder la version de cet appareil\nAnnuler : garder la version du site');
+            Storage.keepDiscarded(keepDevice ? remote : match);
+            if (!keepDevice) {
+                Storage.replaceMatch(remote);
+                return true;
+            }
+        }
+        // Même version déjà reçue (seule la confirmation manquait) : rien à écrire
+        if (!remote || remote.seal !== this._seal(match)) await this._replaceRemote(match, remote);
+        Storage.setSync(match.id, { confirmed: match.updatedAt });
+        console.log('[FirebaseSync] Match renvoyé :', match.id);
+        return false;
+    },
+
+    /** Écrit un match à condition que Firestore contienne toujours `expected` (null : pas de document) */
+    async _replaceRemote(match, expected) {
+        const ref = db.collection(this.COLLECTION).doc(match.id);
+        await db.runTransaction(async transaction => {
+            const doc = await transaction.get(ref);
+            const same = doc.exists ? !!expected && this._seal(doc.data()) === this._seal(expected) : !expected;
+            if (!same) throw new Error('Match ' + match.id + ' modifié pendant l\'envoi');
+            transaction.set(ref, this._matchData(match));
+        });
+    },
+
+    _describe(match) {
+        const sets = match.sets || [];
+        const points = sets.reduce((sum, s) => sum + (s.points || []).length, 0);
+        const date = match.updatedAt || match.syncedAt;
+        return `${sets.length} set(s), ${points} points, ${match.status === 'completed' ? 'terminé' : 'en cours'}`
+            + (date ? ', ' + new Date(date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '');
+    },
+
+    /**
+     * Sceau : empreinte du contenu d'un match et de l'appareil qui l'écrit. Recalculé sur un match lu
+     * dans Firestore, il n'est identique que si cet appareil l'a écrit et que personne ne l'a modifié depuis.
+     */
+    _seal(match) {
+        let device = localStorage.getItem('volleyball_device_id');
+        if (!device) {
+            device = Math.random().toString(36).slice(2, 12);
+            localStorage.setItem('volleyball_device_id', device);
+        }
+        const { syncedAt, syncedBy, seal, ...content } = match;
+        const text = device + JSON.stringify(content, (key, value) => // clés triées : Firestore ne garde pas l'ordre
+            value && typeof value === 'object' && !Array.isArray(value)
+                ? Object.fromEntries(Object.keys(value).sort().map(k => [k, value[k]])) : value);
+        let a = 0xdeadbeef, b = 0x41c6ce57; // cyrb53 : détecte un changement, ce n'est pas une protection
+        for (let i = 0; i < text.length; i++) {
+            const code = text.charCodeAt(i);
+            a = Math.imul(a ^ code, 2654435761);
+            b = Math.imul(b ^ code, 1597334677);
+        }
+        return (a >>> 0).toString(36) + (b >>> 0).toString(36);
     },
 
     /**
@@ -396,6 +369,8 @@ const FirebaseSync = {
     async pullAll() {
         if (!this.isConfigured()) return;
 
+        await this.pushUnsent();
+
         // Roster
         const roster = await this.getRoster();
         if (roster && roster.length > 0) {
@@ -403,14 +378,9 @@ const FirebaseSync = {
         }
 
         // Matchs : merge Firebase + local — V26.5 : ne garder que les matchs in_progress en local
-        const remoteMatches = await this.getAllMatches();
-        if (remoteMatches.length > 0) {
-            const localMatches = Storage.getAllMatches();
-            // Ne merger que les matchs non-terminés (les completed restent uniquement dans Firebase)
-            const remoteInProgress = remoteMatches.filter(m => m.status !== 'completed');
-            const merged = this.mergeMatches(localMatches, remoteInProgress);
-            localStorage.setItem(Storage.KEYS.MATCHES, JSON.stringify(merged));
-        }
+        const remoteInProgress = await this.getInProgressMatches();
+        const merged = this.mergeMatches(Storage.getAllMatches(), remoteInProgress);
+        localStorage.setItem(Storage.KEYS.MATCHES, JSON.stringify(merged));
 
         // Current match ID
         const remoteId = await this.getCurrentMatchId();
@@ -483,10 +453,11 @@ const FirebaseAuthUI = {
 
     /**
      * Initialise l'UI d'authentification
-     * Le bouton n'apparaît que si ?admin est dans l'URL (mode admin caché)
+     * Le bouton n'apparaît que si ?admin est dans l'URL, et seulement sur le Mac (start.command)
      */
     init() {
         if (!FirebaseSync.isConfigured()) return;
+        if (/\.github\.io$/.test(location.hostname)) return this._closePublicSession();
 
         const container = document.getElementById(this.CONTAINER_ID);
         if (!container) return;
@@ -509,6 +480,18 @@ const FirebaseAuthUI = {
     },
 
     /**
+     * Site public : pas d'admin. Une session restée ouverte est fermée, un script malveillant ne pourrait
+     * pas s'en servir. Ce navigateur est noté d'abord, pour que ses visites ne soient jamais comptées.
+     */
+    _closePublicSession() {
+        auth.onAuthStateChanged(user => {
+            if (!user) return;
+            localStorage.setItem('analytics_optout', '1');
+            this.signOut();
+        });
+    },
+
+    /**
      * Rend le bouton auth (connecté / déconnecté)
      * @param {HTMLElement} container
      * @param {Object|null} user - L'utilisateur Firebase ou null
@@ -520,7 +503,7 @@ const FirebaseAuthUI = {
             const safePhotoURL = photoURL && /^https:\/\//.test(photoURL) ? photoURL : '';
             const avatarImg = safePhotoURL
                 ? `<img src="${safePhotoURL}" alt="" class="firebase-auth-avatar" referrerpolicy="no-referrer">`
-                : `<div class="firebase-auth-avatar" style="display:flex;align-items:center;justify-content:center;background:#e8eaed;font-size:13px;font-weight:500;color:#5f6368;">${initial}</div>`;
+                : `<div class="firebase-auth-avatar" style="display:flex;align-items:center;justify-content:center;background:var(--bg-e8eaed);font-size:13px;font-weight:500;color:var(--text-secondary);">${initial}</div>`;
             container.innerHTML = `
                 <div class="firebase-auth-bar">
                     <button class="firebase-auth-btn firebase-auth-signout" id="firebase-signout-btn">
@@ -593,7 +576,7 @@ window.SyncToast = {
                 font-family: 'Roboto', 'Google Sans', sans-serif;
             }
             .sync-toast {
-                background: #fef3c7; color: #78350f;
+                background: var(--bg-fef3c7); color: var(--tx-78350f);
                 border-left: 4px solid #d97706;
                 padding: 12px 16px; border-radius: 6px;
                 box-shadow: 0 4px 12px rgba(0,0,0,0.15);
@@ -603,7 +586,7 @@ window.SyncToast = {
                 pointer-events: auto; cursor: pointer;
             }
             .sync-toast.visible { opacity: 1; transform: translateX(0); }
-            .sync-toast.error { background: #fee2e2; color: #991b1b; border-left-color: #dc2626; }
+            .sync-toast.error { background: var(--bg-fee2e2); color: var(--tx-991b1b); border-left-color: #dc2626; }
         `;
         document.head.appendChild(style);
         this._styleInjected = true;
@@ -639,7 +622,8 @@ window.SyncToast = {
     // Préfabriqués : message uniforme pour les erreurs Firebase courantes
     syncFailed(operation) {
         const messages = {
-            saveMatch:  'Match sauvegardé localement — sync cloud échouée. Réessayez en ligne.',
+            saveMatch:  'Match gardé sur cet appareil, envoi échoué. Il repartira tout seul à la prochaine ouverture.',
+            saveDate:   'Date non enregistrée. Réessayez en ligne.',
             deleteMatch:'Suppression locale OK — sync cloud échouée. Réessayez en ligne.',
             saveRoster: 'Roster sauvegardé localement — sync cloud échouée. Réessayez en ligne.'
         };

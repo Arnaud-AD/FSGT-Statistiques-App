@@ -1,18 +1,11 @@
         :root {
-            --bg-primary: #ffffff;
-            --bg-header: #f8f9fa;
-            --text-primary: #202124;
-            --text-secondary: #5f6368;
-            --border-color: #e8eaed;
             --rank-champion: #1a73e8;
             --rank-europe: #34a853;
             --rank-europa: #fbbc04;
             --ginette-principale: #34a853;
             --ginette-consolante: #1a73e8;
             --ginette-elimine: #ea4335;
-            --win-color: #34a853;
             --draw-color: #9aa0a6;
-            --loss-color: #ea4335;
             --close-color: #fa7b17;
         }
 
@@ -27,6 +20,7 @@
             background: var(--bg-primary);
             color: var(--text-primary);
             min-height: 100vh;
+            min-height: 100dvh;
             padding: 24px;
         }
 
@@ -63,17 +57,23 @@
             background: var(--border-color);
         }
 
+        /* Même pastille ronde que le logo de l'accueil, en clair comme en sombre (le logo a un fond blanc) */
         .logo {
-            width: 48px;
-            height: 48px;
+            width: 52px;
+            height: 52px;
             display: flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
+            background: #fff;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            overflow: hidden;
         }
 
         .logo img {
-            width: 100%;
-            height: 100%;
+            width: 78%;
+            height: 78%;
             object-fit: contain;
         }
 
@@ -198,6 +198,7 @@
         /* Sortable column headers */
         th.standings-sortable {
             cursor: pointer;
+            -webkit-user-select: none;
             user-select: none;
             white-space: nowrap;
         }
@@ -239,7 +240,7 @@
         }
 
         tbody tr:hover {
-            background: #f8f9fa;
+            background: var(--bg-header);
         }
 
         tbody tr:last-child td {
@@ -396,13 +397,13 @@
 
         /* Forfait gagné : rond blanc cerclé de vert, coche verte */
         .form-forfeit-win {
-            background: #fff;
+            background: var(--bg-primary);
             border: 1.5px solid var(--win-color);
             box-sizing: border-box;
         }
         .form-forfeit-win::after {
             content: '✓';
-            color: var(--win-color);
+            color: var(--win-tx);
             font-size: 10px;
             font-weight: 700;
         }
@@ -410,7 +411,7 @@
 
         /* Forfait perdu : comme une défaite, en noir */
         .form-forfeit-loss {
-            background: #202124;
+            background: var(--forfeit);
         }
         .form-forfeit-loss::after {
             content: '✕';
@@ -421,12 +422,12 @@
         .form-item-sm.form-forfeit-loss::after { font-size: 8px; }
 
         .form-pending {
-            background: #e8e8e8;
-            border: 1.5px solid #d0d0d0;
+            background: var(--bg-e8e8e8);
+            border: 1.5px solid var(--bd-d0d0d0);
         }
 
         .form-postponed {
-            background: #fff8e1;
+            background: var(--bg-fff8e1);
             border: 1.5px solid #ffe082;
         }
 
@@ -489,13 +490,14 @@
             background: var(--bg-header);
             border-bottom: 1px solid var(--border-color);
             cursor: pointer;
+            -webkit-user-select: none;
             user-select: none;
             transition: background 0.2s ease;
             margin-bottom: 0;
         }
 
         .section-header:hover {
-            background: #eef0f2;
+            background: var(--bg-eef0f2);
         }
 
         .section-header .section-title {
@@ -551,7 +553,7 @@
             display: flex;
             align-items: center;
             transition: background 0.15s ease;
-            border-bottom: 1px solid #f0f0f0;
+            border-bottom: 1px solid var(--bd-f0f0f0);
         }
 
         .match-card:last-child {
@@ -559,7 +561,7 @@
         }
 
         .match-card:hover {
-            background: #fafbfc;
+            background: var(--bg-fafbfc);
         }
 
         .match-date {
@@ -613,7 +615,7 @@
         }
 
         .match-score .winner {
-            color: var(--win-color);
+            color: var(--win-tx);
         }
 
         .match-score .loser {
@@ -626,21 +628,21 @@
         }
 
         .status-played {
-            color: var(--win-color);
+            color: var(--win-tx);
             font-size: 10px;
             font-weight: 600;
             text-transform: uppercase;
         }
 
         .status-upcoming {
-            color: var(--rank-champion);
+            color: var(--rank-champion-tx);
             font-size: 10px;
             font-weight: 600;
             text-transform: uppercase;
         }
 
         .status-postponed {
-            color: var(--rank-europa);
+            color: var(--rank-europa-tx);
             font-size: 10px;
             font-weight: 600;
             text-transform: uppercase;
@@ -653,7 +655,7 @@
         }
 
         .match-card.expanded {
-            background: #f4f8fe;
+            background: var(--bg-f4f8fe);
             border-bottom-color: transparent;
         }
 
@@ -675,9 +677,9 @@
 
         .match-detail {
             display: none;
-            background: #f4f8fe;
+            background: var(--bg-f4f8fe);
             padding: 2px 20px 14px;
-            border-bottom: 1px solid #f0f0f0;
+            border-bottom: 1px solid var(--bd-f0f0f0);
         }
 
         .match-detail.open {
@@ -716,7 +718,7 @@
         }
 
         .sets-table tbody tr + tr {
-            border-top: 1px solid #f0f0f0;
+            border-top: 1px solid var(--bd-f0f0f0);
         }
 
         .sets-table tbody th {
@@ -735,7 +737,7 @@
         }
 
         .sets-table td.set-won {
-            color: var(--win-color);
+            color: var(--win-tx);
             font-weight: 600;
         }
 
@@ -754,20 +756,20 @@
 
         /* Postponed match - subtle yellow tint */
         .match-card-postponed {
-            background: #fffdf0 !important;
+            background: var(--bg-fffdf0) !important;
         }
 
         .match-card-postponed:hover {
-            background: #fff9db !important;
+            background: var(--bg-fff9db) !important;
         }
 
         /* Alternating semaine backgrounds */
         .match-card-sem-even {
-            background: #f8f9fa;
+            background: var(--bg-eef0f3);
         }
 
         .match-card-sem-even:hover {
-            background: #f0f1f3;
+            background: var(--bg-e5e8ec);
         }
 
         /* Power Ranking Tab */
@@ -840,13 +842,13 @@
         .bar-rank-8 { background: linear-gradient(135deg, #ff9800, #ff5722); }
         .bar-rank-9 { background: linear-gradient(135deg, #ff5722, #f44336); }
         .bar-rank-10 { background: linear-gradient(135deg, #f44336, #d32f2f); }
-        .bar-rank-rest { background: linear-gradient(135deg, #9e9e9e, #757575); }
+        .bar-rank-rest { background: linear-gradient(135deg, var(--bg-9e9e9e), #757575); }
 
         /* Sub-tabs */
         .sub-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
         .sub-tab { padding: 8px 20px; border-radius: 20px; font-size: 13px; font-weight: 500; color: var(--text-secondary); cursor: pointer; border: 1px solid var(--border-color); background: var(--bg-primary); transition: all 0.2s; }
         .sub-tab:hover { background: var(--bg-header); }
-        .sub-tab.active { background: var(--text-primary); color: white; border-color: var(--text-primary); }
+        .sub-tab.active { background: var(--ink); color: #fff; border-color: var(--ink-bd); }
         .sub-tab-content { display: none; animation: fadeIn 0.3s ease; }
         .sub-tab-content.active { display: block; }
         .classement-sub-tab-content { display: none; animation: fadeIn 0.3s ease; }
@@ -870,8 +872,8 @@
             font-weight: 500;
         }
 
-        .diff-easy { background: rgba(34, 197, 94, 0.1); color: #16a34a; }
-        .diff-hard { background: rgba(249, 115, 22, 0.1); color: #ea580c; }
+        .diff-easy { background: rgba(34, 197, 94, 0.1); color: var(--tx-16a34a); }
+        .diff-hard { background: rgba(249, 115, 22, 0.1); color: var(--tx-ea580c); }
 
         .elo-movement {
             display: inline-flex;
@@ -884,12 +886,12 @@
         }
 
         .elo-up {
-            color: #16a34a;
+            color: var(--tx-16a34a);
             background: rgba(34, 197, 94, 0.1);
         }
 
         .elo-down {
-            color: #ea580c;
+            color: var(--tx-ea580c);
             background: rgba(249, 115, 22, 0.1);
         }
 
@@ -1036,7 +1038,7 @@
             display: inline-block;
             font-size: 10px;
             font-weight: 600;
-            color: #ea580c;
+            color: var(--tx-ea580c);
             background: rgba(249, 115, 22, 0.1);
             padding: 1px 8px;
             border-radius: 10px;
@@ -1051,7 +1053,7 @@
             display: inline-block;
             font-size: 10px;
             font-weight: 600;
-            color: #d97706;
+            color: var(--tx-d97706);
             background: rgba(245, 158, 11, 0.12);
             padding: 1px 8px;
             border-radius: 10px;
@@ -1102,7 +1104,7 @@
             display: none;
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(255, 255, 255, 0.8);
+            background: var(--veil);
             z-index: 1000;
             justify-content: center;
             align-items: center;
@@ -1207,6 +1209,7 @@
                 background: var(--bg-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235f6368' d='M2 4l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center;
                 background-size: 12px;
                 text-align: center;
+                text-align-last: center; /* Safari ignore text-align sur une liste */
             }
 
             .mobile-tabs, .mobile-ginette-tabs {
@@ -1423,11 +1426,6 @@
                 font-size: 16px;
             }
 
-            .logo {
-                width: 36px;
-                height: 36px;
-            }
-
             .table-container {
                 margin: 0 -8px;
                 padding: 0 8px;
@@ -1572,6 +1570,14 @@
                 margin: 0;
             }
 
+            /* Matchs de Ginette : à la ligne sous le premier, pas sous « Matchs » */
+            .detail-matches { display: flex; flex-wrap: wrap; flex: 1; gap: 4px 14px; }
+
+            /* Ronds du détail : assez grands pour que la coche tienne dedans */
+            .detail-line .form-item { width: 12px; height: 12px; }
+            .detail-line .form-item::after { font-size: 8px; line-height: 1; }
+            .detail-line .form-close::after { font-size: 10px; margin-top: 0; }
+
 
             .mobile-tabs .tab {
                 padding: 6px 10px;
@@ -1596,7 +1602,7 @@
         .ginette-zone-elimine .rank-indicator { background: var(--ginette-elimine); }
         .ginette-standings tr.ginette-zone-break td { border-top: 2px solid var(--text-secondary); }
         .ginette-standings .team-cell .division-badge { flex-shrink: 0; }
-        .ginette-standings .detail-stat .form-item { display: inline-block; vertical-align: middle; margin-right: 4px; }
+        .ginette-standings .detail-stat .form-item { display: inline-flex; vertical-align: middle; margin-right: 3px; }
         .ginette-standings-note {
             margin: 8px 0 12px;
             font-size: 12px;
@@ -1611,7 +1617,7 @@
 
         @media (min-width: 761px) {
             .standings-table .standings-row { cursor: pointer; }
-            .standings-table .standings-row:hover td { background: #fafbfc; }
+            .standings-table .standings-row:hover td { background: var(--bg-fafbfc); }
             .standings-table .standings-row.cal-open td {
                 background: var(--bg-header);
                 border-bottom-color: transparent;
@@ -1653,10 +1659,10 @@
                 height: 26px;
                 padding: 0 10px;
                 font-size: 12px;
-                border-bottom: 1px solid #f3f4f5;
+                border-bottom: 1px solid var(--bd-f3f4f5);
             }
             .cal-col .cal-row:last-child { border-bottom: none; }
-            .cal-row:hover { background: #fafbfc; }
+            .cal-row:hover { background: var(--bg-fafbfc); }
 
             .cal-date { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text-primary); }
             .cal-day { color: var(--text-secondary); text-transform: capitalize; }
@@ -1675,7 +1681,7 @@
                 border: 1px solid var(--border-color);
             }
             .cal-venue.home {
-                color: var(--rank-champion);
+                color: var(--rank-champion-tx);
                 background: rgba(26, 115, 232, 0.08);
                 border-color: rgba(26, 115, 232, 0.25);
             }
@@ -1690,11 +1696,11 @@
             .cal-result .form-item { flex-shrink: 0; margin: 0; }
             .cal-score { font-weight: 600; font-variant-numeric: tabular-nums; }
             .cal-score .separator { color: var(--text-secondary); margin: 0 2px; font-weight: 400; }
-            .cal-score.winner { color: var(--win-color); }
+            .cal-score.winner { color: var(--win-tx); }
             .cal-score.loser { color: var(--text-secondary); }
             .cal-score.cal-forfeit { font-size: 12px; letter-spacing: 0.2px; }
-            .cal-score.forfeit-loser { color: var(--loss-color); }
-            .cal-vs { color: #bdc1c6; padding-left: 17px; }
+            .cal-score.forfeit-loser { color: var(--loss-tx); }
+            .cal-vs { color: var(--text-faint); padding-left: 17px; }
 
             .cal-sets { white-space: nowrap; overflow: hidden; }
             .cal-set {
@@ -1732,23 +1738,134 @@
             border-radius: 8px;
             font-size: 10px;
             font-weight: 600;
-            color: #ea580c;
+            color: var(--tx-ea580c);
             background: rgba(249, 115, 22, 0.1);
         }
 
         /* Ginette Matchs: folding menus Tours 1-2 / Principale / Consolante, each with Résultats + À venir */
-        .ginette-phase > .ginette-phase-header {
-            background: var(--text-primary);
-            border-bottom-color: var(--text-primary);
-        }
-        .ginette-phase > .ginette-phase-header:hover { background: #3c4043; }
-        .ginette-phase > .ginette-phase-header .section-title,
-        .ginette-phase > .ginette-phase-header .section-arrow { color: #fff; }
-        .ginette-phase > .ginette-phase-header .section-badge {
-            background: transparent;
-            color: #fff;
-            border-color: rgba(255, 255, 255, 0.4);
-        }
         .ginette-phase-body { padding: 12px 12px 0; max-height: 20000px; }
         .ginette-phase-body.collapsed { padding: 0 12px; }
         .ginette-phase-body > .ginette-standings-note { margin: 0 0 12px; }
+
+        /* Ginette: Principale / Consolante brackets (two sides, final in the middle) */
+        .bk { --bk-gap: 16px; --bk-first: 200px; --bk-line: #bdc1c6; display: flex; gap: var(--bk-gap); }
+        .bk-side { display: flex; gap: var(--bk-gap); flex: 1 1 0; min-width: 0; }
+        .bk-right { flex-direction: row-reverse; }
+        .bk-round { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; }
+        /* 1/8 wide enough for the longest names on one line; the five other columns share the rest */
+        .bk-round.bk-r0 { flex: 0 0 var(--bk-first); }
+        .bk > .bk-r3 { flex: 0 0 calc((100% - 2 * var(--bk-first) - 6 * var(--bk-gap)) / 5); }
+        .bk .bk-r0 .bk-long { font-size: 12px; letter-spacing: -0.2px; }
+        .bk .bk-round:not(.bk-r0) .bk-team { gap: 5px; padding: 4px 5px; }
+        .bk .bk-round:not(.bk-r0) .team-logo { width: 18px; height: 18px; }
+        .bk .bk-round:not(.bk-r0) .bk-name { font-size: 12px; letter-spacing: -0.2px; }
+        /* Names always on one line, ending with … when the box is too narrow */
+        .bk .bk-label-team .bk-name, .bkm .bk-label-team .bk-name { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bkm .bkm-next .bk-name { font-size: 12px; letter-spacing: -0.2px; }
+        .bk-label {
+            align-self: center;
+            margin-bottom: 8px;
+            padding: 3px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            background: var(--bg-header);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        .bk-slots { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; flex: 1; }
+        .bk-slot { position: relative; display: flex; align-items: center; flex: 1 1 0; padding: 8px 0; }
+        .bk-card {
+            width: 100%;
+            min-width: 0;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-primary);
+            overflow: hidden;
+        }
+        .bk-date {
+            padding: 4px 8px;
+            background: var(--bg-header);
+            border-bottom: 1px solid var(--border-color);
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        .bk-team { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 4px 8px; }
+        .bk-team + .bk-team { border-top: 1px solid var(--border-color); }
+        /* Name with the division pill underneath */
+        .bk-label-team { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+        .bk-label-team .division-badge { padding: 0 6px; line-height: 14px; }
+        .bk-name {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            overflow-wrap: anywhere;
+            font-size: 12px;
+            line-height: 1.2;
+        }
+        .bk-score { font-size: 13px; font-weight: 500; }
+        .bk-won .bk-name, .bk-won .bk-score { font-weight: 600; }
+        .bk-lost .bk-name, .bk-lost .bk-score { color: var(--text-secondary); }
+        .bk-empty { border-style: dashed; }
+        .bk-tbd .bk-name { color: var(--text-secondary); }
+        .bk-logo { width: 20px; height: 20px; flex-shrink: 0; border-radius: 3px; background: var(--border-color); }
+        .bk-r3 .bk-card { border: 2px solid var(--text-secondary); }
+
+        /* Lines: each pair of slots joins halfway through the gap, then enters the next round */
+        .bk-slot::before, .bk-slot::after { content: ''; position: absolute; width: calc(var(--bk-gap) / 2); border: 0 solid var(--bk-line); }
+        .bk-r0 .bk-slot::before { content: none; }
+        .bk-slot::before { top: 50%; border-top-width: 1px; }
+        .bk-left .bk-slot::before, .bk-r3 .bk-slot::before { right: 100%; }
+        .bk-right .bk-slot::before { left: 100%; }
+        .bk-left .bk-slot::after, .bk-r3 .bk-slot::after { left: 100%; }
+        .bk-right .bk-slot::after { right: 100%; }
+        .bk-slot:nth-child(odd)::after { top: 50%; bottom: 0; border-top-width: 1px; }
+        .bk-slot:nth-child(even)::after { top: 0; bottom: calc(50% - 1px); border-bottom-width: 1px; }
+        .bk-left .bk-slot::after { border-right-width: 1px; }
+        .bk-right .bk-slot::after { border-left-width: 1px; }
+        .bk .bk-r2 .bk-slot::after, .bk .bk-r3 .bk-slot::after { bottom: auto; border-left-width: 0; border-right-width: 0; }
+
+        /* Narrow screens: one-way bracket, two rounds visible at a time (arrows or swipe) */
+        .bkm { --bk-gap: 16px; --bk-line: #bdc1c6; --bkm-h: 144px; --bkm-wide: calc((100% - var(--bk-gap)) * 0.58); display: none; }
+        @media (max-width: 1240px) {
+            .bk { display: none; }
+            .bkm { display: block; }
+        }
+        .bkm-nav { display: flex; align-items: center; margin-bottom: 8px; }
+        .bkm-title { flex: 1; text-align: center; font-size: 13px; font-weight: 500; }
+        @media (max-width: 480px) { .bkm .bk-long { font-size: 11px; letter-spacing: -0.2px; } }
+        .bkm-arrow {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .bkm-arrow:disabled { opacity: 0.35; cursor: default; }
+        /* 8px (the mobile page gutter) on each side so the lines to the hidden rounds stay visible */
+        .bkm-view { overflow: hidden; margin: 0 -8px; padding: 0 8px; touch-action: pan-y pinch-zoom; }
+        .bkm-track {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--bk-gap);
+            height: calc(var(--bkm-count) * var(--bkm-h));
+            transform: translateX(calc(var(--bkm-round) * -1 * (var(--bkm-wide) + var(--bk-gap))));
+            transition: transform 0.3s ease, height 0.3s ease;
+        }
+        /* The round on screen takes 58 % so long names stay on one line; the next one fits in the rest */
+        .bkm-round { flex: 0 0 var(--bkm-wide); min-width: 0; transition: flex-basis 0.3s ease, opacity 0.3s ease, visibility 0.3s; }
+        .bkm-round.bkm-next { flex-basis: calc((100% - var(--bk-gap)) * 0.42); }
+        .bkm .bk-team { gap: 6px; padding: 4px 6px; }
+        .bkm .bk-team .team-logo, .bkm .bk-logo { width: 18px; height: 18px; }
+        .bkm-round.bkm-off { opacity: 0; visibility: hidden; }
+        .bkm .bk-slot { height: calc(var(--bkm-span) * var(--bkm-h)); transition: height 0.3s ease; }
+        .bkm .bk-r3 .bk-slot::after { content: none; }
+        @media (prefers-reduced-motion: reduce) {
+            .bkm-track, .bkm-round, .bkm .bk-slot { transition: none; }
+        }

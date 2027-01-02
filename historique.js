@@ -107,7 +107,8 @@ const Utils = {
     escapeHtml(text) {
         const div = document.createElement('div');
         div.textContent = text;
-        return div.innerHTML;
+        // Guillemets compris : le résultat sert aussi dans des attributs HTML
+        return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     },
 
     formatDate(timestamp) {
@@ -135,11 +136,6 @@ const Utils = {
             .slice(0, missing)
             .forEach(function(x) { out[x.i]++; });
         return out;
-    },
-
-    formatPercent(value, total) {
-        if (!total || total === 0) return '-';
-        return Math.round(value / total * 100) + '%';
     },
 
     /**
@@ -204,20 +200,40 @@ try { IpPlayerFlags.setRoster(Storage.getPlayers()); } catch (e) { /* pas de ros
 
 const HistoriqueData = {
     _cache: null,
-    _firebaseLoaded: false,
+    _version: -1,
+    fromServer: false,   // true dès que Firestore a répondu pendant cette visite
 
     /**
-     * Retourne les matchs complétés (synchrone, utilise le cache).
-     * Au premier appel avant le chargement Firebase, retourne les données locales.
-     * Après loadFromFirebase(), retourne les données mergées local+Firebase.
+     * Matchs terminés, du plus récent au plus ancien : ceux de Firestore (gardés par MatchStore)
+     * complétés par ceux de cet appareil. Le tableau ne change que si les données changent :
+     * plusieurs vues s'en servent comme clé de cache.
      */
     getCompletedMatches() {
-        if (!this._cache) {
-            this._cache = this._normalizeServiceStats(this._applyPlayerAliases(
-                Storage.getAllMatches().filter(m => m.status === 'completed')));
+        if (!this._cache || this._version !== MatchStore.version) {
+            this._version = MatchStore.version;
+            const local = Storage.getAllMatches().filter(m => m.status === 'completed');
+            const merged = FirebaseSync.mergeMatches(local, this._remoteMatches(local));
+            if (this.fromServer) this._refreshLocalCopies(local, merged);
+            this._cache = this._normalizeServiceStats(this._applyPlayerAliases(merged));
         }
         return this._cache;
     },
+
+    /**
+     * Tant que Firestore n'a pas répondu, un match refait depuis sur cet appareil (terminé plus tard)
+     * passe avant la copie gardée par le navigateur.
+     */
+    _remoteMatches(local) {
+        const remote = MatchStore.matches();
+        if (this.fromServer || !local.length) return remote;
+        const date = m => m.updatedAt || m.completedAt || 0;
+        const localDate = {};
+        local.forEach(m => { localDate[m.id] = date(m); });
+        return remote.filter(m => !(localDate[m.id] > date(m)));
+    },
+
+    /** À appeler après la modification d'un match : nouveau tableau, donc caches des vues à refaire. */
+    touch() { this._version = -1; },
 
     /**
      * V29.24 : un ace compte comme une réception adverse notée 0 dans recCountAdv
@@ -279,32 +295,6 @@ const HistoriqueData = {
     },
 
     /**
-     * Charge les matchs depuis Firebase et les merge avec les locaux.
-     * Pré-remplit le cache — les appels synchrones suivants utiliseront les données mergées.
-     * @returns {Promise<boolean>} true si des données Firebase ont été chargées
-     */
-    async loadFromFirebase() {
-        if (typeof FirebaseSync === 'undefined' || !FirebaseSync.isConfigured()) return false;
-
-        try {
-            const local = Storage.getAllMatches().filter(m => m.status === 'completed');
-            // V29.74 : roster (réglages IP par joueur) chargé en même temps que les matchs
-            const rosterP = FirebaseSync.getRoster().catch(() => null);
-            const remote = await FirebaseSync.getCompletedMatches();
-            const roster = await rosterP;
-            if (roster && roster.length) IpPlayerFlags.setRoster(roster);
-            const merged = FirebaseSync.mergeMatches(local, remote);
-            this._refreshLocalCopies(local, merged);
-            this._cache = this._normalizeServiceStats(this._applyPlayerAliases(merged));
-            this._firebaseLoaded = true;
-            return remote.length > 0;
-        } catch (err) {
-            console.warn('[Historique] Firebase indisponible, données locales uniquement :', err.message);
-            return false;
-        }
-    },
-
-    /**
      * V29.72 : quand la version Firebase d'un match terminé remplace la copie locale
      * (ex. match corrigé dans Firestore), on remplace aussi la copie dans le localStorage,
      * pour que le prochain affichage immédiat (avant la réponse Firebase) soit déjà juste.
@@ -336,11 +326,6 @@ const HistoriqueData = {
         }
     },
 
-    invalidateCache() {
-        this._cache = null;
-        this._firebaseLoaded = false;
-    },
-
     async deleteMatch(id) {
         // Vérifier que c'est bien l'admin (propriétaire)
         if (typeof FirebaseSync === 'undefined' || !FirebaseSync.isAdmin()) {
@@ -369,7 +354,8 @@ const HistoriqueData = {
             localStorage.setItem('volleyball_deleted_matches', JSON.stringify(tombstones));
         }
 
-        this.invalidateCache();
+        await MatchStore.remove(id);
+        this.touch();
     }
 };
 
@@ -379,33 +365,27 @@ const SeasonSelector = {
 
     init() {
         var saved = sessionStorage.getItem('historique_season');
-        if (saved) {
-            this.current = saved;
-            this._updateButtons();
-            this._updateTabs();
-        }
+        this.set(saved || this.current);
+    },
+
+    /** Change la saison (boutons, onglets, pied de page) sans rien afficher. */
+    set(season) {
+        this.current = season;
+        sessionStorage.setItem('historique_season', season);
+        this._updateButtons();
+        this._updateTabs();
+        this._updateFooter();
     },
 
     switchTo(season) {
-        this.current = season;
-        sessionStorage.setItem('historique_season', season);
-        if (typeof AppAnalytics !== 'undefined') AppAnalytics.trackAction('season_switch', { season: season });
-        this._updateButtons();
+        this.set(season);
+        trackAction('season_switch', { season: season });
 
         // Force re-render de toutes les vues
-        MatchStatsView._rendered = false;
         MatchStatsView.selectedMatchIndex = null;
         MatchStatsView.currentMatch = null;
-        YearStatsView._rendered = false;
-        SetsPlayedView._rendered = false;
-        RankingView._rendered = false;
-        ProgressionView._rendered = false;
-        StatsVisuellesView._container = null; // forcer re-render stats visuelles
-        ImpactView._seasonIP = null; // invalider le cache IP saison
-        ImpactView._oppIP = {};
-
-        // Adapter les onglets selon la saison
-        this._updateTabs();
+        MatchStatsView._userPicked = false;
+        TabNav.resetViews();
 
         // Si on est en ALL et l'onglet actif est matchStats, basculer sur yearStats
         if (season === 'ALL' && TabNav.currentTab === 'matchStats') {
@@ -413,19 +393,15 @@ const SeasonSelector = {
         } else {
             TabNav.switchTo(TabNav.currentTab);
         }
-
-        // Footer dynamique
-        this._updateFooter();
     },
+
+    // Matchs sans champ season = legacy 2025-2026
+    seasonOf(match) { return match.season || '2025-2026'; },
 
     getFilteredMatches() {
         var all = HistoriqueData.getCompletedMatches();
         if (this.current === 'ALL') return all;
-        return all.filter(function(m) {
-            // Matchs sans champ season = legacy 2025-2026
-            var matchSeason = m.season || '2025-2026';
-            return matchSeason === this.current;
-        }.bind(this));
+        return all.filter(function(m) { return this.seasonOf(m) === this.current; }.bind(this));
     },
 
     getLabel() {
@@ -450,7 +426,7 @@ const SeasonSelector = {
     },
 
     _updateFooter() {
-        var footer = document.querySelector('.footer');
+        var footer = document.getElementById('footerSeason');
         if (footer) {
             footer.textContent = 'FSGT 4\u00d74 \u2022 ' + this.getLabel();
         }
@@ -459,19 +435,6 @@ const SeasonSelector = {
 
 // ==================== SIDE OUT / BREAK OUT ANALYSIS ====================
 const SideOutAnalysis = {
-
-    /**
-     * Classifie un point comme 'sideout' ou 'breakout'.
-     * Side Out = l'equipe en reception a marque.
-     * Break Out = l'equipe au service a marque.
-     */
-    classifyPoint(point, prevPoint, initialHomeScore, initialAwayScore) {
-        initialHomeScore = initialHomeScore || 0;
-        initialAwayScore = initialAwayScore || 0;
-        const prevHome = prevPoint ? prevPoint.homeScore : initialHomeScore;
-        const scorer = point.homeScore > prevHome ? 'home' : 'away';
-        return scorer !== point.servingTeam ? 'sideout' : 'breakout';
-    },
 
     /**
      * Calcule les stats Side Out % et Break Out % par equipe pour un set.
@@ -556,6 +519,24 @@ const SideOutAnalysis = {
 // ==================== STATS REPAIR (V20.287) ====================
 // Recalcule les stats d'un set depuis les rallies quand des joueurs sont manquants
 const StatsRepair = {
+
+    // Sets déjà vérifiés : set -> l'objet stats contrôlé (revérifié s'il est remplacé)
+    _checked: new WeakMap(),
+
+    // Nettoie et complète les stats d'un set, une seule fois par set chargé
+    ensure(set) {
+        if (!set || (set.stats && this._checked.get(set) === set.stats)) return;
+        if (set.stats) {
+            // Entrées "undefined" dans les stats (bug dataset.player coercion)
+            ['home', 'away'].forEach(function(t) {
+                if (!set.stats[t]) return;
+                delete set.stats[t]['undefined'];
+                delete set.stats[t]['null'];
+            });
+        }
+        if (this.needsRepair(set)) this.repairSetStats(set);
+        if (set.stats) this._checked.set(set, set.stats);
+    },
 
     // Detecte si un set a des stats manquantes (joueurs avec actions mais sans entree stats)
     needsRepair(set) {
@@ -1075,52 +1056,7 @@ const StatsRepair = {
     }
 };
 
-// ==================== REPAIR FIREBASE (admin console) ====================
-// Fonction manuelle pour reparer les stats Firebase en une seule fois.
-// Usage : ouvrir la console sur historique.html (admin connecte) et taper :
-//   await repairFirebaseStats()      → repare et pousse vers Firebase
-//   await repairFirebaseStats(true)  → dry-run, ne modifie rien
-window.repairFirebaseStats = async function(dryRun) {
-    if (typeof FirebaseSync === 'undefined' || !FirebaseSync.isConfigured()) {
-        console.error('[Repair] Firebase non configure');
-        return;
-    }
-    if (!dryRun && !FirebaseSync.isAdmin()) {
-        console.error('[Repair] Vous devez etre connecte en admin pour ecrire dans Firebase');
-        return;
-    }
-
-    console.log('[Repair] Chargement des matchs depuis Firebase...');
-    var snapshot = await db.collection('matches').where('status', '==', 'completed').get();
-    var matches = [];
-    snapshot.forEach(function(doc) { matches.push(doc.data()); });
-    console.log('[Repair] ' + matches.length + ' matchs completed trouves');
-
-    var repairedCount = 0;
-    for (var mi = 0; mi < matches.length; mi++) {
-        var match = matches[mi];
-        if (!match.sets) continue;
-        var matchRepaired = false;
-        match.sets.forEach(function(set) {
-            if (StatsRepair.needsRepair(set)) {
-                StatsRepair.repairSetStats(set);
-                matchRepaired = true;
-            }
-        });
-        if (matchRepaired) {
-            repairedCount++;
-            if (dryRun) {
-                console.log('[Repair DRY-RUN] A reparer :', match.opponent, '(' + match.id + ')');
-            } else {
-                await FirebaseSync.saveMatchAny(match);
-                console.log('[Repair] Repare et pousse :', match.opponent, '(' + match.id + ')');
-            }
-        }
-    }
-    console.log('[Repair] Termine : ' + repairedCount + '/' + matches.length + ' match(s) ' + (dryRun ? 'a reparer' : 'repare(s)'));
-    return repairedCount;
-};
-
+// ==================== SAUVEGARDE FIREBASE (console) ====================
 // Fonction pour exporter un backup Firebase depuis la console.
 // Usage : await exportFirebaseBackup()
 window.exportFirebaseBackup = async function() {
@@ -1143,27 +1079,25 @@ window.exportFirebaseBackup = async function() {
 };
 
 // ==================== IMPACT +/- CALCULATOR ====================
+// Additionne les gestes de chaque joueur, puis calcule les colonnes de l'onglet Impact +/−.
+// La règle de chaque colonne est écrite dans _computeDerived ; Pts Joués compte les points
+// joués quand le joueur est sur le terrain, Roster est calculé dans ImpactView._courtLevels.
 const PlusMinusCalculator = {
 
     _initRecord() {
         return {
-            ptsPlayed: 0, setsPlayed: 0, proratedSets: 0, filmedProratedSets: 0, teamScored: 0, teamConceded: 0, plusMinus: 0,
-            offPtsPlayed: 0, offTeamScored: 0, offTeamConceded: 0,
-            ace: 0, attplus: 0, blcplus: 0, defplus: 0,
-            fser: 0, fatt: 0, bp: 0, frec: 0, fdef: 0, defminus: 0, fblc: 0, fp: 0,
+            ptsPlayed: 0, filmedPts: 0, setsPlayed: 0, proratedSets: 0, filmedProratedSets: 0, teamScored: 0, teamConceded: 0,
+            // Gestes comptés dans les échanges (_scanRally)
+            ace: 0, fser: 0, servGenant: 0, frec: 0, fp: 0, attplus: 0, fatt: 0, bp: 0, blcplus: 0, fblc: 0,
             recWinner: 0, passWinner: 0, defWinner: 0,
-            // Champs qualite extraits de set.stats
+            // Notes lues dans set.stats
             splus: 0, r4: 0, r3: 0, r2: 0, r1: 0, p4: 0, p3: 0, p1: 0,
-            relplus: 0, relminus: 0, frel: 0, blcminus: 0,
-            servTot: 0, recSumAdv: 0, recCountAdv: 0, defTot: 0, neutralDef: 0,
-            // Derives
-            dirPlus: 0, dirMinus: 0, direct: 0, indirect: 0, servBonus: 0,
-            roster: 0, onOff: null, influence: null,
-            techServ: 0, techRec: 0, techPasse: 0, techAtt: 0, techRel: 0, techDef: 0, techBlc: 0, techDefBlc: 0,
-            servImpact: 0, recImpact: 0, pasImpact: 0,
-            attImpact: 0, defImpact: 0, blcImpact: 0,
+            defplus: 0, defminus: 0, fdef: 0, relplus: 0, frel: 0, blcminus: 0,
             // Volumes d'actions par categorie (set.stats .tot) : distinguer « 0 » (solde nul) de « − » (aucune action)
-            volServ: 0, volRec: 0, volPass: 0, volAtt: 0, volRel: 0, volDef: 0, volBlc: 0
+            volServ: 0, volRec: 0, volPass: 0, volAtt: 0, volRel: 0, volDef: 0, volBlc: 0,
+            // Colonnes (_computeDerived)
+            plusMinus: 0, direct: 0, indirect: 0,
+            techServ: 0, techRec: 0, recPts: 0, techPasse: 0, techAtt: 0, techDef: 0, techBlc: 0
         };
     },
 
@@ -1171,7 +1105,7 @@ const PlusMinusCalculator = {
         var self = this;
         var results = {};
 
-        // Pre-collecter tous les joueurs de tous les sets (pour off-court tracking)
+        // Pre-collecter tous les joueurs de tous les sets
         var allPlayersMap = {};
         var lineupCache = [];
         sets.forEach(function(set) {
@@ -1190,11 +1124,8 @@ const PlusMinusCalculator = {
                 if (lineup) lineup.forEach(function(name) { allPlayersMap[name] = true; });
             });
         });
-        var allPlayerNames = Object.keys(allPlayersMap);
         // Initialiser les records pour tous les joueurs
-        allPlayerNames.forEach(function(name) {
-            if (!results[name]) results[name] = self._initRecord();
-        });
+        Object.keys(allPlayersMap).forEach(function(name) { results[name] = self._initRecord(); });
 
         sets.forEach(function(set, setIdx) {
             // Set non filme mais avec lineup et score connus → attribuer +/- global aux joueurs du lineup
@@ -1215,17 +1146,6 @@ const PlusMinusCalculator = {
                         r.teamConceded += conceded;
                         r.setsPlayed++;
                         r.proratedSets += 1;
-                    });
-                    // Off-court pour les autres joueurs du match
-                    allPlayerNames.forEach(function(name) {
-                        var inLineup = Object.values(lu).indexOf(name) >= 0;
-                        if (!inLineup) {
-                            if (!results[name]) results[name] = self._initRecord();
-                            var r = results[name];
-                            r.offPtsPlayed += totalPts;
-                            r.offTeamScored += scored;
-                            r.offTeamConceded += conceded;
-                        }
                     });
                 }
                 return;
@@ -1251,19 +1171,10 @@ const PlusMinusCalculator = {
                     if (!results[name]) results[name] = self._initRecord();
                     var r = results[name];
                     r.ptsPlayed++;
+                    r.filmedPts++;
                     if (teamScored) r.teamScored++;
                     else r.teamConceded++;
                     playedInSet[name] = true;
-                });
-
-                // Off-court : joueurs du match qui sont sur le banc
-                allPlayerNames.forEach(function(name) {
-                    if (onCourt.indexOf(name) === -1) {
-                        var r = results[name];
-                        r.offPtsPlayed++;
-                        if (teamScored) r.offTeamScored++;
-                        else r.offTeamConceded++;
-                    }
                 });
 
                 // Contributions directes depuis le rally
@@ -1272,8 +1183,7 @@ const PlusMinusCalculator = {
                     if (!results[name]) results[name] = self._initRecord();
                     var r = results[name];
                     var c = contribs[name];
-                    var fields = ['ace', 'attplus', 'blcplus', 'defplus', 'fser', 'fatt', 'bp', 'frec', 'fdef', 'defminus', 'fblc', 'fp', 'recWinner', 'passWinner', 'defWinner'];
-                    fields.forEach(function(k) { r[k] += (c[k] || 0); });
+                    for (var k in c) { if (c[k]) r[k] += c[k]; }
                 });
             });
 
@@ -1299,11 +1209,8 @@ const PlusMinusCalculator = {
                     // Sets filmés uniquement : base des colonnes issues des rallies
                     // (Direct, Indirect, Technique), que les sets non filmés n'alimentent pas
                     r.filmedProratedSets += ptsInSet / totalPtsInSet;
-                    // Service : splus, servTot, recSumAdv, recCountAdv
+                    // Service : splus
                     r.splus += (ps.service && ps.service.splus) || 0;
-                    r.servTot += (ps.service && ps.service.tot) || 0;
-                    r.recSumAdv += (ps.service && ps.service.recSumAdv) || 0;
-                    r.recCountAdv += (ps.service && ps.service.recCountAdv) || 0;
                     // Reception : r4, r3, r2, r1
                     r.r4 += (ps.reception && ps.reception.r4) || 0;
                     r.r3 += (ps.reception && ps.reception.r3) || 0;
@@ -1313,17 +1220,15 @@ const PlusMinusCalculator = {
                     r.p4 += (ps.pass && ps.pass.p4) || 0;
                     r.p3 += (ps.pass && ps.pass.p3) || 0;
                     r.p1 += (ps.pass && ps.pass.p1) || 0;
-                    // Relance : relplus, relminus, frel
+                    // Relance : relplus, frel
                     r.relplus += (ps.relance && ps.relance.relplus) || 0;
-                    r.relminus += (ps.relance && ps.relance.relminus) || 0;
                     r.frel += (ps.relance && ps.relance.frel) || 0;
                     // Bloc : blcminus
                     r.blcminus += (ps.block && ps.block.blcminus) || 0;
-                    // Defense : defplus, defminus, fdef, defTot (source de verite = set.stats)
+                    // Defense : defplus, defminus, fdef (source de verite = set.stats)
                     r.defplus += (ps.defense && ps.defense.defplus) || 0;
                     r.defminus += (ps.defense && ps.defense.defminus) || 0;
                     r.fdef += (ps.defense && ps.defense.fdef) || 0;
-                    r.defTot += (ps.defense && ps.defense.tot) || 0;
                     r.volServ += (ps.service && ps.service.tot) || 0;
                     r.volRec += (ps.reception && ps.reception.tot) || 0;
                     r.volPass += (ps.pass && ps.pass.tot) || 0;
@@ -1335,54 +1240,21 @@ const PlusMinusCalculator = {
             }
         });
 
-        // Calcul des derives
-        Object.keys(results).forEach(function(name) {
-            var r = results[name];
-            r.plusMinus = r.teamScored - r.teamConceded;
-            // Defense neutre
-            r.neutralDef = Math.max(0, r.defTot - r.defplus - r.defminus - r.fdef);
-            // New Direct
-            r.dirPlus = (r.ace + r.splus) + r.attplus + r.blcplus;
-            r.dirMinus = r.fser + (r.fatt + r.bp) + r.fblc;
-            r.direct = r.dirPlus - r.dirMinus;
-            // Service bonus
-            // V29.24 : recCountAdv inclut déjà les aces (note 0) — ne pas les recompter
-            var moyRecAdv = r.recCountAdv > 0 ? r.recSumAdv / r.recCountAdv : 3;
-            r.servBonus = r.servTot > 0 ? r.servTot * (3 - moyRecAdv) / 19 : 0;
-            // New Indirect (passe /3, R2 negatif, D neutre = 0)
-            var indPlus = (r.r4 + r.r3) + (r.p4 + r.p3) / 3 + r.relplus + r.relminus + r.defplus + r.blcminus;
-            var indMinus = r.r2 + r.r1 + r.frec + (r.p1 + r.fp) / 3 + r.frel + r.defminus + r.fdef;
-            r.indirect = indPlus - indMinus + r.servBonus;
-            // Impact Technique
-            r.techServ = (r.ace + r.splus - r.fser) + r.servBonus;
-            r.techRec = r.r4 + r.r3 - r.r2 - r.r1 - r.frec;
-            r.techPasse = r.p4 + r.p3 - r.p1 - r.fp;
-            r.techAtt = r.attplus - r.fatt - r.bp;
-            r.techRel = r.relplus + r.relminus - r.frel;
-            r.techDef = (r.relplus + r.relminus - r.frel) + (r.defplus - r.defminus - r.fdef);
-            r.techBlc = r.blcplus + r.blcminus - r.fblc;
-            r.techDefBlc = r.techDef + r.techBlc;
-            // On/Off (conserve pour backward compat)
-            if (r.offPtsPlayed > 0 && r.ptsPlayed > 0) {
-                var offRate = (r.offTeamScored - r.offTeamConceded) / r.offPtsPlayed;
-                r.onOff = r.plusMinus - offRate * r.ptsPlayed;
-                r.influence = r.onOff - 0.5 * (r.dirPlus - r.dirMinus);
-            } else {
-                r.onOff = null;
-                r.influence = null;
-            }
-            r.servImpact = r.ace - r.fser;
-            r.recImpact = r.recWinner - r.frec;
-            r.pasImpact = r.passWinner - r.fp;
-            r.attImpact = r.attplus - r.fatt - r.bp;
-            r.defImpact = r.defplus + r.defWinner - r.fdef - r.defminus;
-            r.blcImpact = r.blcplus - r.fblc;
-        });
+        Object.keys(results).forEach(function(name) { self._computeDerived(results[name]); });
 
         return results;
     },
 
+    // Joueurs sur le terrain à chaque point. Calculé une fois par set et par équipe
+    // (tableaux partagés : ne pas les modifier).
+    _lineupCache: new WeakMap(),
     _getLineupAtEachPoint(set, team) {
+        var byTeam = this._lineupCache.get(set);
+        if (!byTeam) this._lineupCache.set(set, byTeam = {});
+        return byTeam[team] || (byTeam[team] = this._buildLineupAtEachPoint(set, team));
+    },
+
+    _buildLineupAtEachPoint(set, team) {
         var lineupKey = (team === 'home') ? 'initialHomeLineup' : 'initialAwayLineup';
         var fallbackKey = (team === 'home') ? 'homeLineup' : 'awayLineup';
         var initialLineup = set[lineupKey] || set[fallbackKey] || {};
@@ -1481,8 +1353,7 @@ const PlusMinusCalculator = {
 
         function ensure(name) {
             if (!contribs[name]) contribs[name] = {
-                ace: 0, attplus: 0, blcplus: 0, defplus: 0,
-                fser: 0, fatt: 0, bp: 0, frec: 0, fdef: 0, defminus: 0, fblc: 0, fp: 0,
+                ace: 0, fser: 0, servGenant: 0, frec: 0, fp: 0, attplus: 0, fatt: 0, bp: 0, blcplus: 0, fblc: 0,
                 recWinner: 0, passWinner: 0, defWinner: 0
             };
             return contribs[name];
@@ -1497,6 +1368,7 @@ const PlusMinusCalculator = {
                 case 'service':
                     if (action.result === 'ace') c.ace++;
                     else if (action.result === 'fault' || action.result === 'fault_out' || action.result === 'fault_net') c.fser++;
+                    else if (self._isServiceGenant(rally, i)) c.servGenant++;
                     break;
 
                 case 'reception':
@@ -1525,19 +1397,8 @@ const PlusMinusCalculator = {
                     break;
 
                 case 'attack':
-                    if (action.attackType === 'relance') break;
-                    if (action.attackType === 'faute' || action.result === 'fault_net' || action.result === 'out') {
-                        c.fatt++;
-                    } else if (action.result === 'point' || action.result === 'bloc_out') {
-                        c.attplus++;
-                    } else if (action.result === 'blocked') {
-                        c.bp++;
-                    } else if (action.result === 'defended') {
-                        var oppTeam = team === 'home' ? 'away' : 'home';
-                        var outcome = StatsRepair._analyzeAfterDefended(rally, i, oppTeam);
-                        if (outcome === 'blocked') c.bp++;
-                        else if (outcome !== 'continued') c.attplus++;
-                    }
+                    var grade = self._attackGrade(rally, i);
+                    if (grade) c[grade]++;
                     break;
 
                 case 'defense': {
@@ -1572,6 +1433,33 @@ const PlusMinusCalculator = {
         return contribs;
     },
 
+    // Service gênant : l'adversaire ne sort qu'un ballon jouable (R2) ou négatif (R1). Mêmes règles que les
+    // stats de réception : un ballon renvoyé directement et puni est un S+ (compté avec les aces),
+    // une réception suivie d'une passe relance vaut R1.
+    _isServiceGenant(rally, index) {
+        var rec = StatsRepair._findNext(rally, index, 'reception');
+        if (!rec) return false;
+        var action = rec.action;
+        if (action.isDirectReturn && !action.isDirectReturnWinner
+            && StatsRepair._isDirectReturnExploited(rally, rec.index, action.team)) return false;
+        var next = rally.slice(rec.index + 1).find(function(a) { return a.team === action.team && a.player; });
+        if (next && next.type === 'pass' && next.passType === 'relance' && next.result !== 'out') return true;
+        var note = StatsRepair._recQualityToNote(action.quality);
+        return note === 1 || note === 2;
+    },
+
+    // Note d'une attaque : 'attplus' (gagnante), 'fatt' (ratée), 'bp' (contrée), null (défendue ou relance)
+    _attackGrade(rally, index) {
+        var a = rally[index];
+        if (a.attackType === 'relance') return null;
+        if (a.attackType === 'faute' || a.result === 'fault_net' || a.result === 'out') return 'fatt';
+        if (a.result === 'point' || a.result === 'bloc_out') return 'attplus';
+        if (a.result === 'blocked') return 'bp';
+        if (a.result !== 'defended') return null;
+        var outcome = StatsRepair._analyzeAfterDefended(rally, index, a.team === 'home' ? 'away' : 'home');
+        return outcome === 'continued' ? null : outcome === 'blocked' ? 'bp' : 'attplus';
+    },
+
     _isLastTeamAction(rally, index, team) {
         for (var i = index + 1; i < rally.length; i++) {
             if (rally[i].team === team && rally[i].player) return false;
@@ -1579,57 +1467,89 @@ const PlusMinusCalculator = {
         return true;
     },
 
-    // Derives (Direct, Indirect, Technique, On/Off) a partir des champs bruts cumules
+    // Sets filmés, au prorata des points joués : base « Moy » des colonnes issues des échanges
+    // (Direct, Indirect, Technique). Les sets non filmés n'y apportent rien.
+    filmedSets(r) {
+        return r.filmedProratedSets || r.proratedSets || r.setsPlayed || 1;
+    },
+
+    // Temps de jeu minimum pour être premier d'une colonne ou d'une ligne des Distinctions :
+    // un quart des points filmés, ou 5 sets. Retourne { nom: true }.
+    MIN_SETS: 5,
+    hasMinSets(r) { return r.filmedProratedSets >= this.MIN_SETS - 0.001; },
+    regulars(data) {
+        var self = this;
+        var teamPts = 0; // 4 joueurs sur le terrain à chaque point
+        Object.keys(data).forEach(function(name) { teamPts += data[name].filmedPts / 4; });
+        var result = {};
+        Object.keys(data).forEach(function(name) {
+            var r = data[name];
+            if (r.filmedPts >= teamPts / 4 || self.hasMinSets(r)) result[name] = true;
+        });
+        return result;
+    },
+
+    // Règle de chaque colonne, à partir des gestes additionnés. Les notes (R4, P1, D+…) sont celles de la saisie.
+    //
+    // Barème des six colonnes techniques (31/12/2026) : l'attaque sert d'étalon, +1 gagnante et −1 ratée ou
+    // contrée. Les autres gestes sont multipliés pour que leurs meilleurs joueurs arrivent au même niveau,
+    // entre +6 et +9 par set : plus un geste est rare, plus il compte. Une note absente d'une formule vaut 0.
+    // Le même barème est expliqué aux joueurs dans ImpactView.BAREME (bouton « ? ») : changer les deux ensemble.
     _computeDerived(r) {
+        // +/− : points marqués moins points encaissés quand le joueur est sur le terrain
         r.plusMinus = r.teamScored - r.teamConceded;
-        r.neutralDef = Math.max(0, r.defTot - r.defplus - r.defminus - r.fdef);
-        // New Direct
-        r.dirPlus = (r.ace + r.splus) + r.attplus + r.blcplus;
-        r.dirMinus = r.fser + (r.fatt + r.bp) + r.fblc;
-        r.direct = r.dirPlus - r.dirMinus;
-        // Service bonus
-        // V29.24 : recCountAdv inclut déjà les aces (note 0) — ne pas les recompter
-        var moyRecAdv = r.recCountAdv > 0 ? r.recSumAdv / r.recCountAdv : 3;
-        r.servBonus = r.servTot > 0 ? r.servTot * (3 - moyRecAdv) / 19 : 0;
-        // New Indirect (passe /3, R2 negatif, D neutre = 0)
-        var indPlus = (r.r4 + r.r3) + (r.p4 + r.p3) / 3 + r.relplus + r.relminus + r.defplus + r.blcminus;
-        var indMinus = r.r2 + r.r1 + r.frec + (r.p1 + r.fp) / 3 + r.frel + r.defminus + r.fdef;
-        r.indirect = indPlus - indMinus + r.servBonus;
-        // Impact Technique
-        r.techServ = (r.ace + r.splus - r.fser) + r.servBonus;
-        r.techRec = r.r4 + r.r3 - r.r2 - r.r1 - r.frec;
-        r.techPasse = r.p4 + r.p3 - r.p1 - r.fp;
+
+        // Direct : points gagnés moins points donnés, 1 chacun, comme sur une feuille de match
+        // = (Ace + S+) + A+ + B+ − FS − FR − FA − BP − FP − FRel
+        r.direct = r.ace + r.splus + r.attplus + r.blcplus - r.fser - r.frec - r.fatt - r.bp - r.fp - r.frel;
+
+        // Serv = 3 × (Ace + S+) + services gênants (reçus en R2 ou R1) − FS
+        r.techServ = 3 * (r.ace + r.splus) + r.servGenant - r.fser;
+
+        // Rec = 5,5 × (2 × R4 + R3 − R1 − 2 × FR) ÷ réceptions, par set joué (en Tot : multiplié par les sets).
+        // C'est une moyenne par ballon, comme l'IP : l'adversaire choisit qui il vise, et le Centre reçoit deux
+        // fois plus de ballons qu'un ailier. 5,5 = réceptions par set d'un réceptionneur, sur trois saisons.
+        // Sous 2 réceptions par set, on divise par 2 × sets, pour que quelques ballons ne suffisent pas.
+        var receptions = r.r4 + r.r3 + r.r2 + r.r1 + r.frec;
+        var sets = this.filmedSets(r);
+        r.recPts = 2 * r.r4 + r.r3 - r.r1 - 2 * r.frec;
+        r.techRec = receptions > 0 ? 5.5 * r.recPts * sets / Math.max(receptions, 2 * sets) : 0;
+
+        // Passe = ½ × P4 + ¼ × P3 − ½ × P1 − FP
+        r.techPasse = 0.5 * r.p4 + 0.25 * r.p3 - 0.5 * r.p1 - r.fp;
+
+        // Att = A+ − FA − BP
         r.techAtt = r.attplus - r.fatt - r.bp;
-        r.techRel = r.relplus + r.relminus - r.frel;
-        r.techDef = (r.relplus + r.relminus - r.frel) + (r.defplus - r.defminus - r.fdef);
-        r.techBlc = r.blcplus + r.blcminus - r.fblc;
-        r.techDefBlc = r.techDef + r.techBlc;
-        // On/Off (conserve pour backward compat)
-        if (r.offPtsPlayed > 0 && r.ptsPlayed > 0) {
-            var offRate = (r.offTeamScored - r.offTeamConceded) / r.offPtsPlayed;
-            r.onOff = r.plusMinus - offRate * r.ptsPlayed;
-            r.influence = r.onOff - 0.5 * (r.dirPlus - r.dirMinus);
-        } else {
-            r.onOff = null;
-            r.influence = null;
-        }
-        r.servImpact = r.ace - r.fser;
-        r.recImpact = r.recWinner - r.frec;
-        r.pasImpact = r.passWinner - r.fp;
-        r.attImpact = r.attplus - r.fatt - r.bp;
-        r.defImpact = r.defplus + r.defWinner - r.fdef - r.defminus;
-        r.blcImpact = r.blcplus - r.fblc;
+
+        // Def = 2 × D+ + D + ½ × R+ (relance adverse bien remontée) − FRel
+        var defNeutre = Math.max(0, r.volDef - r.defplus - r.defminus - r.fdef);
+        r.techDef = 2 * r.defplus + defNeutre + 0.5 * r.relplus - r.frel;
+
+        // Blc = 3 × B+ + B− (ballon touché)
+        r.techBlc = 3 * r.blcplus + r.blcminus;
+
+        // Indirect : les gestes qui préparent le point, au même barème, sans les gestes gagnants ni les fautes
+        // (déjà dans Direct). Divisé par 2, car il en faut en général deux pour amener une attaque :
+        // réception ou défense, puis passe.
+        r.indirect = (r.servGenant + 2 * r.r4 + r.r3 - r.r1 + 0.5 * r.p4 + 0.25 * r.p3 - 0.5 * r.p1
+            + 2 * r.defplus + defNeutre + 0.5 * r.relplus + r.blcminus) / 2;
     },
 
     // Champs bruts additionnables entre matchs
-    RAW_FIELDS: ['ptsPlayed', 'setsPlayed', 'proratedSets', 'filmedProratedSets', 'teamScored', 'teamConceded',
-        'offPtsPlayed', 'offTeamScored', 'offTeamConceded',
-        'ace', 'attplus', 'blcplus', 'defplus', 'fser', 'fatt', 'bp', 'frec', 'fdef', 'defminus', 'fblc', 'fp',
+    RAW_FIELDS: ['ptsPlayed', 'filmedPts', 'setsPlayed', 'proratedSets', 'filmedProratedSets', 'teamScored', 'teamConceded',
+        'ace', 'fser', 'servGenant', 'frec', 'fp', 'attplus', 'fatt', 'bp', 'blcplus', 'fblc',
         'recWinner', 'passWinner', 'defWinner',
         'splus', 'r4', 'r3', 'r2', 'r1', 'p4', 'p3', 'p1',
-        'relplus', 'relminus', 'frel', 'blcminus',
-        'servTot', 'recSumAdv', 'recCountAdv', 'defTot',
+        'defplus', 'defminus', 'fdef', 'relplus', 'frel', 'blcminus',
         'volServ', 'volRec', 'volPass', 'volAtt', 'volRel', 'volDef', 'volBlc'],
+
+    // Un match entier, calculé une seule fois (objets partagés : ne pas les modifier)
+    _matchCache: new WeakMap(),
+    _matchData(match, team) {
+        var byTeam = this._matchCache.get(match);
+        if (!byTeam) this._matchCache.set(match, byTeam = {});
+        return byTeam[team] || (byTeam[team] = this.compute((match.sets || []).filter(function(s) { return s.completed; }), team));
+    },
 
     aggregateAcrossMatches(matches, team) {
         var self = this;
@@ -1645,10 +1565,7 @@ const PlusMinusCalculator = {
         });
 
         validMatches.forEach(function(match) {
-            var completedSets = (match.sets || []).filter(function(s) { return s.completed; });
-            if (completedSets.length === 0) return;
-
-            var matchData = self.compute(completedSets, team);
+            var matchData = self._matchData(match, team);
             Object.keys(matchData).forEach(function(name) {
                 if (!combined[name]) combined[name] = self._initRecord();
                 var dst = combined[name];
@@ -1659,45 +1576,6 @@ const PlusMinusCalculator = {
 
         // Recalcul des derives
         Object.keys(combined).forEach(function(name) { self._computeDerived(combined[name]); });
-
-        // --- Roster saisonnier : force des coequipiers point-par-point ---
-        // Phase 1 : seasonDirectPerSet pour chaque joueur
-        var seasonDirPerSet = {};
-        Object.keys(combined).forEach(function(name) {
-            var r = combined[name];
-            seasonDirPerSet[name] = r.filmedProratedSets > 0 ? r.direct / r.filmedProratedSets : 0;
-        });
-
-        // Phase 2 : parcourir chaque match > set > point pour accumuler co-players' strength
-        var rosterSum = {};  // name -> sum of co-players' seasonDirPerSet
-        var rosterWeight = {};  // name -> total co-player count
-        Object.keys(combined).forEach(function(name) { rosterSum[name] = 0; rosterWeight[name] = 0; });
-
-        validMatches.forEach(function(match) {
-            var completedSets = (match.sets || []).filter(function(s) { return s.completed; });
-            completedSets.forEach(function(set) {
-                if (!set.points || set.points.length < 20) return;
-                var lineups = self._getLineupAtEachPoint(set, team);
-                for (var pi = 0; pi < lineups.length; pi++) {
-                    var onCourt = lineups[pi];
-                    if (!onCourt || onCourt.length < 2) continue;
-                    onCourt.forEach(function(name) {
-                        if (!combined[name]) return;
-                        onCourt.forEach(function(coPlayer) {
-                            if (coPlayer !== name && seasonDirPerSet[coPlayer] !== undefined) {
-                                rosterSum[name] += seasonDirPerSet[coPlayer];
-                                rosterWeight[name]++;
-                            }
-                        });
-                    });
-                }
-            });
-        });
-
-        // Phase 3 : roster = weighted average
-        Object.keys(combined).forEach(function(name) {
-            combined[name].roster = rosterWeight[name] > 0 ? rosterSum[name] / rosterWeight[name] : 0;
-        });
 
         return combined;
     }
@@ -2159,91 +2037,6 @@ const PassAttackAnalyzer = {
         };
     },
 
-    computeReFeedAfterFailure(match, team) {
-        var completedSets = (match.sets || []).filter(function(s) { return s.completed; });
-        var results = {};
-
-        completedSets.forEach(function(set) {
-            var points = set.points || [];
-
-            for (var p = 0; p < points.length - 1; p++) {
-                var rally = points[p].rally;
-                if (!rally) continue;
-
-                // Trouver la derniere attaque et le dernier passeur (Passeur uniquement) de l'equipe dans ce rally
-                var lastAttack = null;
-                var lastPasser = null;
-                for (var i = rally.length - 1; i >= 0; i--) {
-                    if (rally[i].team === team && rally[i].type === 'attack' && !lastAttack) {
-                        lastAttack = rally[i];
-                    }
-                    if (rally[i].team === team && rally[i].type === 'pass' && rally[i].role === 'Passeur' && !lastPasser) {
-                        lastPasser = rally[i];
-                    }
-                }
-
-                if (!lastAttack || !lastPasser) continue;
-
-                // L'attaque est-elle un echec ?
-                var isRelance = lastAttack.attackType === 'relance';
-                if (isRelance) continue;
-
-                var isFailure = (lastAttack.result === 'blocked' ||
-                    lastAttack.result === 'fault_net' ||
-                    lastAttack.result === 'out' ||
-                    lastAttack.attackType === 'faute');
-
-                if (lastAttack.result === 'defended') {
-                    var otherTeam = team === 'home' ? 'away' : 'home';
-                    for (var j = rally.indexOf(lastAttack) + 1; j < rally.length; j++) {
-                        if (rally[j].team === otherTeam && rally[j].type === 'pass') {
-                            isFailure = true;
-                            break;
-                        }
-                    }
-                }
-
-                if (!isFailure) continue;
-
-                // Rally N+1 : meme passeur ?
-                var nextRally = points[p + 1].rally;
-                if (!nextRally) continue;
-
-                var nextPasser = null, nextAttacker = null;
-                for (var k = 0; k < nextRally.length; k++) {
-                    if (nextRally[k].team === team && nextRally[k].type === 'pass' && nextRally[k].role === 'Passeur' && !nextPasser) {
-                        nextPasser = nextRally[k];
-                    }
-                    if (nextRally[k].team === team && nextRally[k].type === 'attack' && !nextAttacker) {
-                        nextAttacker = nextRally[k];
-                    }
-                }
-
-                if (!nextPasser || !nextAttacker) continue;
-                if (nextPasser.player !== lastPasser.player) continue;
-
-                var passerName = lastPasser.player;
-                if (!results[passerName]) {
-                    results[passerName] = { reFeed: 0, switch_: 0, reFeedSuccess: 0, switchSuccess: 0, total: 0 };
-                }
-                results[passerName].total++;
-
-                var isReFeed = (nextAttacker.player === lastAttack.player);
-                var nextSuccess = (nextAttacker.result === 'point' || nextAttacker.result === 'bloc_out');
-
-                if (isReFeed) {
-                    results[passerName].reFeed++;
-                    if (nextSuccess) results[passerName].reFeedSuccess++;
-                } else {
-                    results[passerName].switch_++;
-                    if (nextSuccess) results[passerName].switchSuccess++;
-                }
-            }
-        });
-
-        return results;
-    },
-
     computePressureDistribution(sequences) {
         var pressure = { 'R4': 0, 'Pointu': 0, total: 0 };
         var normal = { 'R4': 0, 'Pointu': 0, total: 0 };
@@ -2283,7 +2076,7 @@ const PassAttackAnalyzer = {
         if (data.all.length === 0) return '';
 
         var html = '<div class="hist-section pa-section collapsed">';
-        html += '<div class="hist-section-title" style="color:#7c3aed">Relation Passe / Attaque</div>';
+        html += '<div class="hist-section-title" style="color:var(--tx-7c3aed)">Relation Passe / Attaque</div>';
         html += '<div id="pa-content-match">';
         html += this._renderContent(data, match, team, 'match');
         html += '</div>';
@@ -2303,7 +2096,7 @@ const PassAttackAnalyzer = {
         if (allSequences.length === 0) return '';
 
         var html = '<div class="hist-section pa-section collapsed">';
-        html += '<div class="hist-section-title" style="color:#7c3aed">Relation Passe / Attaque</div>';
+        html += '<div class="hist-section-title" style="color:var(--tx-7c3aed)">Relation Passe / Attaque</div>';
         html += '<div id="pa-content-year">';
         html += this._renderContent({ all: allSequences, bySet: null }, null, team, 'year');
         html += '</div>';
@@ -2591,7 +2384,7 @@ const PassAttackAnalyzer = {
         if (missing <= 0) return '';
         var pct = distTotal > 0 ? Math.round(missing / distTotal * 100) : 0;
         var html = '<tr class="pa-player-row pa-noattack-row" title="Passe faute ou rally termin\u00e9 avant l\u2019attaque">';
-        html += '<td><div class="player-cell" style="font-style:italic;color:var(--text-secondary,#6b7280)">Sans attaque</div></td>';
+        html += '<td><div class="player-cell" style="font-style:italic;color:var(--text-secondary)">Sans attaque</div></td>';
         html += '<td>' + missing + '</td>';
         html += '<td>' + pct + '%</td>';
         html += '<td>-</td><td>-</td><td>-</td><td>-</td>';
@@ -2911,42 +2704,6 @@ const PassAttackAnalyzer = {
         return html;
     },
 
-    _renderReFeed(match, team) {
-        var data = this.computeReFeedAfterFailure(match, team);
-        return this._renderReFeedTable(data);
-    },
-
-    _renderReFeedTable(data) {
-        var names = Object.keys(data);
-        if (names.length === 0) return '<div class="pa-empty">Pas assez de donn\u00e9es (re-confiance)</div>';
-
-        var html = '<div class="pa-mental-label">Apr\u00e8s \u00e9chec de l\'attaquant :</div>';
-        html += '<table class="pa-table pa-mental-table">';
-        html += '<thead><tr><th>Passeur</th><th>Re-feed</th><th>Switch</th><th>A+ re-feed</th><th>A+ switch</th></tr></thead>';
-        html += '<tbody>';
-
-        names.forEach(function(name) {
-            var d = data[name];
-            if (d.total === 0) return;
-            var rsParts = Utils.pctParts([d.reFeed, d.switch_], d.total);
-            var reFeedPct = rsParts[0];
-            var switchPct = rsParts[1];
-            var reFeedSucc = d.reFeed > 0 ? Math.round(d.reFeedSuccess / d.reFeed * 100) : 0;
-            var switchSucc = d.switch_ > 0 ? Math.round(d.switchSuccess / d.switch_ * 100) : 0;
-
-            html += '<tr>';
-            html += '<td><div class="player-cell">' + SharedComponents.renderRoleDots(name) + '<strong>' + Utils.escapeHtml(name) + '</strong></div><span class="pa-stat-detail">' + d.total + ' situations</span></td>';
-            html += '<td>' + reFeedPct + '%<br><span class="pa-stat-detail">' + d.reFeed + '</span></td>';
-            html += '<td>' + switchPct + '%<br><span class="pa-stat-detail">' + d.switch_ + '</span></td>';
-            html += '<td class="' + (reFeedSucc >= 50 ? 'pa-positive' : '') + '">' + reFeedSucc + '%</td>';
-            html += '<td class="' + (switchSucc >= 50 ? 'pa-positive' : '') + '">' + switchSucc + '%</td>';
-            html += '</tr>';
-        });
-
-        html += '</tbody></table>';
-        return html;
-    },
-
     _renderPressure(sequences) {
         var data = this.computePressureDistribution(sequences);
         if (data.pressure.total === 0 && data.normal.total === 0) return '';
@@ -3212,8 +2969,8 @@ const PassAttackAnalyzer = {
         for (var g = 0; g <= 4; g++) {
             var gy = pT + cH - (g / 4) * cH;
             var gVal = Math.round(maxVal * g / 4);
-            html += '<line x1="' + pL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - pR) + '" y2="' + gy.toFixed(1) + '" stroke="#e2e8f0" stroke-width="1"/>';
-            html += '<text x="' + (pL - 4) + '" y="' + (gy + 3).toFixed(1) + '" font-size="9" fill="#94a3b8" text-anchor="end">' + gVal + '</text>';
+            html += '<line x1="' + pL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - pR) + '" y2="' + gy.toFixed(1) + '" stroke="var(--bd-e2e8f0)" stroke-width="1"/>';
+            html += '<text x="' + (pL - 4) + '" y="' + (gy + 3).toFixed(1) + '" font-size="9" fill="var(--tx-94a3b8)" text-anchor="end">' + gVal + '</text>';
         }
 
         // Axes X
@@ -3222,7 +2979,7 @@ const PassAttackAnalyzer = {
             var setObj = completedSets[i];
             var isLost = setObj && (setObj.finalHomeScore || 0) < (setObj.finalAwayScore || 0);
             var label = (i === 4) ? 'TB' : 'S' + (i + 1);
-            html += '<text x="' + x.toFixed(1) + '" y="' + (H - 5) + '" font-size="10" fill="' + (isLost ? '#ef4444' : '#64748b') + '" ' + (isLost ? 'font-weight="bold" ' : '') + 'text-anchor="middle">' + label + (isLost ? ' \u2716' : '') + '</text>';
+            html += '<text x="' + x.toFixed(1) + '" y="' + (H - 5) + '" font-size="10" fill="' + (isLost ? 'var(--tx-ef4444)' : 'var(--tx-64748b)') + '" ' + (isLost ? 'font-weight="bold" ' : '') + 'text-anchor="middle">' + label + (isLost ? ' \u2716' : '') + '</text>';
         }
 
         // Polylines par zone
@@ -3295,20 +3052,7 @@ const StatsAggregator = {
 
     aggregateStats(setsData, teamKey, validPlayers) {
         // V20.287 : reparer les stats manquantes depuis les rallies avant aggregation
-        setsData.forEach(function(s) {
-            // Nettoyer les entrées "undefined" dans les stats (bug dataset.player coercion)
-            if (s.stats) {
-                ['home', 'away'].forEach(function(t) {
-                    if (s.stats[t]) {
-                        delete s.stats[t]['undefined'];
-                        delete s.stats[t]['null'];
-                    }
-                });
-            }
-            if (StatsRepair.needsRepair(s)) {
-                StatsRepair.repairSetStats(s);
-            }
-        });
+        setsData.forEach(function(s) { StatsRepair.ensure(s); });
 
         // V20.26 : auto-construire la liste des joueurs valides depuis les lineups
         // pour exclure les joueurs adverses enregistres par erreur avec le mauvais team
@@ -3476,7 +3220,7 @@ const StatsAggregator = {
             if (intervals.length === 1 && intervals[0].start === 0 && intervals[0].end >= totalPoints
                 && set.stats && set.stats[teamKey] && set.stats[teamKey][playerName]) {
                 // Reparer si necessaire (meme logique que aggregateStats)
-                if (StatsRepair.needsRepair(set)) StatsRepair.repairSetStats(set);
+                StatsRepair.ensure(set);
                 var directStats = set.stats[teamKey][playerName];
                 if (directStats) self._mergeStats(merged, directStats);
                 return;
@@ -3502,6 +3246,8 @@ const StatsAggregator = {
 
                 var point = points[pi];
                 if (!point || !point.rally) continue;
+                // Échange sans action du joueur : rien à ajouter
+                if (!point.rally.some(function(a) { return a.team === teamKey && a.player === playerName; })) continue;
 
                 // Construire un tempStats avec tous les joueurs du rally (necessaire pour analyse contextuelle)
                 var tempStats = { home: {}, away: {} };
@@ -4702,11 +4448,14 @@ const BilanView = {
     FAMILY_ORDER: ['Passeur', 'Ailier', 'Centre'],
     FAMILY_LABELS: { 'Passeur': 'Passeur', 'Ailier': 'Ailiers', 'Centre': 'Centre' },
 
-    ROLE_COLORS: {
-        'Passeur': '#8b5cf6',
-        'R4': '#3b82f6',
-        'Centre': '#ef4444',
-        'Pointu': '#22c55e'
+    // Mêmes teintes en mode sombre, un peu plus claires (Theme.color ; pour le CSS : --role-*)
+    get ROLE_COLORS() {
+        return {
+            'Passeur': Theme.color('#8b5cf6'),
+            'R4': Theme.color('#3b82f6'),
+            'Centre': Theme.color('#ef4444'),
+            'Pointu': Theme.color('#22c55e')
+        };
     },
 
     // Couleurs adverses : meme famille, teinte decalee (contraste fort)
@@ -4797,9 +4546,9 @@ const BilanView = {
         var html = '<div class="hist-section bilan-section collapsed">';
         html += '<div class="hist-section-title">Profils radar</div>';
         html += '<div class="bilan-h2h-header">';
-        html += '<span class="bilan-h2h-team" style="color:#0056D2">Jen et ses Saints</span>';
+        html += '<span class="bilan-h2h-team" style="color:var(--accent-blue-tx)">Jen et ses Saints</span>';
         html += '<span class="bilan-h2h-vs">vs</span>';
-        html += '<span class="bilan-h2h-team" style="color:#ea4335">' + Utils.escapeHtml(match.opponent || 'Adverse') + '</span>';
+        html += '<span class="bilan-h2h-team" style="color:var(--loss-tx)">' + Utils.escapeHtml(match.opponent || 'Adverse') + '</span>';
         html += '</div>';
         html += '<div class="bilan-compare-bar">';
         html += '<button class="bilan-compare-toggle" onclick="BilanView.toggleCompare(this)" title="Superposer l\'adversaire">';
@@ -4963,771 +4712,6 @@ const BilanView = {
         html += PassAttackAnalyzer.renderForMatch(match, 'home');
 
         container.innerHTML = html;
-    },
-
-    // --- Helper : formater un pourcentage ---
-    _pct(num, den) {
-        if (den === 0) return '0%';
-        return Math.round(num / den * 100) + '%';
-    },
-
-    // --- Distinctions : MVP + meilleurs joueurs par categorie ---
-    // V20.26 : unifie sur computeAxisScores + IP_MIN_ACTIONS pour coherence avec spider charts
-    renderDistinctions(homeTotals, playerRoles, filteredPlayers, completedSets, matches, isSeason) {
-        var self = this;
-        self._distData = []; // Collecte structurée (réutilisée par le Résumé de l'année)
-        var players = filteredPlayers || Object.keys(homeTotals).filter(function(name) {
-            return playerRoles[name];
-        });
-        var minActions = self.IP_MIN_ACTIONS;
-
-        // --- Calculer axes + IP de chaque joueur une seule fois ---
-        // IP = agregat sur stats cumulees (pondere naturellement par volume de jeu)
-        var playerData = {};
-        players.forEach(function(name) {
-            var displayRole = playerRoles[name].primaryRole;
-            var ipRole = displayRole;
-            if (displayRole === 'Centre') ipRole = self.getCentreIpRole(homeTotals[name]);
-            var axes = self.computeAxisScores(homeTotals[name], ipRole);
-            // V29.45 : IP saison lisse sur la saison, IP brut sur un match
-            var ip = isSeason ? self.computeSeasonIP(axes, ipRole, matches) : self.computeIP(axes, ipRole);
-            playerData[name] = { role: displayRole, axes: axes, ip: ip, stats: homeTotals[name] };
-        });
-
-        // --- Helper : trouver le meilleur joueur sur un axe ---
-        // eligibleRoles : tableau optionnel de roles eligibles (ex: ['Passeur','Centre'])
-        // customScoreFn : fonction optionnelle (stats) => score pour remplacer le score d'axe
-        // Seuil : un joueur doit avoir >= 5% du total des actions de la categorie
-        function findBestOnAxis(axisKey, eligibleRoles, customScoreFn) {
-            // Calculer le total d'actions de tous les joueurs pour cet axe
-            var totalActions = 0;
-            players.forEach(function(name) {
-                var d = playerData[name];
-                var tot = d.axes._tots ? d.axes._tots[axisKey] : 0;
-                totalActions += (tot || 0);
-            });
-
-            var candidates = [];
-            players.forEach(function(name) {
-                var d = playerData[name];
-                // Filtrer par role si specifie
-                if (eligibleRoles && eligibleRoles.indexOf(d.role) === -1) return;
-                // Score : custom ou axe standard
-                var score = customScoreFn ? customScoreFn(d.stats) : (d.axes[axisKey] || 0);
-                if (score <= 0) return;
-                // Verifier seuil minimum via _tots
-                var tot = d.axes._tots ? d.axes._tots[axisKey] : undefined;
-                if (tot !== undefined && minActions[axisKey] && tot < minActions[axisKey]) return;
-                // V29.71 : Meilleur Passeur = au moins 10 passes notees (IP_VOLUME_K.passe), sinon
-                // 5 bonnes passes de depannage d'un non-passeur battaient le passeur (7 matchs sur 20 en 2025-26)
-                if (axisKey === 'passe' && (tot || 0) < self.DISTINCTION_MIN_PASSES) return;
-                // Seuil proportionnel : au moins 5% du total des actions de la categorie
-                if (totalActions > 0 && tot !== undefined && tot / totalActions < 0.05) return;
-                candidates.push({ name: name, score: score });
-            });
-            candidates.sort(function(a, b) { return b.score - a.score; });
-            return candidates.length > 0 ? candidates.slice(0, 3) : null;
-        }
-
-        // --- Trouver le top 3 IP pour MVP ---
-        var ipRanking = players.slice().sort(function(a, b) { return playerData[b].ip - playerData[a].ip; });
-
-        var html = '<div class="bilan-distinctions">';
-
-        // --- MVP ---
-        if (ipRanking.length > 0) {
-            var mvpName = ipRanking[0];
-            var mvp = playerData[mvpName];
-            self._distData.push({ emoji: '👑', label: 'MVP', name: mvpName, role: mvp.role, highlight: 'IP ' + mvp.ip, detail: self._mvpStats(mvp.stats, mvp.role) });
-            var mvpRunners = ipRanking.slice(1, 3).map(function(name) {
-                var rd = playerData[name];
-                return { name: name, role: rd.role, highlight: 'IP ' + rd.ip, detail: self._mvpStats(rd.stats, rd.role) };
-            });
-            var mvpId = 'dist-expand-mvp';
-            var hasMvpRunners = mvpRunners.length > 0;
-            html += '<div class="distinction-row distinction-mvp' + (hasMvpRunners ? ' distinction-expandable' : '') + '"' +
-                     (hasMvpRunners ? ' onclick="var el=document.getElementById(\'' + mvpId + '\');el.style.display=el.style.display===\'none\'?\'block\':\'none\'"' : '') + '>';
-            html += '<div class="distinction-header">';
-            html += '<span class="distinction-emoji">👑</span>';
-            html += '<span class="distinction-label">MVP</span>';
-            if (hasMvpRunners) html += '<span class="distinction-expand-arrow">▾</span>';
-            html += '<span class="bilan-role-dot" style="background:' + (self.ROLE_COLORS[mvp.role] || '#5f6368') + '"></span>';
-            html += '<span class="distinction-name">' + Utils.escapeHtml(mvpName) + '</span>';
-            html += '</div>';
-            html += '<div class="distinction-stats">';
-            html += '<span class="distinction-stat-highlight">IP ' + mvp.ip + '</span>';
-            html += '<span class="distinction-stat-detail">' + self._mvpStats(mvp.stats, mvp.role) + '</span>';
-            html += '</div>';
-            if (hasMvpRunners) {
-                html += '<div id="' + mvpId + '" class="distinction-runners" style="display:none">';
-                mvpRunners.forEach(function(r, ri) {
-                    html += '<div class="distinction-runner">';
-                    html += '<div class="distinction-runner-header">';
-                    html += '<span class="distinction-runner-rank">' + (ri === 0 ? '🥈' : '🥉') + '</span>';
-                    html += '<span class="bilan-role-dot" style="background:' + (self.ROLE_COLORS[r.role] || '#5f6368') + '"></span>';
-                    html += '<span class="distinction-runner-name">' + Utils.escapeHtml(r.name) + '</span>';
-                    html += '</div>';
-                    html += '<div class="distinction-runner-stats">' + r.highlight + ' · ' + r.detail + '</div>';
-                    html += '</div>';
-                });
-                html += '</div>';
-            }
-            html += '</div>';
-        }
-
-        // --- Definition des distinctions par axe ---
-        var distinctions = [
-            { axisKey: 'service',   emoji: '🎯', label: 'Meilleur Serveur',       statsFn: function(s) {
-                var srv = s.service;
-                var recCount = srv.recCountAdv; // V29.24 : aces déjà inclus
-                var moy = recCount > 0 ? srv.recSumAdv / recCount : 0;
-                return 'Tot : ' + srv.tot + ' · Ace : ' + srv.ace + ' (' + self._pct(srv.ace, srv.tot) + ')' +
-                       ' · FS : ' + srv.fser + ' (' + self._pct(srv.fser, srv.tot) + ')' +
-                       ' · Moy Adv : ' + moy.toFixed(1);
-            }},
-            { axisKey: 'reception', emoji: '🏐', label: 'Meilleur Réceptionneur', statsFn: function(s) {
-                var r = s.reception;
-                var moy = r.tot > 0 ? (r.r4 * 4 + r.r3 * 3 + r.r2 * 2 + r.r1 * 1) / r.tot : 0;
-                return 'R4 : ' + r.r4 + ' (' + self._pct(r.r4, r.tot) + ')' +
-                       ' · R1(FR) : ' + (r.r1 + r.frec) + ' (' + self._pct(r.r1 + r.frec, r.tot) + ')' +
-                       ' · Moy : ' + moy.toFixed(1);
-            }},
-            { axisKey: 'passe',     emoji: '🤲', label: 'Meilleur Passeur',       statsFn: function(s) {
-                var p = s.pass || {};
-                var moy = p.tot > 0 ? ((p.p4 || 0) * 4 + (p.p3 || 0) * 3 + (p.p2 || 0) * 2 + (p.p1 || 0) * 1) / p.tot : 0;
-                return 'P4 : ' + (p.p4 || 0) + ' (' + self._pct(p.p4 || 0, p.tot) + ')' +
-                       ' · P3 : ' + (p.p3 || 0) + ' (' + self._pct(p.p3 || 0, p.tot) + ')' +
-                       ' · FP : ' + (p.fp || 0) + ' · Moy : ' + moy.toFixed(1);
-            }},
-            { axisKey: 'attaque',   emoji: '⚔️', label: 'Meilleur Attaquant',     statsFn: function(s) {
-                var a = s.attack;
-                return 'A+ : ' + a.attplus + ' (' + self._pct(a.attplus, a.tot) + ')' +
-                       ' · A- : ' + a.attminus + ' (' + self._pct(a.attminus, a.tot) + ')' +
-                       ' · FA(BP) : ' + a.fatt + '(' + a.bp + ') (' + self._pct(a.fatt + a.bp, a.tot) + ')';
-            }},
-            { axisKey: 'relance',   emoji: '🔄', label: 'Meilleur Relanceur',     statsFn: function(s) {
-                var rl = s.relance;
-                return 'R+ : ' + rl.relplus + ' (' + self._pct(rl.relplus, rl.tot) + ')' +
-                       ' · R- : ' + rl.relminus + ' (' + self._pct(rl.relminus, rl.tot) + ')' +
-                       ' · FR : ' + rl.frel + ' (' + self._pct(rl.frel, rl.tot) + ')';
-            }},
-            { axisKey: 'defense',   emoji: '🛡️', label: 'Meilleur Défenseur',     eligibleRoles: ['Passeur', 'Centre'], statsFn: function(s) {
-                var d = s.defense;
-                var rl = s.relance;
-                return 'D+ : ' + d.defplus + ' · D- : ' + d.defminus + ' · FD : ' + d.fdef +
-                       ' · R+ : ' + rl.relplus + ' · R- : ' + rl.relminus + ' · FR : ' + rl.frel;
-            }},
-            { axisKey: 'bloc',      emoji: '🧱', label: 'Meilleur Bloqueur',
-              // Score custom : meme formule que computeAxisScores mais volume normalise par set joue
-              // Cela recompense la production par set (presence au filet) plutot que le total brut
-              // Un joueur qui bloque 6/set sur 11 sets bat un joueur qui bloque 3.6/set sur 15 sets
-              customScoreFn: function(stats) {
-                var blk = stats.block;
-                if (!blk || blk.tot <= 0) return 0;
-                var setsPlayed = stats._setsPlayed || 1;
-                var effectiveSuccess = (blk.blcplus + blk.blcminus * 0.5) / blk.tot;
-                var perSetTot = blk.tot / setsPlayed;
-                var volBonus = Math.min(perSetTot, 6) * 5;
-                return self.clamp(self.AXIS_FLOOR, 100, Math.round(20 + effectiveSuccess * 50 + volBonus));
-              },
-              statsFn: function(s) {
-                var b = s.block;
-                return 'B+ : ' + b.blcplus + ' (' + self._pct(b.blcplus, b.tot) + ')' +
-                       ' · B- : ' + b.blcminus + ' (' + self._pct(b.blcminus, b.tot) + ')' +
-                       ' · FB : ' + b.fblc + ' (' + self._pct(b.fblc, b.tot) + ')';
-            }},
-        ];
-
-        // --- Helper pour rendre une distinction avec top 3 expandable ---
-        var distIdx = 0;
-        function renderDistinctionRow(emoji, label, winner, statHighlight, statDetail, runners) {
-            self._distData.push({ emoji: emoji, label: label, name: winner.name, role: winner.role, highlight: statHighlight, detail: statDetail });
-            var id = 'dist-expand-' + (distIdx++);
-            var hasRunners = runners && runners.length > 0;
-            html += '<div class="distinction-row' + (hasRunners ? ' distinction-expandable' : '') + '"' +
-                     (hasRunners ? ' onclick="var el=document.getElementById(\'' + id + '\');el.style.display=el.style.display===\'none\'?\'block\':\'none\'"' : '') + '>';
-            html += '<div class="distinction-header">';
-            html += '<span class="distinction-emoji">' + emoji + '</span>';
-            html += '<span class="distinction-label">' + label + '</span>';
-            if (hasRunners) html += '<span class="distinction-expand-arrow">▾</span>';
-            html += '<span class="bilan-role-dot" style="background:' + (self.ROLE_COLORS[winner.role] || '#5f6368') + '"></span>';
-            html += '<span class="distinction-name">' + Utils.escapeHtml(winner.name) + '</span>';
-            html += '</div>';
-            html += '<div class="distinction-stats">';
-            html += '<span class="distinction-stat-highlight">' + statHighlight + '</span>';
-            html += '<span class="distinction-stat-detail">' + statDetail + '</span>';
-            html += '</div>';
-            // Runners-up (hidden by default)
-            if (hasRunners) {
-                html += '<div id="' + id + '" class="distinction-runners" style="display:none">';
-                runners.forEach(function(r, ri) {
-                    html += '<div class="distinction-runner">';
-                    html += '<div class="distinction-runner-header">';
-                    html += '<span class="distinction-runner-rank">' + (ri === 0 ? '🥈' : '🥉') + '</span>';
-                    html += '<span class="bilan-role-dot" style="background:' + (self.ROLE_COLORS[r.role] || '#5f6368') + '"></span>';
-                    html += '<span class="distinction-runner-name">' + Utils.escapeHtml(r.name) + '</span>';
-                    html += '</div>';
-                    html += '<div class="distinction-runner-stats">' + r.highlight + ' · ' + r.detail + '</div>';
-                    html += '</div>';
-                });
-                html += '</div>';
-            }
-            html += '</div>';
-        }
-
-        var AXIS_LABELS = { service: 'Service', reception: 'Réception', passe: 'Passe', attaque: 'Attaque', relance: 'Relance', defense: 'Défense', bloc: 'Bloc' };
-        distinctions.forEach(function(dist) {
-            var topN = findBestOnAxis(dist.axisKey, dist.eligibleRoles, dist.customScoreFn);
-            if (!topN) return;
-            var best = topN[0];
-            var d = playerData[best.name];
-            // V29.56 : afficher la note de l'axe (celle du radar ; score par set pour le bloc), pas l'IP global
-            var axisLabel = AXIS_LABELS[dist.axisKey];
-            var runners = topN.slice(1).map(function(r) {
-                var rd = playerData[r.name];
-                return { name: r.name, role: rd.role, highlight: axisLabel + ' ' + r.score, detail: dist.statsFn(rd.stats) };
-            });
-            renderDistinctionRow(dist.emoji, dist.label,
-                { name: best.name, role: d.role },
-                axisLabel + ' ' + best.score, dist.statsFn(d.stats), runners);
-        });
-
-        // --- Meilleur Libero : meilleur IP parmi les Centres ---
-        var liberoCandidates = players.filter(function(name) {
-            return playerData[name].role === 'Centre';
-        }).map(function(name) {
-            var d = playerData[name];
-            var r = d.stats.reception;
-            var def = d.stats.defense;
-            var rl = d.stats.relance;
-            var moy = r.tot > 0 ? (r.r4 * 4 + r.r3 * 3 + r.r2 * 2 + r.r1 * 1) / r.tot : 0;
-            return {
-                name: name, ip: d.ip,
-                detail: 'Rec Moy : ' + moy.toFixed(1) +
-                    ' · D+ : ' + def.defplus + ' · D- : ' + def.defminus +
-                    ' · R+ : ' + rl.relplus + ' · R- : ' + rl.relminus
-            };
-        }).sort(function(a, b) { return b.ip - a.ip; });
-        if (liberoCandidates.length > 0) {
-            var libWinner = liberoCandidates[0];
-            var lwd = playerData[libWinner.name];
-            var libRunners = liberoCandidates.slice(1, 3).map(function(c) {
-                return { name: c.name, role: 'Centre', highlight: 'IP ' + c.ip, detail: c.detail };
-            });
-            renderDistinctionRow('🏅', 'Meilleur Libéro',
-                { name: libWinner.name, role: 'Centre' },
-                'IP ' + libWinner.ip, libWinner.detail, libRunners);
-        }
-
-        // --- Joueur Polyvalent : temps de jeu le plus reparti entre plusieurs postes ---
-        var polyCandidates = [];
-        if (matches && matches.length > 0) {
-            var yearRoles = self.getPlayerRolesYear(matches, 'home');
-            players.forEach(function(name) {
-                var pr = yearRoles[name];
-                if (!pr || !pr.roles) return;
-                var roles = pr.roles;
-                var roleNames = Object.keys(roles);
-                if (roleNames.length < 2) return; // Au moins 2 postes
-                var totalSets = 0;
-                roleNames.forEach(function(r) { totalSets += roles[r]; });
-                if (totalSets < 5) return; // Min 5 sets
-                // Score de polyvalence : 1 - max_share (plus c'est haut, plus c'est reparti)
-                var maxShare = 0;
-                roleNames.forEach(function(r) {
-                    var share = roles[r] / totalSets;
-                    if (share > maxShare) maxShare = share;
-                });
-                var polyScore = Math.round((1 - maxShare) * 100);
-                // Detail : role1 X% · role2 Y%
-                var detail = roleNames.sort(function(a, b) { return roles[b] - roles[a]; })
-                    .map(function(r) { return r + ' ' + Math.round(roles[r] / totalSets * 100) + '%'; }).join(' · ');
-                polyCandidates.push({ name: name, polyScore: polyScore, detail: detail, totalSets: totalSets });
-            });
-        }
-        polyCandidates.sort(function(a, b) { return b.polyScore - a.polyScore || b.totalSets - a.totalSets; });
-        if (polyCandidates.length > 0) {
-            var polyWinner = polyCandidates[0];
-            var pwd = playerData[polyWinner.name] || {};
-            var polyRunners = polyCandidates.slice(1, 3).map(function(c) {
-                var rd = playerData[c.name] || {};
-                return { name: c.name, role: rd.role || '', highlight: c.polyScore + '% réparti', detail: c.detail };
-            });
-            renderDistinctionRow('🎭', 'Joueur Polyvalent',
-                { name: polyWinner.name, role: pwd.role || '' },
-                polyWinner.polyScore + '% réparti', polyWinner.detail, polyRunners);
-        }
-
-        // --- Revelation de la saison : meilleur IP parmi joueurs < 50% temps de jeu ---
-        if (matches && matches.length > 0) {
-            var totalSetsAll = completedSets ? completedSets.length : 0;
-            var seuilRev = Math.ceil(totalSetsAll * 0.5);
-            var yearRolesRev = self.getPlayerRolesYear(matches, 'home');
-            var revCandidates = [];
-            players.forEach(function(name) {
-                var d = playerData[name];
-                var pr = yearRolesRev[name];
-                if (!pr) return;
-                var totalSets = 0;
-                Object.keys(pr.roles).forEach(function(r) { totalSets += pr.roles[r]; });
-                if (totalSets >= seuilRev) return;
-                if (totalSets < 3) return;
-                revCandidates.push({ name: name, ip: d.ip, sets: totalSets, role: d.role });
-            });
-            revCandidates.sort(function(a, b) { return b.ip - a.ip; });
-            if (revCandidates.length > 0) {
-                var revWinner = revCandidates[0];
-                var rwd = playerData[revWinner.name];
-                var revRunners = revCandidates.slice(1, 3).map(function(c) {
-                    return { name: c.name, role: c.role, highlight: 'IP ' + c.ip, detail: c.sets + ' sets joués' };
-                });
-                renderDistinctionRow('🌟', 'Révélation',
-                    { name: revWinner.name, role: rwd.role },
-                    'IP ' + revWinner.ip, revWinner.sets + ' sets joués', revRunners);
-            }
-        }
-
-        // --- Distinctions basees sur les rallies (si completedSets fourni) ---
-        if (completedSets && completedSets.length > 0) {
-            var rallyDistinctions = self._computeRallyDistinctions(completedSets, players, playerData, matches);
-
-            // Plus longue serie au service
-            if (rallyDistinctions.streaks && rallyDistinctions.streaks.length > 0 && rallyDistinctions.streaks[0].count >= 3) {
-                var sk = rallyDistinctions.streaks[0];
-                var skRunners = rallyDistinctions.streaks.slice(1).filter(function(s) { return s.count >= 3; }).map(function(s) {
-                    var rd = playerData[s.name];
-                    return { name: s.name, role: rd ? rd.role : '', highlight: s.count + ' pts', detail: s.detail };
-                });
-                renderDistinctionRow('🔥', 'Plus longue série',
-                    { name: sk.name, role: (playerData[sk.name] || {}).role || '' },
-                    sk.count + ' pts', sk.detail, skRunners);
-            }
-
-            // Joueur Clutch
-            if (rallyDistinctions.clutchTop && rallyDistinctions.clutchTop.length > 0) {
-                var cl = rallyDistinctions.clutchTop[0];
-                var clRunners = rallyDistinctions.clutchTop.slice(1).map(function(c) {
-                    var rd = playerData[c.name];
-                    return { name: c.name, role: rd ? rd.role : '', highlight: c.pct + '%', detail: c.label };
-                });
-                renderDistinctionRow('💪', 'Joueur Clutch',
-                    { name: cl.name, role: (playerData[cl.name] || {}).role || '' },
-                    cl.pct + '%', cl.label, clRunners);
-            }
-
-            // Meilleur Side Out
-            if (rallyDistinctions.sideoutTop && rallyDistinctions.sideoutTop.length > 0) {
-                var so = rallyDistinctions.sideoutTop[0];
-                var soRunners = rallyDistinctions.sideoutTop.slice(1).map(function(s) {
-                    var rd = playerData[s.name];
-                    return { name: s.name, role: rd ? rd.role : '', highlight: s.pct + '% SO', detail: s.detail };
-                });
-                renderDistinctionRow('⚡', 'Meilleur Side Out',
-                    { name: so.name, role: (playerData[so.name] || {}).role || '' },
-                    so.pct + '% SO', so.detail, soRunners);
-            }
-
-            // Joueur Leader
-            if (rallyDistinctions.leaderTop && rallyDistinctions.leaderTop.length > 0) {
-                var ld = rallyDistinctions.leaderTop[0];
-                var ldRunners = rallyDistinctions.leaderTop.slice(1).map(function(l) {
-                    var rd = playerData[l.name];
-                    return { name: l.name, role: rd ? rd.role : '', highlight: l.ratio + '%', detail: l.label };
-                });
-                renderDistinctionRow('🧠', 'Joueur Leader',
-                    { name: ld.name, role: (playerData[ld.name] || {}).role || '' },
-                    ld.ratio + '%', 'Séries + et rupture séries −', ldRunners);
-            }
-        }
-
-        html += '</div>'; // bilan-distinctions
-        self._lastDistinctionsData = self._distData;
-        return html;
-    },
-
-    // Distinctions structurées de la saison (réutilise renderDistinctions pour
-    // garantir des chiffres identiques à la modale historique). Retourne un tableau
-    // [{ emoji, label, name, role, highlight, detail }] — utilisé par le Résumé de l'année.
-    computeYearDistinctions(matches) {
-        var allSets = [];
-        (matches || []).forEach(function(m) {
-            (m.sets || []).filter(function(s) { return s.completed; }).forEach(function(s) { allSets.push(s); });
-        });
-        if (allSets.length === 0) return [];
-        var homeTotals = StatsAggregator.aggregateStats(allSets, 'home');
-        if (Object.keys(homeTotals).length === 0) return [];
-        var mergedRoles = this.getPlayerRolesYear(matches, 'home');
-        var statCategories = ['service', 'reception', 'pass', 'attack', 'relance', 'defense', 'block'];
-        var players = Object.keys(homeTotals).filter(function(name) {
-            if (!mergedRoles[name]) return false;
-            var p = homeTotals[name];
-            return statCategories.some(function(cat) { return p[cat] && p[cat].tot > 0; });
-        });
-        this._lastDistinctionsData = [];
-        this.renderDistinctions(homeTotals, mergedRoles, players, allSets, matches, true);
-        return (this._lastDistinctionsData || []).slice();
-    },
-
-    // --- Helper : calcul des distinctions basees sur les rallies ---
-    _computeRallyDistinctions(completedSets, players, playerData, matches) {
-        var self = this;
-        var result = {};
-
-        // Construire un mapping set → { matchOpponent, setNumber } si matches fourni
-        var setInfo = {};
-        if (matches && matches.length > 0) {
-            completedSets.forEach(function(set, flatIdx) {
-                // Chercher le match et le numero de set
-                for (var mi = 0; mi < matches.length; mi++) {
-                    var m = matches[mi];
-                    var mSets = (m.sets || []).filter(function(s) { return s.completed; });
-                    for (var si = 0; si < mSets.length; si++) {
-                        if (mSets[si] === set) {
-                            setInfo[flatIdx] = { opponent: m.opponent || 'Adversaire', setNum: si + 1 };
-                            break;
-                        }
-                    }
-                    if (setInfo[flatIdx]) break;
-                }
-            });
-        }
-
-        // --- 1. Plus longue serie au service (top 3 par joueur) ---
-        var playerStreaks = {};
-        var isYearView = matches && matches.length > 1;
-        completedSets.forEach(function(set, setIdx) {
-            var points = set.points || [];
-            var currentServer = null;
-            var currentStreak = 0;
-            for (var i = 0; i < points.length; i++) {
-                var pt = points[i];
-                var prevPt = i > 0 ? points[i - 1] : null;
-                var prevHome = prevPt ? prevPt.homeScore : (set.initialHomeScore || 0);
-                var scorer = pt.homeScore > prevHome ? 'home' : 'away';
-                if (scorer === pt.servingTeam && pt.server) {
-                    if (pt.server === currentServer) currentStreak++;
-                    else { currentServer = pt.server; currentStreak = 1; }
-                    if (players.indexOf(pt.server) !== -1) {
-                        var prev = playerStreaks[pt.server];
-                        if (!prev || currentStreak > prev.count) {
-                            var info = setInfo[setIdx];
-                            var detail;
-                            if (isYearView && info) {
-                                detail = 'au service (S' + info.setNum + ' — vs ' + info.opponent + ')';
-                            } else {
-                                detail = 'au service (S' + (setIdx + 1) + ')';
-                            }
-                            playerStreaks[pt.server] = { name: pt.server, count: currentStreak, detail: detail };
-                        }
-                    }
-                } else { currentServer = null; currentStreak = 0; }
-            }
-        });
-        var streakList = Object.keys(playerStreaks).map(function(k) { return playerStreaks[k]; });
-        streakList.sort(function(a, b) { return b.count - a.count; });
-        result.streaks = streakList.slice(0, 3);
-
-        // --- 2. Joueur Clutch : % de conversion sous pression ---
-        // Pression = mene ou devant de 3 max. ×2 en debut (0-5) ou fin de set (20+, ecart ≤ 2)
-        var clutchScored = {};
-        var clutchOpps = {};
-        completedSets.forEach(function(set) {
-            var points = set.points || [];
-            for (var i = 0; i < points.length; i++) {
-                var pt = points[i];
-                var prevPt = i > 0 ? points[i - 1] : null;
-                var prevHome = prevPt ? prevPt.homeScore : (set.initialHomeScore || 0);
-                var prevAway = prevPt ? prevPt.awayScore : (set.initialAwayScore || 0);
-                var diff = prevHome - prevAway;
-                if (diff > 3) continue; // pas sous pression
-                var scorer = pt.homeScore > prevHome ? 'home' : 'away';
-                var absDiff = Math.abs(diff);
-                var isEndGame = prevHome >= 20 && prevAway >= 20 && absDiff <= 2;
-                var isEarlyGame = prevHome <= 5 && prevAway <= 5 && absDiff <= 2;
-                var weight = (isEndGame || isEarlyGame) ? 2 : 1;
-
-                // Attribuer au dernier attaquant home (gagnant ou non)
-                var attacker = self._findLastAttacker(pt.rally, 'home');
-                if (!attacker || players.indexOf(attacker) === -1) continue;
-                clutchOpps[attacker] = (clutchOpps[attacker] || 0) + weight;
-                if (scorer === 'home') {
-                    clutchScored[attacker] = (clutchScored[attacker] || 0) + weight;
-                }
-            }
-        });
-        var clutchList = [];
-        Object.keys(clutchOpps).forEach(function(name) {
-            var opps = clutchOpps[name];
-            var scored = clutchScored[name] || 0;
-            if (opps < 5) return; // minimum 5 opportunites
-            var pct = Math.round(scored / opps * 100);
-            clutchList.push({ name: name, scored: scored, opps: opps, pct: pct,
-                label: scored + '/' + opps + ' pts marqués sous pression' });
-        });
-        clutchList.sort(function(a, b) { return b.pct - a.pct || b.scored - a.scored; });
-        result.clutchTop = clutchList.slice(0, 3);
-
-        // --- 3. Meilleur Side Out individuel ---
-        var soScored = {};
-        var soOpportunities = {};
-        completedSets.forEach(function(set) {
-            var points = set.points || [];
-            for (var i = 0; i < points.length; i++) {
-                var pt = points[i];
-                var prevPt = i > 0 ? points[i - 1] : null;
-                var prevHome = prevPt ? prevPt.homeScore : (set.initialHomeScore || 0);
-                var scorer = pt.homeScore > prevHome ? 'home' : 'away';
-                if (pt.servingTeam !== 'away') continue;
-                var attacker = self._findLastAttacker(pt.rally, 'home');
-                if (!attacker || players.indexOf(attacker) === -1) continue;
-                soOpportunities[attacker] = (soOpportunities[attacker] || 0) + 1;
-                if (scorer === 'home') {
-                    soScored[attacker] = (soScored[attacker] || 0) + 1;
-                }
-            }
-        });
-        var teamSOStats = SideOutAnalysis.aggregateSideOutStats(completedSets);
-        var teamSOPct = teamSOStats.home.soPercent || 0;
-        var soList = [];
-        Object.keys(soOpportunities).forEach(function(name) {
-            var pd = playerData[name];
-            if (pd && pd.role === 'Passeur') return;
-            var total = soOpportunities[name];
-            var scored = soScored[name] || 0;
-            if (total < 5) return;
-            var pct = Math.round(scored / total * 100);
-            var diff = pct - teamSOPct;
-            var diffStr = diff >= 0 ? '+' + diff + '%' : diff + '%';
-            soList.push({ name: name, scored: scored, total: total, pct: pct, detail: scored + '/' + total + ' attaques converties (' + diffStr + ' vs équipe)' });
-        });
-        soList.sort(function(a, b) { return b.pct - a.pct || b.scored - a.scored; });
-        result.sideoutTop = soList.slice(0, 3);
-
-        // --- 4. Joueur Leader : Bilan momentum net ---
-        // Pour chaque joueur sur le terrain :
-        //   + longueur de chaque serie home de 2+ pts (ponderee par IP adverse)
-        //   - longueur de chaque serie adverse de 2+ pts (ponderee par IP adverse)
-        // Bonus = IP titulaires adverse / moyenne IP adverses (>1 = adversaire fort, <1 = faible)
-        var leaderPlus = {};
-        var leaderMinus = {};
-        var leaderRuns = {};
-        var leaderSets = {};
-
-        // Calculer IP titulaires de chaque adversaire
-        var matchesToScan = matches || [];
-        var oppIPs = {};
-        matchesToScan.forEach(function(match) {
-            var mSets = (match.sets || []).filter(function(s) { return s.completed; });
-            if (mSets.length === 0) return;
-            // Calculer IP titulaires adverse simplifie
-            var awayTotals = StatsAggregator.aggregateStats(mSets, 'away');
-            var awayRoles = BilanView.getPlayerRoles(match, 'away');
-            var POSITIONS = ['Passeur', 'R4', 'Centre', 'Pointu'];
-            var bestByPos = {};
-            Object.keys(awayTotals).forEach(function(name) {
-                if (!awayRoles[name]) return;
-                var displayRole = awayRoles[name].primaryRole;
-                var ipRole = displayRole;
-                if (displayRole === 'Centre') ipRole = BilanView.getCentreIpRole(awayTotals[name]);
-                var axes = BilanView.computeAxisScores(awayTotals[name], ipRole);
-                var ip = BilanView.computeIP(axes, ipRole);
-                if (!bestByPos[displayRole] || ip > bestByPos[displayRole]) bestByPos[displayRole] = ip;
-            });
-            var posValues = POSITIONS.map(function(pos) { return bestByPos[pos] || null; }).filter(function(v) { return v !== null; });
-            oppIPs[match.id] = posValues.length > 0
-                ? Math.round(posValues.reduce(function(s, v) { return s + v; }, 0) / posValues.length)
-                : 50; // default si pas assez de donnees
-        });
-        // Moyenne IP adverses pour normaliser
-        var oppIPValues = Object.values(oppIPs);
-        var avgOppIP = oppIPValues.length > 0
-            ? oppIPValues.reduce(function(s, v) { return s + v; }, 0) / oppIPValues.length
-            : 50;
-
-        matchesToScan.forEach(function(match) {
-            var mSets = (match.sets || []).filter(function(s) { return s.completed; });
-            if (mSets.length === 0) return;
-            // Bonus = IP adverse / moyenne IP adverses (>1 = gros match)
-            var oppIP = oppIPs[match.id] || 50;
-            var matchBonus = avgOppIP > 0 ? oppIP / avgOppIP : 1;
-
-            mSets.forEach(function(set) {
-                if (completedSets.indexOf(set) === -1) return;
-
-                var lineup = set.homeLineup || {};
-                var onCourt = {};
-                Object.keys(lineup).forEach(function(pos) {
-                    var name = lineup[pos];
-                    if (name && players.indexOf(name) !== -1) onCourt[name] = true;
-                });
-                var initLineup = set.initialHomeLineup || {};
-                Object.keys(initLineup).forEach(function(pos) {
-                    var name = initLineup[pos];
-                    if (name && players.indexOf(name) !== -1) onCourt[name] = true;
-                });
-                var courtPlayers = Object.keys(onCourt);
-                courtPlayers.forEach(function(name) {
-                    leaderSets[name] = (leaderSets[name] || 0) + 1;
-                });
-
-                var points = set.points || [];
-                var homeStreak = 0;
-                var awayStreak = 0;
-                for (var i = 0; i < points.length; i++) {
-                    var pt = points[i];
-                    var prevPt = i > 0 ? points[i - 1] : null;
-                    var prevHome = prevPt ? prevPt.homeScore : (set.initialHomeScore || 0);
-                    var scorer = pt.homeScore > prevHome ? 'home' : 'away';
-                    if (scorer === 'home') {
-                        if (awayStreak >= 2) {
-                            var val = awayStreak * matchBonus;
-                            courtPlayers.forEach(function(name) {
-                                leaderMinus[name] = (leaderMinus[name] || 0) + val;
-                                leaderRuns[name] = (leaderRuns[name] || 0) + 1;
-                            });
-                        }
-                        awayStreak = 0;
-                        homeStreak++;
-                    } else {
-                        if (homeStreak >= 2) {
-                            var val = homeStreak * matchBonus;
-                            courtPlayers.forEach(function(name) {
-                                leaderPlus[name] = (leaderPlus[name] || 0) + val;
-                                leaderRuns[name] = (leaderRuns[name] || 0) + 1;
-                            });
-                        }
-                        homeStreak = 0;
-                        awayStreak++;
-                    }
-                }
-                if (homeStreak >= 2) {
-                    var val = homeStreak * matchBonus;
-                    courtPlayers.forEach(function(name) {
-                        leaderPlus[name] = (leaderPlus[name] || 0) + val;
-                        leaderRuns[name] = (leaderRuns[name] || 0) + 1;
-                    });
-                }
-                if (awayStreak >= 2) {
-                    var val = awayStreak * matchBonus;
-                    courtPlayers.forEach(function(name) {
-                        leaderMinus[name] = (leaderMinus[name] || 0) + val;
-                        leaderRuns[name] = (leaderRuns[name] || 0) + 1;
-                    });
-                }
-            });
-        });
-        var leaderList = [];
-        Object.keys(leaderRuns).forEach(function(name) {
-            var plus = Math.round(leaderPlus[name] || 0);
-            var minus = Math.round(leaderMinus[name] || 0);
-            var total = plus + minus;
-            var runs = leaderRuns[name];
-            if (runs < 3 || total === 0) return;
-            var ratio = Math.round(plus / total * 100);
-            leaderList.push({ name: name, ratio: ratio, plus: plus, minus: minus, runs: runs,
-                label: '+' + plus + ' / −' + minus + ' pts en séries' });
-        });
-        // Ajouter sets joues par joueur
-        leaderList.forEach(function(p) { p.sets = leaderSets[p.name] || 0; });
-
-        // Tri Option B : ratio × sets (combine qualite + volume)
-        leaderList.sort(function(a, b) {
-            var sA = a.ratio * a.sets; var sB = b.ratio * b.sets;
-            return sB - sA || b.ratio - a.ratio;
-        });
-        // Enrichir le label avec le score et ratio
-        leaderList.forEach(function(p) {
-            p.score = p.ratio * p.sets;
-            p.label = p.ratio + '% momentum · ' + p.sets + ' sets';
-        });
-        result.leaderTop = leaderList.slice(0, 3);
-
-        return result;
-    },
-
-    // --- Helper : trouver le joueur decisif d'un rally pour une equipe ---
-    _findDecisivePlayer(rally, team) {
-        if (!rally || rally.length === 0) return null;
-        // Parcourir le rally en reverse pour trouver l'action decisive
-        for (var i = rally.length - 1; i >= 0; i--) {
-            var a = rally[i];
-            if (a.team !== team) continue;
-            // Attack point
-            if (a.type === 'attack' && (a.result === 'point' || a.result === 'bloc_out')) return a.player;
-            // Ace
-            if (a.type === 'service' && a.result === 'ace') return a.player;
-            // Block kill
-            if (a.type === 'block' && (a.result === 'kill' || a.result === 'point')) return a.player;
-            // Retour direct gagnant
-            if (a.isDirectReturnWinner) return a.player;
-        }
-        // Faute adverse — pas de joueur decisif cote home
-        return null;
-    },
-
-    // --- Helper : trouver le dernier attaquant d'un rally pour une equipe (gagnant ou non) ---
-    _findLastAttacker(rally, team) {
-        if (!rally || rally.length === 0) return null;
-        for (var i = rally.length - 1; i >= 0; i--) {
-            var a = rally[i];
-            if (a.team !== team) continue;
-            if (a.type === 'attack' && a.player) return a.player;
-        }
-        return null;
-    },
-
-    // --- Helper : trouver le meilleur joueur ---
-    _findBest(players, computeFn) {
-        var best = null;
-        var bestName = null;
-        players.forEach(function(name) {
-            var result = computeFn(name);
-            if (result && (!best || result.score > best.score)) {
-                best = result;
-                bestName = name;
-            }
-        });
-        return bestName ? { name: bestName, data: best } : null;
-    },
-
-    // --- Helper : stats MVP selon le poste ---
-    _mvpStats(stats, role) {
-        var self = this;
-        if (role === 'Passeur') {
-            var p = stats.pass || {};
-            var d = stats.defense;
-            var s = stats.service;
-            var parts = [];
-            if (p.tot > 0) parts.push('P4 : ' + (p.p4 || 0) + ' (' + self._pct(p.p4 || 0, p.tot) + ')');
-            if (d.tot > 0) parts.push('D+ : ' + d.defplus);
-            if (s.tot > 0) parts.push('Ace : ' + s.ace);
-            return parts.join(' · ');
-        }
-        if (role === 'Centre') {
-            var r = stats.reception;
-            var d = stats.defense;
-            var s = stats.service;
-            var parts = [];
-            if (s.tot > 0) parts.push('Ace : ' + s.ace);
-            if (r.tot > 0) {
-                var moy = (r.r4 * 4 + r.r3 * 3 + r.r2 * 2 + r.r1 * 1) / r.tot;
-                parts.push('Rec Moy : ' + moy.toFixed(1));
-            }
-            if (d.tot > 0) parts.push('D+ : ' + d.defplus);
-            return parts.join(' · ');
-        }
-        // Ailiers (R4, Pointu)
-        var a = stats.attack;
-        var b = stats.block;
-        var r = stats.reception;
-        var parts = [];
-        if (a.tot > 0) parts.push('A+ : ' + a.attplus + ' (' + self._pct(a.attplus, a.tot) + ')');
-        if (b.tot > 0) parts.push('B+ : ' + b.blcplus);
-        if (r.tot > 0) {
-            var moy = (r.r4 * 4 + r.r3 * 3 + r.r2 * 2 + r.r1 * 1) / r.tot;
-            parts.push('Rec : ' + moy.toFixed(1));
-        }
-        return parts.join(' · ');
     },
 
     // --- Determiner le role primaire de chaque joueur depuis les lineups ---
@@ -5956,13 +4940,6 @@ const BilanView = {
 
     // --- Helpers pour Stats Annee ---
 
-    _median(arr) {
-        if (!arr || arr.length === 0) return 0;
-        var sorted = arr.slice().sort(function(a, b) { return a - b; });
-        var mid = Math.floor(sorted.length / 2);
-        return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-    },
-
     _mergePlayerStats(target, source) {
         target._setsPlayed = (target._setsPlayed || 0) + (source._setsPlayed || 0); // V29.49
         if (source._ipNoBloc) target._ipNoBloc = true; // V29.74
@@ -6178,15 +5155,21 @@ const BilanView = {
     // --- IP agregat pour un joueur (team home ou away) ---
     // Agrege les stats sur tous les matchs, calcule un seul IP
     // Pondere naturellement par le volume de jeu (matchs longs pesent plus)
+    // Totaux des joueurs d'un match, calculés une fois (lecture seule).
+    // Recalculés si les réglages d'IP de l'Équipe Manager changent.
+    _totalsCache: new WeakMap(),
+    _matchTotals(match, team) {
+        var c = this._totalsCache.get(match);
+        if (!c || c.flags !== IpPlayerFlags.noBloc) this._totalsCache.set(match, c = { flags: IpPlayerFlags.noBloc });
+        return c[team] || (c[team] = StatsAggregator.aggregateStats((match.sets || []).filter(function(s) { return s.completed; }), team));
+    },
+
     computeIPForPlayer(matches, name, team, role) {
         var self = this;
         var merged = StatsAggregator.initPlayerStats();
         var hasAnyMatch = false;
         matches.forEach(function(match) {
-            var completedSets = (match.sets || []).filter(function(s) { return s.completed; });
-            if (completedSets.length === 0) return;
-            var playerTotals = StatsAggregator.aggregateStats(completedSets, team);
-            var stats = playerTotals[name];
+            var stats = self._matchTotals(match, team)[name];
             if (!stats) return;
             var hasStats = ['service', 'reception', 'pass', 'attack', 'relance', 'defense', 'block'].some(function(cat) {
                 return stats[cat] && stats[cat].tot > 0;
@@ -6256,7 +5239,9 @@ const BilanView = {
         var pas = s.pass || {};
         var pasRated = (pas.p4 || 0) + (pas.p3 || 0) + (pas.p2 || 0) + (pas.p1 || 0) + (pas.fp || 0);
         if (pasRated > 0) {
-            var passeRaw = (pas.p4 * 100 + pas.p3 * 60 + pas.p2 * 30 + pas.p1 * 10) / pasRated;
+            // V30.01 : bareme P4 110 / P3 70 / P2 20 / P1 -20 / FP 0 (Arnaud, 2026-12-10). Recompense davantage la
+            // passe parfaite et punit vraiment la passe ratee (P1) ; la note reste plafonnee a 100 (clamp ci-dessous).
+            var passeRaw = (pas.p4 * 110 + pas.p3 * 70 + pas.p2 * 20 - pas.p1 * 20) / pasRated;
             if (role && role !== 'Passeur') {
                 passeRaw = Math.min(passeRaw, 80); // Non-passeur plafonne a 80
             }
@@ -6327,7 +5312,7 @@ const BilanView = {
         if (s._ipNoBloc) scores._ipNoBloc = true;
 
         // Stocker les volumes bruts par axe (V20.25)
-        // Utilises par computeIP pour le seuil minimum d'echantillon
+        // Utilises par computeIPDetail (poids de l'axe) et par Distinctions (minimum d'actions)
         scores._tots = {
             service: srv.tot,
             reception: rec.tot,
@@ -6342,21 +5327,6 @@ const BilanView = {
         return scores;
     },
 
-    // Seuils minimums d'actions par axe (V20.25). V29.45 : ne servent plus a l'IP,
-    // seulement aux Distinctions (meilleur joueur sur un axe).
-    // V29.71 : volume minimum (passes notees) pour la distinction Meilleur Passeur (match et saison)
-    DISTINCTION_MIN_PASSES: 10,
-
-    IP_MIN_ACTIONS: {
-        service: 5,
-        reception: 2,
-        passe: 3,
-        attaque: 3,
-        bloc: 1,
-        relance: 5,
-        defense: 2
-    },
-
     // V29.45 — Volume par axe : un axe pese poids_poste × n / (n + K).
     // K = nombre d'actions pour que l'axe compte a moitie (4 services ≈ 9 %, 140 receptions ≈ 96 %).
     // Remplace les seuils minimums, le seuil des 4 % et la penalite « axe non joue ».
@@ -6366,12 +5336,6 @@ const BilanView = {
     // selon le nombre total d'actions (20 actions = moitie joueur, moitie moyenne). Pas de lissage
     // sur un match : les stats d'un match restent brutes.
     IP_SEASON_C0: 20,
-
-    _ipFamily(role) {
-        if (role === 'Passeur') return 'Passeur';
-        if (role === 'Centre' || role === 'CentreDef') return 'Centre';
-        return 'Ailier';
-    },
 
     // IP brut + volume total d'actions (axes ponderes du poste)
     computeIPDetail(axisScores, role) {
@@ -6407,49 +5371,6 @@ const BilanView = {
         return Math.round(this.computeIPDetail(axisScores, role).raw);
     },
 
-    // Moyennes par axe et par famille de poste sur tout le championnat (Jen + adversaires).
-    // V29.47 : chaque joueur compte une fois (poids n / (n + K), au plus 1) au lieu de chaque action :
-    // sinon les joueurs de Jen, enregistres sur tous les matchs, faisaient a eux seuls la moyenne.
-    // Calculees a partir des donnees du Classement, mises en cache par liste de matchs.
-    getIPPriors(matches) {
-        if (!matches || matches.length === 0 || typeof RankingView === 'undefined') return null;
-        var key = matches.map(function(m) { return m.id; }).join('|');
-        var src = (typeof HistoriqueData !== 'undefined') ? HistoriqueData._cache : null;
-        if (!this._ipPriorsCache || this._ipPriorsCache.src !== src) this._ipPriorsCache = { src: src, byKey: {} };
-        if (this._ipPriorsCache.byKey[key]) return this._ipPriorsCache.byKey[key];
-        var self = this;
-        var acc = {};
-        this._ipPriorsBusy = true;
-        try {
-            var data = RankingView._computeRankingData(matches);
-            data.allPlayerCards.forEach(function(c) {
-                var fam = self._ipFamily(c.role);
-                var t = (c.scores && c.scores._tots) || {};
-                acc[fam] = acc[fam] || {};
-                Object.keys(self.IP_VOLUME_K).forEach(function(a) {
-                    var n = t[a] || 0, sc = c.scores[a] || 0;
-                    if (n <= 0 || sc <= 0) return;
-                    var rw = n / (n + self.IP_VOLUME_K[a]);
-                    acc[fam][a] = acc[fam][a] || { sw: 0, n: 0 };
-                    acc[fam][a].sw += sc * rw;
-                    acc[fam][a].n += rw;
-                });
-            });
-        } finally {
-            this._ipPriorsBusy = false;
-        }
-        var priors = {};
-        Object.keys(acc).forEach(function(fam) {
-            priors[fam] = {};
-            Object.keys(self.IP_VOLUME_K).forEach(function(a) {
-                var x = acc[fam][a];
-                priors[fam][a] = x ? Math.round(x.sw / x.n) : 50;
-            });
-        });
-        this._ipPriorsCache.byKey[key] = priors;
-        return priors;
-    },
-
     // --- Rendu SVG d'un spider chart pour un joueur ---
     // overlayData: { scores, role } — polygone adverse en overlay (toggle comparer)
     renderSpiderChart(playerName, role, axisScores, ip, roleColor, chartAxes, isAway, overlayData, multiRoleColors) {
@@ -6466,7 +5387,7 @@ const BilanView = {
         });
 
         // Meme couleur home/away (couleurs originales ROLE_COLORS)
-        var chartColor = roleColor;
+        var chartColor = Theme.color(roleColor);
 
         var html = '<div class="bilan-player-card">';
 
@@ -6486,10 +5407,10 @@ const BilanView = {
         var ringC = 2 * Math.PI * 16;
         var ipPct = Math.max(0, Math.min(100, ip || 0));
         html += '<span class="bilan-ip-ring" title="Indice de performance">';
-        html += '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#eceef1" stroke-width="3.5"/>';
-        html += '<circle cx="20" cy="20" r="16" fill="none" stroke="' + roleColor + '" stroke-width="3.5" stroke-linecap="round" ' +
+        html += '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--bd-eceef1)" stroke-width="3.5"/>';
+        html += '<circle cx="20" cy="20" r="16" fill="none" stroke="' + chartColor + '" stroke-width="3.5" stroke-linecap="round" ' +
             'stroke-dasharray="' + (ringC * ipPct / 100).toFixed(1) + ' ' + ringC.toFixed(1) + '" transform="rotate(-90 20 20)"/></svg>';
-        html += '<b class="bilan-ip" style="color:' + roleColor + '">' + ip + '</b></span>';
+        html += '<b class="bilan-ip" style="color:' + chartColor + '">' + ip + '</b></span>';
         html += '</div>';
 
         // SVG spider chart
@@ -6503,11 +5424,11 @@ const BilanView = {
                 var pt = self.polarToCartesian(cx, cy, maxR * scale, axis.angle);
                 return pt.x.toFixed(1) + ',' + pt.y.toFixed(1);
             }).join(' ');
-            gridSvg += '<polygon points="' + points + '" fill="none" stroke="#c4c8cd" stroke-opacity="0.75" stroke-width="' + (scale === 1 ? 1.1 : 0.8) + '"/>';
+            gridSvg += '<polygon points="' + points + '" fill="none" stroke="var(--chart-grid)" stroke-opacity="0.75" stroke-width="' + (scale === 1 ? 1.1 : 0.8) + '"/>';
         });
         axes.forEach(function(axis) {
             var pt = self.polarToCartesian(cx, cy, maxR, axis.angle);
-            gridSvg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + pt.x.toFixed(1) + '" y2="' + pt.y.toFixed(1) + '" stroke="#c4c8cd" stroke-opacity="0.6" stroke-width="0.7"/>';
+            gridSvg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + pt.x.toFixed(1) + '" y2="' + pt.y.toFixed(1) + '" stroke="var(--chart-grid)" stroke-opacity="0.6" stroke-width="0.7"/>';
         });
 
         // Dégradé radial couleur du poste (id unique par carte)
@@ -6573,7 +5494,7 @@ const BilanView = {
 
         // Points (cercles fins) uniquement sur les axes avec valeur
         dotPoints.forEach(function(pt) {
-            html += '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="1.9" fill="#fff" stroke="' + chartColor + '" stroke-width="1"/>';
+            html += '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="1.9" fill="var(--card)" stroke="' + chartColor + '" stroke-width="1"/>';
         });
 
         // --- Overlay adversaire (visible seulement quand toggle "comparer" actif) ---
@@ -6642,7 +5563,7 @@ const BilanView = {
 
             html += '<text x="' + pt.x.toFixed(1) + '" y="' + (pt.y + dy).toFixed(1) + '" ';
             html += 'text-anchor="' + anchor + '" font-size="8" font-weight="500" ';
-            html += 'font-family="Google Sans, Roboto, sans-serif" fill="' + ((axisScores[axis.key] || 0) > 0 ? '#5f6368' : '#bdc1c6') + '">';
+            html += 'font-family="Google Sans, Roboto, sans-serif" fill="' + ((axisScores[axis.key] || 0) > 0 ? 'var(--text-secondary)' : 'var(--text-faint)') + '">';
             html += axis.label + '</text>';
         });
 
@@ -6858,13 +5779,45 @@ const BilanView = {
 // ==================== IMPACT +/- VIEW ====================
 const ImpactView = {
 
-    _avgMode: 'tot', // 'tot' ou 'moy'
+    _avgMode: 'moy', // 'tot' ou 'moy' (par set, affiché à l'ouverture)
     _showToggle: false, // visible si multi-sets
     _caches: {}, // cache re-render par contexte : { match: {...}, year: {...} }
     _seasonIP: null, // cache IP saison par joueur
     _oppIP: {}, // cache IP saison des joueurs adverses, par equipe adverse (nom canonique)
     _sortCol: null, // null = tri par defaut (role + pm), sinon colKey
     _sortAsc: false, // desc par defaut pour valeurs numeriques
+
+    CAPITAINE: 'Jennifer', // pastille « C » à côté du nom
+
+    // Les deux tableaux : clé de la colonne, titre, largeur en %, champ de PlusMinusCalculator.
+    // La règle de calcul de chaque colonne est dans PlusMinusCalculator._computeDerived.
+    TABLES: [
+        { title: 'Impact Global', cols: [
+            ['pts', 'Pts Joués', 15, 'ptsPlayed'],
+            ['pm', '+/−', 15, 'plusMinus'],
+            ['dir', 'Direct', 14, 'direct'],
+            ['indirect', 'Indirect', 16, 'indirect'],
+            ['rosterIP', 'Roster', 15, 'rosterIP']
+        ] },
+        { title: 'Impact Technique', cols: [
+            ['serv', 'Serv', 12.5, 'techServ'],
+            ['rec', 'Rec', 12.5, 'techRec'],
+            ['passe', 'Passe', 12.5, 'techPasse'],
+            ['att', 'Att', 12.5, 'techAtt'],
+            ['def', 'Def', 12.5, 'techDef'],
+            ['blc', 'Blc', 12.5, 'techBlc']
+        ] }
+    ],
+
+    // Fenêtre « ? » : barème des six colonnes techniques, tel que calculé dans PlusMinusCalculator._computeDerived
+    BAREME: [
+        ['Service', [['+3', 'ace'], ['−1', 'faute'], ['+1', 'service gênant (R1, R2)']]],
+        ['Réception', [['+2', 'parfaite (R4)'], ['+1', 'positive (R3)'], ['−1', 'négative (R1)'], ['−2', 'ace encaissé']]],
+        ['Passe', [['+½', 'parfaite (P4)'], ['+¼', 'bonne (P3)'], ['−½', 'mauvaise (P1)'], ['−1', 'faute']]],
+        ['Attaque', [['+1', 'gagnante'], ['−1', 'ratée ou contrée']]],
+        ['Défense', [['+2', 'réussie (D+)'], ['+1', 'moyenne (D)'], ['+½', 'relance défendue'], ['−1', 'faute de relance']]],
+        ['Bloc', [['+3', 'gagnant'], ['+1', 'ballon touché']]]
+    ],
 
     // IP saison des joueurs d'une equipe adverse : stats cumulees sur les matchs
     // de la saison filtree contre cette equipe (meme calcul que l'IP saison Jen)
@@ -6911,13 +5864,11 @@ const ImpactView = {
     // Impact de l'equipe adverse sur un match (une ligne par joueur adverse)
     _buildAwayMatch(match, completedSets) {
         var data = PlusMinusCalculator.compute(completedSets, 'away');
-        var players = Object.keys(data);
-        if (players.length === 0) return null;
-        var rosterIP = this._computeRosterIP(match, 'away', players, this._ensureOpponentIP(match.opponent));
-        players.forEach(function(name) { data[name].rosterIP = rosterIP[name] || 0; });
+        if (Object.keys(data).length === 0) return null;
         return {
             data: data,
             playerRoles: this._awayRoles(match),
+            levels: this._setLevels(data, [match], 'away'),
             label: match.opponent || 'Adversaire'
         };
     },
@@ -6951,8 +5902,7 @@ const ImpactView = {
             completedSets.forEach(function(s) { if (s.points) rallies += s.points.length; });
             if (rallies === 0) return;
             var matchRoles = self._awayRoles(match);
-            var allPlayers = Object.keys(calc.compute(completedSets, 'away'));
-            var rosterIP = self._computeRosterIP(match, 'away', allPlayers, self._ensureOpponentIP(match.opponent));
+            var levels = self._courtLevels([match], 'away').players;
             // Set par set : chaque point est rattache au poste que le joueur occupait
             // a ce moment-la (un joueur peut changer de poste d'un set a l'autre ou en cours de set)
             completedSets.forEach(function(set) {
@@ -7007,7 +5957,7 @@ const ImpactView = {
                     Object.keys(split).forEach(function(role) {
                         var f = split[role] / total;
                         if (roleFill[role] !== undefined) roleFill[role] += src.ptsPlayed * f;
-                        add(self.AWAY_ROLE_ROWS[role] || 'Sans poste', src, f, rosterIP[name] || 0);
+                        add(self.AWAY_ROLE_ROWS[role] || 'Sans poste', src, f, (levels[name] || {}).own || 0);
                     });
                 });
                 // Remplacant non saisi dans les substitutions (vu seulement dans les rallies) :
@@ -7025,7 +5975,7 @@ const ImpactView = {
                     }
                     if (!role) role = matchRoles[name] && matchRoles[name].primaryRole;
                     if (role && roleFill[role] !== undefined) roleFill[role] += src.ptsPlayed;
-                    add(self.AWAY_ROLE_ROWS[role] || 'Sans poste', src, 1, rosterIP[name] || 0);
+                    add(self.AWAY_ROLE_ROWS[role] || 'Sans poste', src, 1, (levels[name] || {}).own || 0);
                 });
             });
         });
@@ -7034,7 +5984,7 @@ const ImpactView = {
         var playerRoles = {};
         // Changement de poste en cours de set : stats reparties au prorata des points,
         // on arrondit les compteurs (les sets proratises restent decimaux)
-        var KEEP_DECIMAL = { proratedSets: 1, filmedProratedSets: 1, setsPlayed: 1, recSumAdv: 1 };
+        var KEEP_DECIMAL = { proratedSets: 1, filmedProratedSets: 1, setsPlayed: 1 };
         rowNames.forEach(function(rowName) {
             calc.RAW_FIELDS.forEach(function(k) {
                 if (!KEEP_DECIMAL[k]) byRole[rowName][k] = Math.round(byRole[rowName][k]);
@@ -7047,10 +5997,15 @@ const ImpactView = {
             if (role) counts[role] = 1;
             playerRoles[rowName] = { primaryRole: role || null, roles: counts };
         });
-        return { data: byRole, playerRoles: playerRoles, label: 'Adversaires (cumul de la saison)' };
+        return {
+            data: byRole,
+            playerRoles: playerRoles,
+            levels: this._courtLevels(matches, 'away'),
+            label: 'Adversaires (cumul de la saison)'
+        };
     },
 
-    // Calcule et cache les IP saison pour chaque joueur (mediane par match)
+    // IP de la saison de chaque joueur (celui du radar), gardé en cache
     _ensureSeasonIP(team) {
         if (this._seasonIP) return;
         var matches = SeasonSelector.getFilteredMatches();
@@ -7064,76 +6019,55 @@ const ImpactView = {
         this._seasonIP = seasonIP;
     },
 
-    // Roster = IP saison moyen des 3 coequipiers qui jouent avec le joueur
-    // But : savoir si le joueur joue avec une equipe forte autour de lui ou non
-    // Un joueur avec un bon +/- mais un roster faible a plus de merite
-    // Un joueur avec un mauvais +/- mais un roster fort sous-performe
-    // Parcourt point par point pour tenir compte des substitutions
-    _computeRosterIP(match, team, players, ipMap) {
-        var seasonIP = ipMap || this._seasonIP || {};
-        var completedSets = (match.sets || []).filter(function(s) { return s.completed; });
-        var ipSum = {};
-        var ipWeight = {};
-        players.forEach(function(name) { ipSum[name] = 0; ipWeight[name] = 0; });
-
-        completedSets.forEach(function(set) {
-            if (!set.points || set.points.length < 2) return;
-            var lineups = PlusMinusCalculator._getLineupAtEachPoint(set, team);
-            for (var pi = 0; pi < lineups.length; pi++) {
-                var onCourt = lineups[pi];
-                if (!onCourt || onCourt.length < 2) continue;
-                onCourt.forEach(function(name) {
-                    if (ipSum[name] === undefined) return;
-                    onCourt.forEach(function(coPlayer) {
-                        if (coPlayer !== name && seasonIP[coPlayer] !== undefined) {
-                            ipSum[name] += seasonIP[coPlayer];
-                            ipWeight[name]++;
-                        }
-                    });
-                });
-            }
-        });
-
-        var rosterIP = {};
-        players.forEach(function(name) {
-            rosterIP[name] = ipWeight[name] > 0 ? Math.round(ipSum[name] / ipWeight[name]) : 0;
-        });
-        return rosterIP;
-    },
-
-    // Meme logique que _computeRosterIP mais agreges sur tous les matchs de la saison
-    _computeSeasonRosterIP(matches, team, players) {
-        var seasonIP = this._seasonIP || {};
-        var ipSum = {};
-        var ipWeight = {};
-        players.forEach(function(name) { ipSum[name] = 0; ipWeight[name] = 0; });
+    // Roster : niveau moyen (IP de la saison) des partenaires sur le terrain, suivi du niveau moyen des adversaires.
+    // « 73 vs 65 » : ses partenaires sont à 73, les adversaires en face à 65. Un bon +/− avec un Roster faible
+    // a plus de mérite. Ligne Équipe : niveau moyen de tous ses joueurs sur le terrain, puis des adversaires.
+    // Compté point par point, pour tenir compte des remplacements.
+    // Retourne { players: { nom: { own, opp } }, own, opp }, 0 quand le niveau n'est pas connu.
+    _courtLevels(matches, team) {
+        var self = this;
+        var other = team === 'home' ? 'away' : 'home';
+        var acc = {}, all = { own: [0, 0], opp: [0, 0] }; // [somme, nombre]
+        function known(names, ips) { return (names || []).map(function(n) { return ips[n]; }).filter(function(v) { return v > 0; }); }
+        function sum(list) { return list.reduce(function(a, v) { return a + v; }, 0); }
+        function mean(pair) { return pair[1] > 0 ? Math.round(pair[0] / pair[1]) : 0; }
 
         matches.forEach(function(match) {
-            var completedSets = (match.sets || []).filter(function(s) { return s.completed; });
-            completedSets.forEach(function(set) {
-                if (!set.points || set.points.length < 2) return;
-                var lineups = PlusMinusCalculator._getLineupAtEachPoint(set, team);
-                for (var pi = 0; pi < lineups.length; pi++) {
-                    var onCourt = lineups[pi];
-                    if (!onCourt || onCourt.length < 2) continue;
+            var ips = { home: self._seasonIP || {}, away: self._ensureOpponentIP(match.opponent) };
+            (match.sets || []).forEach(function(set) {
+                if (!set.completed || !set.points || set.points.length < 2) return;
+                var mine = PlusMinusCalculator._getLineupAtEachPoint(set, team);
+                var theirs = PlusMinusCalculator._getLineupAtEachPoint(set, other);
+                mine.forEach(function(onCourt, pi) {
+                    var own = known(onCourt, ips[team]), opp = known(theirs[pi], ips[other]);
+                    var ownSum = sum(own), oppMean = opp.length ? sum(opp) / opp.length : 0;
+                    if (own.length) { all.own[0] += ownSum / own.length; all.own[1]++; }
+                    if (opp.length) { all.opp[0] += oppMean; all.opp[1]++; }
                     onCourt.forEach(function(name) {
-                        if (ipSum[name] === undefined) return;
-                        onCourt.forEach(function(coPlayer) {
-                            if (coPlayer !== name && seasonIP[coPlayer] !== undefined) {
-                                ipSum[name] += seasonIP[coPlayer];
-                                ipWeight[name]++;
-                            }
-                        });
+                        var a = acc[name] || (acc[name] = { own: [0, 0], opp: [0, 0] });
+                        var me = ips[team][name] > 0 ? ips[team][name] : 0;
+                        a.own[0] += ownSum - me; // les partenaires, sans lui
+                        a.own[1] += own.length - (me ? 1 : 0);
+                        if (opp.length) { a.opp[0] += oppMean; a.opp[1]++; }
                     });
-                }
+                });
             });
         });
 
-        var rosterIP = {};
-        players.forEach(function(name) {
-            rosterIP[name] = ipWeight[name] > 0 ? Math.round(ipSum[name] / ipWeight[name]) : 0;
+        var players = {};
+        Object.keys(acc).forEach(function(name) { players[name] = { own: mean(acc[name].own), opp: mean(acc[name].opp) }; });
+        return { players: players, own: mean(all.own), opp: mean(all.opp) };
+    },
+
+    // Ajoute le Roster aux lignes des joueurs et retourne les niveaux (ligne Équipe)
+    _setLevels(data, matches, team) {
+        var levels = this._courtLevels(matches, team);
+        Object.keys(data).forEach(function(name) {
+            var l = levels.players[name] || {};
+            data[name].rosterIP = l.own || 0;
+            data[name].rosterVs = l.opp || 0;
         });
-        return rosterIP;
+        return levels;
     },
 
     renderForMatch(match, team) {
@@ -7143,18 +6077,12 @@ const ImpactView = {
         var data = PlusMinusCalculator.compute(completedSets, team);
         if (Object.keys(data).length === 0) return '';
 
-        // Calculer l'IP moyen des coequipiers (roster) pour chaque joueur
         this._ensureSeasonIP(team);
-        var players = Object.keys(data);
-        var rosterIP = this._computeRosterIP(match, team, players);
-        players.forEach(function(name) {
-            data[name].rosterIP = rosterIP[name] || 0;
+        return this._renderSection('match', {
+            home: { data: data, playerRoles: BilanView.getPlayerRoles(match, team), levels: this._setLevels(data, [match], team) },
+            away: this._buildAwayMatch(match, completedSets),
+            showToggle: completedSets.filter(function(s) { return Utils.setHasStats(s); }).length > 1
         });
-
-        var playerRoles = BilanView.getPlayerRoles(match, team);
-        this._showToggle = completedSets.filter(function(s) { return Utils.setHasStats(s); }).length > 1;
-        var away = this._buildAwayMatch(match, completedSets);
-        return this._renderSection(data, playerRoles, 'match', away);
     },
 
     renderForYear(matches, team) {
@@ -7163,37 +6091,32 @@ const ImpactView = {
         var data = PlusMinusCalculator.aggregateAcrossMatches(matches, team);
         if (Object.keys(data).length === 0) return '';
 
-        // Calculer l'IP saison + roster IP (IP moyen des coequipiers)
         this._ensureSeasonIP(team);
-        var playerRoles = BilanView.getPlayerRolesYear(matches, team);
-        var players = Object.keys(data);
-        var rosterIP = this._computeSeasonRosterIP(matches, team, players);
-        players.forEach(function(name) {
-            data[name].rosterIP = rosterIP[name] || 0;
+        return this._renderSection('year', {
+            home: { data: data, playerRoles: BilanView.getPlayerRolesYear(matches, team), levels: this._setLevels(data, matches, team) },
+            away: this._buildAwayYear(matches),
+            showToggle: true
         });
-
-        this._showToggle = true;
-        var away = this._buildAwayYear(matches);
-        return this._renderSection(data, playerRoles, 'year', away);
     },
 
-    _renderSection(data, playerRoles, ctx, away) {
-        this._caches[ctx] = { data: data, playerRoles: playerRoles, showToggle: this._showToggle, away: away || null };
+    _renderSection(ctx, content) {
+        var self = this;
+        this._caches[ctx] = content;
+        this._showToggle = content.showToggle;
+        // Global + Technique : empilés sur mobile, côte à côte en large (container query)
+        function tables(side, isHome) {
+            return '<div class="impact-tables">' + self.TABLES.map(function(table, i) {
+                return self._renderTable(table, side, isHome ? self._legend(i, ctx) : null);
+            }).join('') + '</div>';
+        }
         var html = '<div class="hist-section impact-section collapsed" data-impact-ctx="' + ctx + '">';
         html += '<div class="hist-section-title">Impact +/\u2212</div>';
-        if (away) html += '<div class="impact-team-title impact-team-home">Jen et ses Saints</div>';
-        // Global + Technique : empilés sur mobile, côte à côte en large (container query)
-        html += '<div class="impact-tables">';
-        html += this._renderClaudeTable(data, playerRoles);
-        html += this._renderArnaudTable(data, playerRoles);
-        html += '</div>';
+        if (content.away) html += '<div class="impact-team-title impact-team-home">Jen et ses Saints</div>';
+        html += tables(content.home, true);
         // Equipe adverse : memes tableaux, a la suite
-        if (away) {
-            html += '<div class="impact-team-title impact-team-away">' + Utils.escapeHtml(away.label) + '</div>';
-            html += '<div class="impact-tables">';
-            html += this._renderClaudeTable(away.data, away.playerRoles);
-            html += this._renderArnaudTable(away.data, away.playerRoles);
-            html += '</div>';
+        if (content.away) {
+            html += '<div class="impact-team-title impact-team-away">' + Utils.escapeHtml(content.away.label) + '</div>';
+            html += tables(content.away, false);
         }
         html += '</div>';
         return html;
@@ -7201,6 +6124,28 @@ const ImpactView = {
 
     toggleAvgMode() {
         this._avgMode = this._avgMode === 'tot' ? 'moy' : 'tot';
+    },
+
+    // Clic sur un titre de colonne : tri décroissant, puis croissant
+    sortBy(col) {
+        this._sortAsc = this._sortCol === col ? !this._sortAsc : false;
+        this._sortCol = col;
+    },
+
+    // Redessine une section après un clic sur Tot/Moy ou sur un titre de colonne
+    refresh(section) {
+        var content = this._caches[section.dataset.impactCtx];
+        if (!content) return;
+        var temp = document.createElement('div');
+        temp.innerHTML = this._renderSection(section.dataset.impactCtx, content);
+        var fresh = temp.firstChild;
+        if (!section.classList.contains('collapsed')) fresh.classList.remove('collapsed');
+        section.replaceWith(fresh);
+    },
+
+    // Un seul set : pas de bouton Tot/Moy, les totaux sont déjà par set
+    _isMoy() {
+        return this._showToggle && this._avgMode === 'moy';
     },
 
     // Icone de tri (fleche) pour les headers
@@ -7217,98 +6162,69 @@ const ImpactView = {
         return ' <span class="sort-arrow active">' + arrow + '</span>';
     },
 
-    // Valeur brute pour le tri d'une colonne (name requis pour 'mental')
-    _getSortValue(r, colKey, name) {
-        var isMoy = this._avgMode === 'moy';
-        var sp = r.proratedSets || r.setsPlayed || 1;
-        var spF = this._filmedSets(r);
-        var raw;
-        switch (colKey) {
-            case 'pts': raw = r.ptsPlayed; break;
-            case 'pm': raw = r.plusMinus; break;
-            case 'dir': raw = r.direct; break;
-            case 'indirect': raw = r.indirect; break;
-            case 'rosterIP': return r.rosterIP || 0;
-            case 'serv': raw = r.techServ; break;
-            case 'rec': raw = r.techRec; break;
-            case 'passe': raw = r.techPasse; break;
-            case 'att': raw = r.techAtt; break;
-            case 'rel': raw = r.techRel; break;
-            case 'def': raw = r.techDef; break;
-            case 'blc': raw = r.techBlc; break;
-            case 'defblc': raw = r.techDefBlc; break;
-            default: raw = r.plusMinus;
-        }
-        // +/- et points joués : tous les sets ; colonnes issues des rallies : sets filmés
-        var base = (colKey === 'pts' || colKey === 'pm' || !colKey) ? sp : spF;
-        return isMoy && base > 1 ? raw / base : raw;
+    // Valeur d'une colonne. En Moy : par set joué, et par set filmé pour les colonnes issues des
+    // échanges (Direct, Indirect, Technique). Moins d'un set joué : la valeur n'est pas gonflée.
+    _value(r, col) {
+        var key = col[0], raw = r[col[3]] || 0;
+        if (!this._isMoy() || key === 'rosterIP') return raw;
+        var sets = (key === 'pts' || key === 'pm')
+            ? (r.proratedSets || r.setsPlayed || 1) : PlusMinusCalculator.filmedSets(r);
+        return sets > 1 ? raw / sets : raw;
     },
 
-    // Base « Moy » des colonnes issues des rallies (Direct, Indirect, Technique) :
-    // sets filmés au prorata, sinon on divise par des sets qui n'ont rien apporté.
-    _filmedSets(r) {
-        return r.filmedProratedSets || r.proratedSets || r.setsPlayed || 1;
+    // Valeur telle qu'affichée : une décimale en Moy, entier en Tot
+    _shown(r, col) {
+        var v = this._value(r, col);
+        return this._isMoy() && col[0] !== 'rosterIP' ? Number(v.toFixed(1)) : Math.round(v);
     },
 
     _sortPlayers(data, playerRoles) {
         var self = this;
-        var isMoy = this._avgMode === 'moy';
+        var asc = this._sortAsc;
         var players = Object.keys(data).filter(function(name) {
             return data[name].ptsPlayed > 0;
         });
+        var cols = this.TABLES[0].cols.concat(this.TABLES[1].cols);
+        function column(key) { return cols.find(function(c) { return c[0] === key; }); }
 
         // Tri par defaut (pas de colonne selectionnee ou 'player') : role puis +/- desc
         if (!this._sortCol || this._sortCol === 'player') {
             var roleOrder = { 'Passeur': 0, 'R4': 1, 'Pointu': 2, 'Centre': 3 };
-            var asc = this._sortCol === 'player' ? this._sortAsc : false;
-            players.sort(function(a, b) {
-                var roleA = playerRoles && playerRoles[a] ? playerRoles[a].primaryRole : null;
-                var roleB = playerRoles && playerRoles[b] ? playerRoles[b].primaryRole : null;
-                var orderA = roleA && roleOrder[roleA] !== undefined ? roleOrder[roleA] : 9;
-                var orderB = roleB && roleOrder[roleB] !== undefined ? roleOrder[roleB] : 9;
-                var roleCmp = asc ? orderB - orderA : orderA - orderB;
-                if (roleCmp !== 0) return roleCmp;
+            var pm = column('pm');
+            var order = function(name) {
+                var role = playerRoles && playerRoles[name] ? playerRoles[name].primaryRole : null;
+                return role && roleOrder[role] !== undefined ? roleOrder[role] : 9;
+            };
+            return players.sort(function(a, b) {
                 // Meme poste : meilleur +/- en premier
-                var spA = data[a].proratedSets || data[a].setsPlayed || 1;
-                var spB = data[b].proratedSets || data[b].setsPlayed || 1;
-                var pmA = isMoy && spA > 1 ? data[a].plusMinus / spA : data[a].plusMinus;
-                var pmB = isMoy && spB > 1 ? data[b].plusMinus / spB : data[b].plusMinus;
-                return asc ? pmA - pmB : pmB - pmA;
+                var diff = (order(a) - order(b)) || (self._value(data[b], pm) - self._value(data[a], pm));
+                return asc && self._sortCol ? -diff : diff;
             });
-            return players;
         }
 
-        // Tri par colonne numerique — zeros en fin de liste
-        var col = this._sortCol;
-        var asc = this._sortAsc;
-        players.sort(function(a, b) {
-            var valA = self._getSortValue(data[a], col, a);
-            var valB = self._getSortValue(data[b], col, b);
-            var aZero = (valA === 0);
-            var bZero = (valB === 0);
-            if (aZero && !bZero) return 1;
-            if (!aZero && bZero) return -1;
-            if (aZero && bZero) return 0;
-            return asc ? valA - valB : valB - valA;
+        // Tri par colonne numerique : joueurs sans action (« − ») en fin de liste
+        var col = column(this._sortCol);
+        return players.sort(function(a, b) {
+            var hasA = self._hasActions(data[a], col[0]), hasB = self._hasActions(data[b], col[0]);
+            if (hasA !== hasB) return hasA ? -1 : 1;
+            var diff = self._value(data[a], col) - self._value(data[b], col);
+            return asc ? diff : -diff;
         });
-        return players;
     },
 
-    _teamTotals(data, players) {
-        var fields = ['ptsPlayed', 'plusMinus', 'direct', 'indirect',
-            'techServ', 'techRec', 'techPasse', 'techAtt', 'techRel', 'techDef', 'techBlc', 'techDefBlc',
-            'servImpact', 'recImpact', 'pasImpact', 'attImpact', 'defImpact', 'blcImpact',
+    // Ligne Équipe. Quatre joueurs sont sur le terrain : Pts Joués, +/− et le nombre de sets sont la somme
+    // des joueurs ÷ 4, donc les vrais chiffres de l'équipe. Les autres colonnes sont la somme des joueurs
+    // (Rec : somme des vrais points du barème, sans ramener à 5,5 réceptions par set).
+    _teamTotals(data, players, levels) {
+        var t = { rosterIP: levels.own, rosterVs: levels.opp };
+        function sum(field) { return players.reduce(function(a, name) { return a + (data[name][field] || 0); }, 0); }
+        ['direct', 'indirect', 'techServ', 'techPasse', 'techAtt', 'techDef', 'techBlc',
             'volServ', 'volRec', 'volPass', 'volAtt', 'volRel', 'volDef', 'volBlc',
-            'ace', 'fser', 'attplus', 'fatt', 'bp', 'blcplus', 'fblc', 'frec', 'recWinner', 'fp', 'passWinner', 'defWinner'];
-        var t = { setsPlayed: 0, proratedSets: 0, filmedProratedSets: 0, onOff: null, influence: null };
-        fields.forEach(function(f) { t[f] = 0; });
-        players.forEach(function(name) {
-            var r = data[name];
-            fields.forEach(function(f) { t[f] += r[f]; });
-            if (r.setsPlayed > t.setsPlayed) t.setsPlayed = r.setsPlayed;
-            if (r.proratedSets > t.proratedSets) t.proratedSets = r.proratedSets;
-            if ((r.filmedProratedSets || 0) > t.filmedProratedSets) t.filmedProratedSets = r.filmedProratedSets;
-        });
+            'ace', 'fser', 'attplus', 'fatt', 'bp', 'blcplus', 'fblc', 'frec', 'recWinner', 'fp', 'passWinner', 'defWinner'
+        ].forEach(function(f) { t[f] = sum(f); });
+        t.techRec = sum('recPts');
+        ['ptsPlayed', 'plusMinus'].forEach(function(f) { t[f] = Math.round(sum(f) / 4); });
+        ['proratedSets', 'filmedProratedSets'].forEach(function(f) { t[f] = Math.round(sum(f) / 4 * 10) / 10; });
         return t;
     },
 
@@ -7321,74 +6237,58 @@ const ImpactView = {
         var def = (r.volDef || 0) + (r.volRel || 0) + (r.defWinner || 0);
         var blc = (r.volBlc || 0) + (r.blcplus || 0) + (r.fblc || 0);
         switch (col) {
+            case 'pts': case 'pm': return true;
+            case 'rosterIP': return r.rosterIP > 0;
             case 'serv': return serv > 0;
             case 'rec': return rec > 0;
             case 'passe': return pass > 0;
             case 'att': return att > 0;
             case 'def': return def > 0;
             case 'blc': return blc > 0;
-            case 'dir': return serv + att + blc > 0;
-            case 'indirect': return serv + rec + pass + def + blc > 0;
+            default: return serv + rec + pass + att + def + blc > 0; // dir, indirect
         }
-        return false;
     },
 
-    // colorMode: undefined=vert/rouge, 'dark'=noir, 'infl'=violet/parme
-    _colorCls(v, colorMode) {
-        if (colorMode === 'dark') return 'impact-dark';
-        if (!colorMode) return v > 0 ? 'positive' : 'negative';
-        return v > 0 ? (colorMode + '-pos') : (colorMode + '-neg');
+    // Meilleure valeur affichée de chaque colonne (case verte). En Moy, seulement parmi les joueurs qui ont
+    // assez joué (PlusMinusCalculator.regulars) : une bonne série sur quelques points ne suffit pas.
+    _bestValues(data, players, cols) {
+        var self = this;
+        var regulars = PlusMinusCalculator.regulars(data);
+        var best = {};
+        cols.forEach(function(col) {
+            if (col[0] === 'pts' || col[0] === 'rosterIP') return;
+            var values = players.filter(function(name) { return !self._isMoy() || regulars[name]; })
+                .map(function(name) { return self._shown(data[name], col); });
+            var max = Math.max.apply(null, values.concat(0));
+            if (max > 0) best[col[0]] = { value: max, names: self._isMoy() ? regulars : data };
+        });
+        return best;
     },
 
-    _fmtVal(val, setsPlayed, showZero, colorMode) {
-        var isMoy = this._avgMode === 'moy';
-        var v = val;
-        if (isMoy && setsPlayed > 1) v = val / setsPlayed;
-        var zeroLabel = showZero ? '0' : '\u2212';
-        if (isMoy) {
-            if (Math.abs(v) < 0.05) return '<span class="impact-zero">' + zeroLabel + '</span>';
-            var cls = this._colorCls(v, colorMode);
-            var formatted = (v > 0 ? '+' : '') + v.toFixed(1);
-            return '<span class="' + cls + '">' + formatted + '</span>';
+    _renderCell(r, col, isBest) {
+        var key = col[0], v = this._shown(r, col), html;
+        if (key === 'rosterIP') {
+            html = this._fmtIP(v) + (r.rosterVs > 0 ? '<small class="impact-vs">vs ' + r.rosterVs + '</small>' : '');
+        } else if (key === 'pts') {
+            html = '<span class="impact-dark">' + String(v.toFixed(this._isMoy() ? 1 : 0)).replace('.', ',') + '</span>';
+        } else if (v === 0) {
+            html = '<span class="impact-zero">' + (this._hasActions(r, key) ? '0' : '\u2212') + '</span>';
+        } else {
+            var cls = key === 'pm' ? 'impact-dark' : (v > 0 ? 'positive' : 'negative');
+            html = '<span class="' + cls + '">' + (v > 0 ? '+' : '\u2212') +
+                Math.abs(v).toFixed(this._isMoy() ? 1 : 0).replace('.', ',') + '</span>';
         }
-        if (Math.abs(v) < 0.05) return '<span class="impact-zero">' + zeroLabel + '</span>';
-        var cls = this._colorCls(v, colorMode);
-        // En Tot : arrondir a 1 decimale si float (servBonus rend certaines valeurs non-entieres).
-        // Au-dela de 100, la decimale n'apporte rien et fait deborder la colonne sur mobile → entier.
-        var display = (v % 1 === 0) ? String(v)
-            : (Math.abs(v) >= 100 ? String(Math.round(v)) : v.toFixed(1));
-        return '<span class="' + cls + '">' + (v > 0 ? '+' : '') + display + '</span>';
+        var classes = (key === 'pm' ? ['impact-col-main'] : []).concat(isBest ? ['impact-best'] : []);
+        return '<td' + (classes.length ? ' class="' + classes.join(' ') + '"' : '') + '>' + html + '</td>';
     },
 
-    _fmtDirVal(val, setsPlayed) {
-        var isMoy = this._avgMode === 'moy';
-        var v = val;
-        if (isMoy && setsPlayed > 1) v = val / setsPlayed;
-        if (isMoy) {
-            if (v < 0.05) return '<span class="impact-zero">\u2212</span>';
-            return v.toFixed(1);
-        }
-        if (v === 0) return '<span class="impact-zero">\u2212</span>';
-        return String(v);
-    },
-
-    _fmtOnOff(val, setsPlayed, isPlayer, colorMode) {
-        if (val === null || val === undefined) return '<span class="impact-zero">' + (isPlayer ? '\u221E' : '\u2212') + '</span>';
-        var isMoy = this._avgMode === 'moy';
-        var v = val;
-        if (isMoy && setsPlayed > 1) v = val / setsPlayed;
-        if (Math.abs(v) < 0.05) return '<span class="impact-zero">\u2212</span>';
-        var cls = this._colorCls(v, colorMode || 'dark');
-        var formatted = (v > 0 ? '+' : '') + v.toFixed(1);
-        return '<span class="' + cls + '">' + formatted + '</span>';
-    },
-
-    _renderPlayerCell(name, playerRoles) {
+    _renderPlayerCell(name, playerRoles, isHome) {
         var savedMap = SharedComponents.playerRolesMap;
         SharedComponents.playerRolesMap = playerRoles;
         var dot = SharedComponents.renderRoleDots(name);
         SharedComponents.playerRolesMap = savedMap;
-        return '<div class="player-cell">' + dot + Utils.escapeHtml(name) + '</div>';
+        var captain = isHome && name === this.CAPITAINE ? '<span class="impact-captain" title="Capitaine">C</span>' : '';
+        return '<div class="player-cell">' + dot + Utils.escapeHtml(name) + captain + '</div>';
     },
 
     _fmtIP(val) {
@@ -7400,15 +6300,33 @@ const ImpactView = {
         return '<span class="' + cls + '">' + val + '</span>';
     },
 
+    // Phrase sous les tableaux de notre équipe
+    _legend(tableIndex, ctx) {
+        if (tableIndex === 0) {
+            return '<b>Direct</b> : points marqués moins points donnés.<br>' +
+                '<b>Indirect</b> : gestes qui préparent le point, comptés pour moitié.<br>' +
+                '<b>Roster</b> : niveau des partenaires, puis des adversaires.';
+        }
+        if (this._showToggle && !this._isMoy()) {
+            return 'Même barème, additionné sur ' + (ctx === 'match' ? 'tout le match' : 'toute la période') +
+                '. En <b>Moy</b>, les joueurs se comparent à temps de jeu égal.';
+        }
+        return '<b>Même échelle dans les six colonnes.</b> Entre +6 et +9 par set, c\'est le niveau des meilleurs.';
+    },
 
-    _renderClaudeTable(data, playerRoles) {
-        var players = this._sortPlayers(data, playerRoles);
-        if (players.length === 0) return '';
+    // Un tableau : une ligne par joueur, puis la ligne Équipe. legend : seulement pour notre équipe
+    // (avec la pastille du capitaine et les cases vertes).
+    _renderTable(table, side, legend) {
         var self = this;
-        var isMoy = this._avgMode === 'moy';
+        var data = side.data;
+        var players = this._sortPlayers(data, side.playerRoles);
+        if (players.length === 0) return '';
+        var isMoy = this._isMoy();
+        var best = legend ? this._bestValues(data, players, table.cols) : {};
 
         var html = '<div class="impact-table-wrapper">';
-        html += '<div class="impact-table-label"><span>Impact Global</span>';
+        html += '<div class="impact-table-label"><span>' + table.title + '</span>';
+        html += '<button type="button" class="impact-help" data-impact-help aria-label="Comment les points sont comptés">?</button>';
         if (this._showToggle) {
             html += '<div class="display-mode-toggle impact-avg-toggle">';
             html += '<button class="avg-mode-btn' + (!isMoy ? ' active' : '') + '" data-impact-avg="tot">Tot</button>';
@@ -7417,114 +6335,469 @@ const ImpactView = {
         }
         html += '</div>';
         html += '<table class="stats-table impact-table">';
-        html += '<colgroup><col style="width:25%"><col style="width:15%"><col style="width:15%"><col style="width:14%"><col style="width:16%"><col style="width:15%"></colgroup>';
-        html += '<thead><tr>';
-        html += '<th data-sort-col="player" class="impact-sortable">Joueur' + self._sortIcon('player') + '</th>';
-        html += '<th data-sort-col="pts" class="impact-sortable">Pts Jou\u00e9s' + self._sortIcon('pts') + '</th>';
-        html += '<th data-sort-col="pm" class="impact-col-main impact-sortable">+/\u2212' + self._sortIcon('pm') + '</th>';
-        html += '<th data-sort-col="dir" class="impact-sortable">Direct' + self._sortIcon('dir') + '</th>';
-        html += '<th data-sort-col="indirect" class="impact-sortable">Indirect' + self._sortIcon('indirect') + '</th>';
-        html += '<th data-sort-col="rosterIP" class="impact-sortable">Roster' + self._sortIcon('rosterIP') + '</th>';
+        html += '<colgroup><col style="width:25%">' + table.cols.map(function(col) {
+            return '<col style="width:' + col[2] + '%">';
+        }).join('') + '</colgroup>';
+        html += '<thead><tr><th data-sort-col="player">Joueur' + this._sortIcon('player') + '</th>';
+        table.cols.forEach(function(col) {
+            html += '<th data-sort-col="' + col[0] + '"' + (col[0] === 'pm' ? ' class="impact-col-main"' : '') + '>' +
+                col[1] + self._sortIcon(col[0]) + '</th>';
+        });
         html += '</tr></thead><tbody>';
 
         players.forEach(function(name) {
-            var r = data[name];
-            var sp = r.proratedSets || r.setsPlayed || 1;
-            var spF = self._filmedSets(r);
-            html += '<tr>';
-            html += '<td>' + self._renderPlayerCell(name, playerRoles) + '</td>';
-            var ptsDisplay = isMoy && sp > 1 ? (r.ptsPlayed / sp).toFixed(1) : r.ptsPlayed;
-            html += '<td><span class="impact-dark">' + ptsDisplay + '</span></td>';
-            html += '<td class="impact-col-main">' + self._fmtVal(r.plusMinus, sp, true, 'dark') + '</td>';
-            html += '<td>' + self._fmtVal(r.direct, spF, self._hasActions(r, 'dir')) + '</td>';
-            html += '<td>' + self._fmtVal(r.indirect, spF, self._hasActions(r, 'indirect')) + '</td>';
-            html += '<td>' + self._fmtIP(r.rosterIP) + '</td>';
+            html += '<tr><td>' + self._renderPlayerCell(name, side.playerRoles, !!legend) + '</td>';
+            table.cols.forEach(function(col) {
+                var b = best[col[0]];
+                html += self._renderCell(data[name], col, b && b.names[name] && self._shown(data[name], col) === b.value);
+            });
             html += '</tr>';
         });
 
-        // Ligne Total equipe
-        var t = this._teamTotals(data, players);
-        var tsp = t.proratedSets || t.setsPlayed || 1;
-        var tspF = self._filmedSets(t);
-        // Roster total = moyenne des roster IP individuels
-        var rosterSum = 0, rosterCount = 0;
-        players.forEach(function(name) {
-            var rip = data[name].rosterIP || 0;
-            if (rip > 0) { rosterSum += rip; rosterCount++; }
-        });
-        var teamRosterIP = rosterCount > 0 ? Math.round(rosterSum / rosterCount) : 0;
-        var totalPtsDisplay = isMoy && tsp > 1 ? (t.ptsPlayed / tsp).toFixed(1) : t.ptsPlayed;
-        html += '<tr class="total-row"><td>Total</td>';
-        html += '<td><span class="impact-dark">' + totalPtsDisplay + '</span></td>';
-        html += '<td class="impact-col-main">' + self._fmtVal(t.plusMinus, tsp, true, 'dark') + '</td>';
-        html += '<td>' + self._fmtVal(t.direct, tspF, self._hasActions(t, 'dir')) + '</td>';
-        html += '<td>' + self._fmtVal(t.indirect, tspF, self._hasActions(t, 'indirect')) + '</td>';
-        html += '<td>' + self._fmtIP(teamRosterIP) + '</td>';
-        html += '</tr>';
-
-        html += '</tbody></table>';
+        var totals = this._teamTotals(data, players, side.levels);
+        html += '<tr class="total-row"><td>Équipe</td>';
+        table.cols.forEach(function(col) { html += self._renderCell(totals, col); });
+        html += '</tr></tbody></table>';
+        if (legend) html += '<p class="impact-legend">' + legend + '</p>';
         html += '</div>';
         return html;
     },
 
-    _renderArnaudTable(data, playerRoles) {
-        var players = this._sortPlayers(data, playerRoles);
-        if (players.length === 0) return '';
+    // Fenêtre du barème (bouton « ? »)
+    openBareme() {
+        var rows = this.BAREME.map(function(line) {
+            return '<tr><td>' + line[0] + '</td><td>' + line[1].map(function(v) {
+                return '<span><b class="' + (v[0].charAt(0) === '+' ? 'positive' : 'negative') + '">' + v[0] + '</b> ' + v[1] + '</span> ';
+            }).join('') + '</td></tr>';
+        }).join('');
+        DistinctionsModal.open('<div class="impact-bareme">' +
+            '<p>Comme au décathlon, chaque épreuve a son barème. Il est réglé pour que les meilleurs arrivent au même niveau partout, entre +6 et +9 par set.</p>' +
+            '<table>' + rows + '</table>' +
+            '<p class="rest">Le reste vaut 0 : réception ou passe jouable (R2, P2), attaque défendue, défense manquée, bloc dehors.</p>' +
+            '<p class="rule"><b>Plus un geste est rare, plus il compte.</b> Un bon passeur réussit 14 passes parfaites par set, mais à peine plus d\'un ace.</p>' +
+            '<p class="rule"><b>Réception : à nombre de ballons égal.</b> L\'adversaire choisit qui il vise, et le Centre reçoit deux fois plus de ballons qu\'un ailier. On prend donc la moyenne par réception, ramenée à 5,5 ballons par set.</p>' +
+            '<p class="rule"><b>Direct</b> : points marqués moins points donnés, 1 chacun, comme sur une feuille de match. <b>Indirect</b> : la moitié de ce que rapportent les gestes qui préparent le point, car il en faut au moins deux pour amener une attaque.</p>' +
+            '</div>', 'Le barème de chaque geste');
+    }
+};
+
+// ==================== DISTINCTIONS (popup ⭐) ====================
+// Une ligne par titre : le nom, un chiffre et, quand on l'ouvre, une phrase courte et le podium des trois premiers.
+// Le MVP, puis trois groupes :
+//   Technique : un titre par geste, de Service à Bloc, et Libéro ;
+//   Décisif   : Plus longue série, Clutch, Side-out ;
+//   Collectif : Joueur leader, Porte-bonheur, Progression, Polyvalent. Sur la saison seulement.
+//               Joueur leader passe en dernier tant qu'il n'est pas rempli (vote de fin de saison).
+// Tous les matchs ont les mêmes lignes : si personne n'a le minimum, la ligne affiche un tiret.
+//
+// Minimum de toutes les lignes : un quart des points, ou 5 sets (PlusMinusCalculator.regulars).
+// De Service à Bloc, il faut en plus MIN_ACTIONS gestes et 5 % des gestes de l'équipe.
+const Distinctions = {
+
+    // Vote de l'équipe en fin de saison (« Joueur Leader » dans vote.html), jamais un calcul : aucune stat ne le
+    // retrouve. Une ligne à ajouter après chaque vote. Sans vote, la ligne passe en dernier :
+    // « À élire » pour la saison en cours, « Pas de vote » pour une saison plus ancienne.
+    JOUEUR_LEADER: {
+        '2025-2026': 'Jennifer'
+    },
+
+    // 10 passes : sinon 5 bonnes passes de dépannage battaient le passeur (7 matchs sur 20 en 2025-26)
+    MIN_ACTIONS: { service: 5, reception: 2, passe: 10, attaque: 3, defense: 2, bloc: 1 },
+    MIN_SHARE: 0.05,
+
+    // Clutch : écart au score, au moment du service, au-delà duquel le set est lancé (voir _clutch)
+    CLUTCH_MAX_LEAD: 2,
+    CLUTCH_MIN_POINTS: 10,
+
+    SERIE_MIN: 3,                 // points d'affilée
+    SIDEOUT_MIN_ATTACKS: 4,
+    SIDEOUT_MIN_SHARE: 0.1,       // des attaques sur side-out de l'équipe
+
+    // Service, Réception, Passe, Attaque, Défense, Bloc : meilleur IP du geste, celui du radar.
+    // Le chiffre affiché est plus parlant que l'IP : des aces, un % de gestes réussis, des blocs gagnants
+    // (par set sur la saison). Le podium montre l'IP.
+    // title : libellé du Résumé de l'année (recap.js).
+    GESTES: [
+        { axis: 'service', emoji: '🎯', label: 'Service', title: 'Meilleur Serveur', how: 'Meilleur IP au service',
+          shown: function(s) { return Distinctions._count(s.service.ace, 'ace'); } },
+        { axis: 'reception', emoji: '🏐', label: 'Réception', title: 'Meilleur Réceptionneur', how: 'Meilleur IP en réception',
+          shown: function(s) { return Distinctions._percent(s.reception.r4, s.reception.tot, 'parfaites'); } },
+        { axis: 'passe', emoji: '🤲', label: 'Passe', title: 'Meilleur Passeur', how: 'Meilleur IP à la passe',
+          shown: function(s) { return Distinctions._percent(s.pass.p4, s.pass.tot, 'parfaites'); } },
+        { axis: 'attaque', emoji: '⚔️', label: 'Attaque', title: 'Meilleur Attaquant', how: 'Meilleur IP à l\'attaque',
+          shown: function(s) { return Distinctions._percent(s.attack.attplus, s.attack.tot, 'gagnantes'); } },
+        // Passeurs et centres seulement : un ailier défend peu, et surtout des ballons faciles
+        { axis: 'defense', emoji: '🛡️', label: 'Défense', title: 'Meilleur Défenseur', how: 'Meilleur IP en défense, hors ailiers',
+          roles: ['Passeur', 'Centre'],
+          shown: function(s) { return Distinctions._percent(s.defense.defplus, s.defense.tot, 'réussies'); } },
+        { axis: 'bloc', emoji: '🧱', label: 'Bloc', title: 'Meilleur Bloqueur', how: 'Meilleur IP au bloc',
+          shown: function(s, isSeason) {
+              if (isSeason) return Distinctions._perSet(Distinctions._num(s.block.blcplus / (s._setsPlayed || 1)), 'gagnant par set');
+              return s.block.blcplus ? Distinctions._count(s.block.blcplus, 'gagnant') : Distinctions._count(s.block.blcminus, 'touché');
+          } }
+    ],
+
+    // Chiffre affiché : value en gras, unit dessous ; short : les deux sur une ligne (Résumé de l'année)
+    _num(v) { return v.toFixed(1).replace('.', ','); },
+    _signed(v) { return (v < 0 ? '−' : '+') + this._num(Math.abs(v)); },
+    _count(n, unit) {
+        unit += n > 1 ? 's' : '';
+        return { value: String(n), unit: unit, short: n + ' ' + unit };
+    },
+    _percent(n, tot, unit) {
+        var pct = (tot > 0 ? Math.round(n / tot * 100) : 0) + '\u00a0%';
+        return { value: pct, unit: unit, short: pct };
+    },
+    _perSet(value, unit) { return { value: value, unit: unit, short: value + ' / set' }; },
+
+    /**
+     * @param {Array} matches - un match, ou tous ceux de la saison affichée
+     * @param {{isSeason: boolean, filter: function}} opts - filter : même filtre de matchs pour la saison passée
+     * @returns {{mvp, groups: Array<{title, lines}>, foot, roles}}
+     *   ligne : { emoji, label, title, winners: [{ name, how }], value, unit, short, podium: [{ name, text, share, parts }] }
+     */
+    compute(matches, opts) {
         var self = this;
-        var isMoy = this._avgMode === 'moy';
-
-        var html = '<div class="impact-table-wrapper">';
-        html += '<div class="impact-table-label"><span>Impact Technique</span>';
-        if (this._showToggle) {
-            html += '<div class="display-mode-toggle impact-avg-toggle">';
-            html += '<button class="avg-mode-btn' + (!isMoy ? ' active' : '') + '" data-impact-avg="tot">Tot</button>';
-            html += '<button class="avg-mode-btn' + (isMoy ? ' active' : '') + '" data-impact-avg="moy">Moy</button>';
-            html += '</div>';
+        opts = opts || {};
+        var c = this._context(matches, !!opts.isSeason);
+        var groups = [
+            { title: 'Technique', lines: this.GESTES.map(function(g) { return self._geste(c, g); }).concat(this._libero(c)) },
+            { title: 'Décisif', lines: [this._serie(c), this._clutch(c), this._sideOut(c)] }
+        ];
+        if (c.isSeason) {
+            // Ces lignes-là sont cachées quand elles sont vides
+            var leader = this._leader(c);
+            var lines = [this._porteBonheur(c), this._progression(c, opts.filter), this._polyvalent(c)];
+            // Joueur leader : en dernier tant qu'il n'est pas rempli, en premier dès que l'élu est inscrit
+            if (leader && !leader.winners.length) lines.push(leader);
+            else lines.unshift(leader);
+            groups.push({ title: 'Collectif', lines: lines.filter(Boolean) });
         }
-        html += '</div>';
-        html += '<table class="stats-table impact-table">';
-        html += '<colgroup><col style="width:25%"><col style="width:12.5%"><col style="width:12.5%"><col style="width:12.5%"><col style="width:12.5%"><col style="width:12.5%"><col style="width:12.5%"></colgroup>';
-        html += '<thead><tr>';
-        html += '<th data-sort-col="player" class="impact-sortable">Joueur' + self._sortIcon('player') + '</th>';
-        html += '<th data-sort-col="serv" class="impact-sortable">Serv' + self._sortIcon('serv') + '</th>';
-        html += '<th data-sort-col="rec" class="impact-sortable">Rec' + self._sortIcon('rec') + '</th>';
-        html += '<th data-sort-col="passe" class="impact-sortable">Passe' + self._sortIcon('passe') + '</th>';
-        html += '<th data-sort-col="att" class="impact-sortable">Att' + self._sortIcon('att') + '</th>';
-        html += '<th data-sort-col="def" class="impact-sortable">Def' + self._sortIcon('def') + '</th>';
-        html += '<th data-sort-col="blc" class="impact-sortable">Blc' + self._sortIcon('blc') + '</th>';
-        html += '</tr></thead><tbody>';
+        // Au-delà de 20 sets, 5 sets sont plus faciles à atteindre qu'un quart des points
+        var min = c.sets.length >= 4 * PlusMinusCalculator.MIN_SETS ? PlusMinusCalculator.MIN_SETS + ' sets' : 'un quart des points';
+        return { mvp: this._mvp(c), groups: groups, roles: c.roles, foot: 'Minimum : ' + min + ' et 5\u00a0% des ballons.' };
+    },
 
-        players.forEach(function(name) {
-            var r = data[name];
-            var sp = r.proratedSets || r.setsPlayed || 1;
-            var spF = self._filmedSets(r);
-            html += '<tr>';
-            html += '<td>' + self._renderPlayerCell(name, playerRoles) + '</td>';
-            html += '<td>' + self._fmtVal(r.techServ, spF, self._hasActions(r, 'serv')) + '</td>';
-            html += '<td>' + self._fmtVal(r.techRec, spF, self._hasActions(r, 'rec')) + '</td>';
-            html += '<td>' + self._fmtVal(r.techPasse, spF, self._hasActions(r, 'passe')) + '</td>';
-            html += '<td>' + self._fmtVal(r.techAtt, spF, self._hasActions(r, 'att')) + '</td>';
-            html += '<td>' + self._fmtVal(r.techDef, spF, self._hasActions(r, 'def')) + '</td>';
-            html += '<td>' + self._fmtVal(r.techBlc, spF, self._hasActions(r, 'blc')) + '</td>';
-            html += '</tr>';
+    // Tout ce dont les lignes ont besoin, calculé une fois
+    _context(matches, isSeason) {
+        var c = { matches: matches, isSeason: isSeason, sets: [], ratings: {} };
+        matches.forEach(function(m) {
+            (m.sets || []).forEach(function(s) { if (s.completed) c.sets.push(s); });
         });
+        c.roles = BilanView.getPlayerRolesYear(matches, 'home');
+        c.totals = StatsAggregator.aggregateStats(c.sets, 'home');
+        c.impact = PlusMinusCalculator.aggregateAcrossMatches(matches, 'home'); // colonnes du tableau Impact +/−
+        var self = this;
+        Object.keys(c.totals).forEach(function(name) {
+            if (c.roles[name]) c.ratings[name] = self._rating(c.totals[name], c.roles[name].primaryRole);
+        });
+        // Joueurs qui ont le temps de jeu minimum
+        var regulars = PlusMinusCalculator.regulars(c.impact);
+        c.regulars = Object.keys(c.ratings).filter(function(name) { return regulars[name]; });
+        return c;
+    },
 
-        // Ligne Total equipe
-        var t = this._teamTotals(data, players);
-        var tsp = t.proratedSets || t.setsPlayed || 1;
-        var tspF = self._filmedSets(t);
-        html += '<tr class="total-row"><td>Total</td>';
-        html += '<td>' + self._fmtVal(t.techServ, tspF, self._hasActions(t, 'serv')) + '</td>';
-        html += '<td>' + self._fmtVal(t.techRec, tspF, self._hasActions(t, 'rec')) + '</td>';
-        html += '<td>' + self._fmtVal(t.techPasse, tspF, self._hasActions(t, 'passe')) + '</td>';
-        html += '<td>' + self._fmtVal(t.techAtt, tspF, self._hasActions(t, 'att')) + '</td>';
-        html += '<td>' + self._fmtVal(t.techDef, tspF, self._hasActions(t, 'def')) + '</td>';
-        html += '<td>' + self._fmtVal(t.techBlc, tspF, self._hasActions(t, 'blc')) + '</td>';
-        html += '</tr>';
+    // IP et notes par geste, comme sur le radar
+    _rating(stats, role) {
+        var ipRole = role === 'Centre' ? BilanView.getCentreIpRole(stats) : role;
+        var axes = BilanView.computeAxisScores(stats, ipRole);
+        return { axes: axes, ip: BilanView.computeIPDetail(axes, ipRole).raw };
+    },
 
-        html += '</tbody></table>';
-        html += '</div>';
-        return html;
+    // Une ligne : le premier du classement, son chiffre et le podium.
+    // candidates : [{ name, score (classement), text (podium), share (barre, 0 à 100), shown, how, parts }]
+    // parts : [{ role, share }], une barre découpée par poste à la place de share
+    // À score égal, le meilleur chiffre affiché passe devant. S'il est égal aussi, le titre est partagé.
+    // shared : partagé dès que le chiffre affiché est égal, même si les décimales cachées diffèrent.
+    _line(def, candidates) {
+        function figure(r) { return parseFloat(r.shown.value.replace(',', '.')); }
+        var ranked = candidates.sort(function(a, b) { return b.score - a.score || figure(b) - figure(a); }).slice(0, 3);
+        var line = { emoji: def.emoji, label: def.label, title: def.title || def.label, winners: [], podium: [] };
+        if (!ranked.length) return line;
+        var first = ranked[0];
+        Object.assign(line, first.shown);
+        line.winners = ranked.filter(function(r) {
+            return r.shown.value === first.shown.value && (def.shared || r.score === first.score);
+        }).map(function(r) { return { name: r.name, how: r.how || def.how }; });
+        line.podium = ranked.map(function(r) {
+            return { name: r.name, text: r.text, parts: r.parts,
+                share: Math.round(r.share !== undefined ? r.share : 100 * r.score / first.score) };
+        });
+        return line;
+    },
+
+    _ipCandidate(name, ip, shown) {
+        return { name: name, score: ip, text: String(Math.round(ip)), share: ip, shown: shown };
+    },
+
+    // 👑 MVP : meilleur IP, tous gestes confondus
+    _mvp(c) {
+        return this._line({ emoji: '👑', label: 'MVP', how: 'Meilleur IP' }, c.regulars.map(function(name) {
+            var ip = c.ratings[name].ip, value = String(Math.round(ip));
+            return Distinctions._ipCandidate(name, ip, { value: value, unit: 'IP', short: 'IP ' + value });
+        }));
+    },
+
+    // Un titre par geste (règles dans GESTES)
+    _geste(c, g) {
+        function tot(name) { return c.ratings[name].axes._tots[g.axis] || 0; }
+        var team = Object.keys(c.ratings).reduce(function(a, name) { return a + tot(name); }, 0);
+        var min = Math.max(this.MIN_ACTIONS[g.axis], team * this.MIN_SHARE);
+        return this._line(g, c.regulars.filter(function(name) {
+            return tot(name) >= min && c.ratings[name].axes[g.axis] > 0
+                && (!g.roles || g.roles.indexOf(c.roles[name].primaryRole) >= 0);
+        }).map(function(name) {
+            return Distinctions._ipCandidate(name, c.ratings[name].axes[g.axis], g.shown(c.totals[name], c.isSeason));
+        }));
+    },
+
+    // 🏅 Libéro : centre avec la meilleure moyenne des colonnes Rec et Def du tableau Impact, par set
+    _libero(c) {
+        return this._line({ emoji: '🏅', label: 'Libéro', title: 'Meilleur Libéro', shared: true,
+            how: 'Meilleur centre en réception et défense'
+        }, c.regulars.filter(function(name) { return c.roles[name].primaryRole === 'Centre'; }).map(function(name) {
+            var r = c.impact[name];
+            var score = (r.techRec + r.techDef) / 2 / Math.max(1, PlusMinusCalculator.filmedSets(r));
+            var text = Distinctions._signed(score);
+            return { name: name, score: score, text: text, shown: Distinctions._perSet(text, 'par set') };
+        }).filter(function(r) { return r.score > 0; }));
+    },
+
+    // 🔥 Plus longue série : points gagnés d'affilée sur son service, à partir de 3
+    _serie(c) {
+        var best = {};
+        c.matches.forEach(function(match) {
+            (match.sets || []).filter(function(s) { return s.completed; }).forEach(function(set, i) {
+                var server = null, count = 0, prevHome = set.initialHomeScore || 0;
+                (set.points || []).forEach(function(pt) {
+                    var won = pt.homeScore > prevHome;
+                    prevHome = pt.homeScore;
+                    var service = (pt.rally || [])[0] || {};
+                    var by = pt.server || (service.type === 'service' && service.player); // serveur parfois non noté sur le point
+                    if (!won || pt.servingTeam !== 'home' || !by) { server = null; return; }
+                    count = by === server ? count + 1 : 1;
+                    server = by;
+                    if (!best[server] || count > best[server].count) {
+                        best[server] = { count: count, how: (c.isSeason ? 'Contre ' + (match.opponent || 'Adversaire') + ', set ' : 'Set ') + (i + 1) };
+                    }
+                });
+            });
+        });
+        var min = this.SERIE_MIN;
+        return this._line({ emoji: '🔥', label: 'Plus longue série', shared: true }, c.regulars.filter(function(name) {
+            return best[name] && best[name].count >= min;
+        }).map(function(name) {
+            var n = best[name].count;
+            return { name: name, score: n, text: String(n), how: best[name].how,
+                shown: { value: String(n), unit: 'points au service', short: n + ' pts' } };
+        }));
+    },
+
+    // 💪 Clutch : meilleur IP, calculé seulement sur les points joués avant d'être à +3 au score, c'est-à-dire avec
+    // un écart de +2 ou moins au moment du service (points de mixité compris). À +3, le set est presque toujours
+    // gagné : 108 fois sur 116 en trois saisons. Il faut avoir joué un quart de ces points, ou 5 sets, et au moins 10.
+    _clutch(c) {
+        var self = this;
+        var stats = {}, played = {}, total = 0;
+        function statsOf(name) {
+            if (!stats[name]) {
+                stats[name] = IpPlayerFlags.tag(StatsAggregator.initPlayerStats(), 'home', name);
+                stats[name]._setsPlayed = 0;
+            }
+            return stats[name];
+        }
+        c.sets.forEach(function(set) {
+            var points = set.points || [];
+            if (!points.length) return;
+            var home = set.initialHomeScore || 0, away = set.initialAwayScore || 0;
+            var kept = []; // indices des points retenus
+            points.forEach(function(pt, i) {
+                if (home - away <= self.CLUTCH_MAX_LEAD) kept.push(i);
+                home = pt.homeScore;
+                away = pt.awayScore;
+            });
+            total += kept.length;
+            var lineups = PlusMinusCalculator._getLineupAtEachPoint(set, 'home');
+            kept.forEach(function(i) {
+                lineups[i].forEach(function(name) {
+                    played[name] = (played[name] || 0) + 1;
+                    statsOf(name)._setsPlayed += 1 / points.length;
+                });
+            });
+            if (kept.length === points.length && set.stats && set.stats.home) {
+                // Jamais à +3 : tout le set compte, ses stats sont déjà faites
+                Object.keys(set.stats.home).forEach(function(name) {
+                    StatsAggregator._mergeStats(statsOf(name), set.stats.home[name]);
+                });
+                return;
+            }
+            kept.forEach(function(i) {
+                var rally = points[i].rally || [];
+                rally.forEach(function(a) { if (a.team === 'home' && a.player) statsOf(a.player); });
+                StatsRepair._processRally(rally, { home: stats }, set);
+            });
+        });
+        return this._line({ emoji: '💪', label: 'Clutch', title: 'Joueur Clutch', how: 'Meilleur IP avant d\'être à +3 au score' },
+            c.regulars.filter(function(name) {
+                return played[name] >= self.CLUTCH_MIN_POINTS
+                    && (played[name] >= total / 4 || PlusMinusCalculator.hasMinSets(c.impact[name]));
+            }).map(function(name) {
+                var ip = self._rating(stats[name], c.roles[name].primaryRole).ip, value = String(Math.round(ip));
+                return self._ipCandidate(name, ip, { value: value, unit: 'IP avant +3', short: 'IP ' + value });
+            }));
+    },
+
+    // ⚡ Side-out : part d'attaques gagnantes juste après notre réception, avant que l'adversaire ne touche le ballon.
+    // Au moins 4 attaques et 10 % de celles de l'équipe.
+    _sideOut(c) {
+        var attacks = {}, team = 0;
+        c.sets.forEach(function(set) {
+            (set.points || []).forEach(function(pt) {
+                if (pt.servingTeam !== 'away') return;
+                var rally = pt.rally || [];
+                var i = rally.findIndex(function(a) { return a.type === 'reception' && a.team === 'home'; });
+                while (i >= 0 && ++i < rally.length && rally[i].team !== 'away') {
+                    var a = rally[i];
+                    if (a.type !== 'attack' || a.attackType === 'relance' || !a.player) continue;
+                    var r = attacks[a.player] || (attacks[a.player] = { n: 0, won: 0 });
+                    r.n++;
+                    team++;
+                    if (PlusMinusCalculator._attackGrade(rally, i) === 'attplus') r.won++;
+                    break;
+                }
+            });
+        });
+        var min = Math.max(this.SIDEOUT_MIN_ATTACKS, team * this.SIDEOUT_MIN_SHARE);
+        return this._line({ emoji: '⚡', label: 'Side-out', title: 'Meilleur Side-out', shared: true, how: 'Meilleur % d\'attaque sur side-out' },
+            c.regulars.filter(function(name) {
+                return attacks[name] && attacks[name].n >= min && attacks[name].won > 0;
+            }).map(function(name) {
+                var r = attacks[name], shown = Distinctions._percent(r.won, r.n, 'attaques gagnantes');
+                return { name: name, score: r.won / r.n, text: shown.value, shown: shown };
+            }));
+    },
+
+    // Saison affichée, ou null si plusieurs (Saisons ALL)
+    _season(c) {
+        var seasons = c.matches.map(SeasonSelector.seasonOf);
+        return seasons.length && seasons.every(function(s) { return s === seasons[0]; }) ? seasons[0] : null;
+    },
+
+    // 📣 Joueur leader : vote de l'équipe (JOUEUR_LEADER). Dernier tant que pas rempli : sans élu, la ligne
+    // reste en dernier du groupe Collectif (voir compute). Avec un élu, elle passe en premier.
+    _leader(c) {
+        var season = this._season(c);
+        var line = { emoji: '📣', label: 'Joueur leader', title: 'Joueur leader', winners: [], podium: [] };
+        var name = this.JOUEUR_LEADER[season];
+        if (name) return Object.assign(line, { winners: [{ name: name }], unit: 'vote de l\'équipe', short: 'Vote' });
+        var lastVote = Object.keys(this.JOUEUR_LEADER).sort().pop() || '';
+        if (!season) return null; // plusieurs saisons à la fois
+        return Object.assign(line, season > lastVote ? { none: 'À élire', unit: 'en fin de saison' } : { none: 'Pas de vote' });
+    },
+
+    // 🍀 Porte-bonheur : meilleur +/− par set (colonne +/− du tableau Impact, en Moy). Caché s'il n'est pas positif.
+    _porteBonheur(c) {
+        var line = this._line({ emoji: '🍀', label: 'Porte-bonheur', shared: true, how: 'Meilleur +/− par set' }, c.regulars.map(function(name) {
+            var r = c.impact[name], score = r.plusMinus / Math.max(1, r.proratedSets), text = Distinctions._signed(score);
+            return { name: name, score: score, text: text, shown: Distinctions._perSet(text, 'par set') };
+        }).filter(function(r) { return r.score > 0; }));
+        return line.winners.length ? line : null;
+    },
+
+    // 📈 Progression : plus forte hausse de l'IP depuis la saison passée, avec au moins 5 sets sur chacune des deux.
+    // Cachée si personne n'a progressé, ou si la saison passée n'est pas encore chargée.
+    _progression(c, filter) {
+        var season = this._season(c);
+        if (!season) return null;
+        var year = parseInt(season, 10), previous = (year - 1) + '-' + year;
+        if (!MatchStore.isReady(previous)) return null;
+        var matches = HistoriqueData.getCompletedMatches().filter(function(m) { return SeasonSelector.seasonOf(m) === previous; });
+        var before = this._context(filter ? filter(matches) : matches, true);
+        var line = this._line({ emoji: '📈', label: 'Progression', title: 'Meilleure Progression', shared: true }, Object.keys(c.ratings).filter(function(name) {
+            return [before, c].every(function(s) {
+                return s.ratings[name] && s.impact[name] && PlusMinusCalculator.hasMinSets(s.impact[name]);
+            });
+        }).map(function(name) {
+            var was = Math.round(before.ratings[name].ip), now = Math.round(c.ratings[name].ip);
+            return { name: name, score: now - was, text: '+' + (now - was),
+                how: 'IP ' + was + ' la saison passée, ' + now + ' cette saison',
+                shown: { value: '+' + (now - was), unit: 'IP', short: '+' + (now - was) + ' IP' } };
+        }).filter(function(r) { return r.score > 0; }));
+        return line.winners.length ? line : null;
+    },
+
+    // 🎭 Polyvalent : plus grande part des sets joués hors de son poste principal. Au moins 2 postes et 5 sets.
+    _polyvalent(c) {
+        var minSets = PlusMinusCalculator.MIN_SETS;
+        var line = this._line({ emoji: '🎭', label: 'Polyvalent', title: 'Joueur Polyvalent' }, c.regulars.map(function(name) {
+            var sets = c.roles[name].roles; // sets par poste
+            var roles = Object.keys(sets).sort(function(a, b) { return sets[b] - sets[a]; });
+            var total = roles.reduce(function(a, r) { return a + sets[r]; }, 0);
+            if (roles.length < 2 || total < minSets) return null;
+            var pct = Utils.pctParts(roles.map(function(r) { return sets[r]; }), total);
+            var text = roles.length + ' postes';
+            return { name: name, score: 1 - sets[roles[0]] / total, text: text,
+                // Barre entière = tout son temps de jeu, une couleur par poste
+                parts: roles.map(function(r, i) { return { role: r, share: pct[i] }; }),
+                how: roles.map(function(r, i) { return r + ' ' + pct[i] + '\u00a0%'; }).join(', '),
+                shown: { value: String(roles.length), unit: 'postes', short: text } };
+        }).filter(Boolean));
+        return line.winners.length ? line : null;
+    },
+
+    // --- Affichage ---
+    render(matches, opts) {
+        var self = this;
+        var d = this.compute(matches, opts);
+        return '<div class="distinctions">' + this._renderLine(d.mvp, d.roles, 'distinction-mvp') +
+            d.groups.filter(function(g) { return g.lines.length; }).map(function(g) {
+                return '<div class="distinctions-group">' + g.title + '</div>' +
+                    g.lines.map(function(line) { return self._renderLine(line, d.roles); }).join('');
+            }).join('') +
+            '<p class="distinctions-foot">' + d.foot + '</p></div>';
+    },
+
+    _renderLine(line, roles, cls) {
+        var esc = Utils.escapeHtml;
+        function color(name) { return (roles[name] && BilanView.ROLE_COLORS[roles[name].primaryRole]) || '#5f6368'; }
+        // Titre partagé : une phrase commune, sinon une par gagnant
+        var hows = line.winners.map(function(w) { return w.how; }).filter(Boolean);
+        if (hows.every(function(how) { return how === hows[0]; })) hows = hows.slice(0, 1);
+        else hows = line.winners.map(function(w) { return w.how + ' (' + w.name + ')'; });
+        var head = '<span class="distinction-emoji">' + line.emoji + '</span>' +
+            '<span class="distinction-title"><span class="distinction-label">' + line.label + (hows.length ? '<i aria-hidden="true">▾</i>' : '') + '</span>' +
+            '<span class="distinction-name' + (line.winners.length ? '' : ' distinction-none') + '">' +
+            (line.winners.map(function(w) {
+                return '<span>' + esc(w.name) + '<span class="bilan-role-dot" style="background:' + color(w.name) + '"></span></span>';
+            }).join(' ') || line.none || '−') + '</span></span>' +
+            '<span class="distinction-value">' + (line.value ? '<b>' + line.value + '</b>' : '') + (line.unit || '') + '</span>';
+        cls = 'distinction' + (cls ? ' ' + cls : '');
+        if (!hows.length) return '<div class="' + cls + '"><div class="distinction-head">' + head + '</div></div>';
+        // name : ouvrir une carte ferme la précédente
+        return '<details class="' + cls + '" name="distinction"><summary class="distinction-head">' + head + '</summary>' +
+            '<div class="distinction-more">' + hows.map(function(how) { return '<p>' + esc(how) + '</p>'; }).join('') + (line.podium.length > 1
+                ? '<ol>' + line.podium.map(function(p) {
+                    var bar = (p.parts || [{ share: p.share }]).map(function(part) {
+                        return '<i style="width:' + part.share + '%;background:' + (BilanView.ROLE_COLORS[part.role] || color(p.name)) + '"></i>';
+                    }).join('');
+                    return '<li><span>' + esc(p.name) + '</span><span class="distinction-bar">' + bar + '</span><b>' + p.text + '</b></li>';
+                }).join('') + '</ol>' : '') +
+            '</div></details>';
+    },
+
+    // Résumé de l'année (recap.js) : une entrée par nom, sans le MVP ni les lignes sans nom.
+    // highlight = chiffre et unité, short = version courte pour les listes.
+    forRecap(matches) {
+        var list = [];
+        this.compute(matches, { isSeason: true }).groups.forEach(function(g) {
+            g.lines.forEach(function(line) {
+                line.winners.forEach(function(w) {
+                    list.push({ emoji: line.emoji, label: line.title, name: w.name, short: line.short, detail: w.how || '',
+                        highlight: [line.value, line.unit].filter(Boolean).join(' ') });
+                });
+            });
+        });
+        return list;
     }
 };
 
@@ -8096,7 +7369,7 @@ const RankingView = {
             var teamColor = getTeamColor(team.name);
             html += '<tr class="ranking-row" data-team="' + team.name.replace(/"/g, '&quot;') + '">';
             html += '<td>' + (idx + 1) + '</td>';
-            html += '<td class="ranking-team-name"><span class="ranking-team-badge" style="background:' + teamColor + '">' + team.name + '</span></td>';
+            html += '<td class="ranking-team-name"><span class="ranking-team-badge" style="background:' + teamColor + '">' + Utils.escapeHtml(team.name) + '</span></td>';
             html += '<td class="ranking-matchcount">' + team.matchCount + '</td>';
             html += '<td class="ranking-ip-cell">' + team.ipAll + '</td>';
             html += '<td class="ranking-ip-cell">' + team.ipStarters + '</td>';
@@ -8191,6 +7464,7 @@ const RankingView = {
         var vals = axes.map(function(a) { return scores[a.key] || 0; });
         if (!vals.some(function(v) { return v > 0; })) return '';
         var cx = 60, cy = 56, maxR = opts.compact ? 33 : 40;
+        color = Theme.color(color);
         var fontSize = opts.compact ? 10.5 : 7.5;
         var pc = function(r, ang) { return BilanView.polarToCartesian(cx, cy, r, ang); };
         var fmt = function(pt) { return pt.x.toFixed(1) + ',' + pt.y.toFixed(1); };
@@ -8222,21 +7496,21 @@ const RankingView = {
         svg += '<polygon points="' + poly + '" fill="' + color + '" fill-opacity="' + fillOp.toFixed(2) + '"/>';
         [1 / 3, 2 / 3, 1].forEach(function(sc) {
             svg += '<polygon points="' + axes.map(function(a) { return fmt(pc(maxR * sc, a.angle)); }).join(' ') +
-                '" fill="none" stroke="#a9aeb4" stroke-opacity="0.8" stroke-width="' + (sc === 1 ? 0.9 : 0.6) + '"/>';
+                '" fill="none" stroke="var(--chart-grid-strong)" stroke-opacity="0.8" stroke-width="' + (sc === 1 ? 0.9 : 0.6) + '"/>';
         });
         axes.forEach(function(a) {
             var pt = pc(maxR, a.angle);
-            svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + pt.x.toFixed(1) + '" y2="' + pt.y.toFixed(1) + '" stroke="#a9aeb4" stroke-opacity="0.7" stroke-width="0.5"/>';
+            svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + pt.x.toFixed(1) + '" y2="' + pt.y.toFixed(1) + '" stroke="var(--chart-grid-strong)" stroke-opacity="0.7" stroke-width="0.5"/>';
         });
         if (avg) {
             var avgPoly = axes.map(function(a) { return fmt(pc(rad(a.key, avg[a.key] || 0), a.angle)); }).join(' ');
-            svg += '<polygon points="' + avgPoly + '" fill="none" stroke="#80868b" stroke-width="0.9" stroke-dasharray="2.5,2"/>';
+            svg += '<polygon points="' + avgPoly + '" fill="none" stroke="var(--tx-80868b)" stroke-width="0.9" stroke-dasharray="2.5,2"/>';
         }
         svg += '<polygon points="' + poly + '" fill="none" stroke="' + color + '" stroke-width="1.4" stroke-linejoin="round"/>';
         axes.forEach(function(a, i) {
             if (vals[i] <= 0) return;
             var pt = pc(rad(a.key, vals[i]), a.angle);
-            svg += '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="1.8" fill="#fff" stroke="' + color + '" stroke-width="1"/>';
+            svg += '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="1.8" fill="var(--bg-primary)" stroke="' + color + '" stroke-width="1"/>';
         });
         // V29.94 : variante sans libellés, cadrée sur le radar (carte du match sur téléphone)
         var tightSvg = opts.compact
@@ -8250,7 +7524,7 @@ const RankingView = {
             var dy = opts.compact ? (sin < -0.7 ? -1.5 : (sin > 0.7 ? 9 : 4)) : (sin < -0.7 ? -1 : (sin > 0.7 ? 7 : 3));
             svg += '<text x="' + pt.x.toFixed(1) + '" y="' + (pt.y + dy).toFixed(1) + '" text-anchor="' + anchor +
                 '" font-size="' + fontSize + '" font-weight="500" font-family="Google Sans, Roboto, sans-serif" fill="' +
-                (vals[i] > 0 ? '#5f6368' : '#bdc1c6') + '">' + a.label + '</text>';
+                (vals[i] > 0 ? 'var(--text-secondary)' : 'var(--text-faint)') + '">' + a.label + '</text>';
         });
         svg += '</svg>';
 
@@ -8309,8 +7583,8 @@ const RankingView = {
             var teamColor = getTeamColor(p.teamName);
             var r = '<tr class="ranking-row ranking-player-row' + (p.ranked ? '' : ' ranking-row-lowvol') + '" data-player-name="' + p.name.replace(/"/g, '&quot;') + '" data-player-team="' + p.teamName.replace(/"/g, '&quot;') + '" data-player-role="' + p.role + '">';
             r += '<td>' + (p.ranked ? rank : '–') + '</td>';
-            r += '<td><span class="bilan-role-dot" style="background:' + p.roleColor + '"></span> ' + p.name + '</td>';
-            r += '<td class="ranking-matchcount"><span class="ranking-team-badge ranking-team-badge-sm" style="background:' + teamColor + '">' + p.teamName + '</span></td>';
+            r += '<td><span class="bilan-role-dot" style="background:' + p.roleColor + '"></span> ' + Utils.escapeHtml(p.name) + '</td>';
+            r += '<td class="ranking-matchcount"><span class="ranking-team-badge ranking-team-badge-sm" style="background:' + teamColor + '">' + Utils.escapeHtml(p.teamName) + '</span></td>';
             r += '<td class="ranking-ip-cell">' + p.val;
             if (isAxis) r += '<span class="ranking-axis-vol" title="' + p.vol + ' ' + axisDef.unit + '">' + p.vol + '</span>';
             r += '</td>';
@@ -8748,11 +8022,6 @@ const ProgressionView = {
 
     // ========== DATA COMPUTATION ==========
 
-    _parseMatchId(id) {
-        var parts = (id || '').split('_');
-        return parts.length >= 3 ? { season: parts[1], num: parseInt(parts[2]) || 0 } : { season: '0', num: 0 };
-    },
-
     _computeAllData() {
         var matches = SeasonSelector.getFilteredMatches().slice();
         if (matches.length === 0) return null;
@@ -8862,7 +8131,7 @@ const ProgressionView = {
             var playedMatches = pd.matchData.filter(function(d) { return d.played; });
             if (playedMatches.length === 0) return;
 
-            var color = self.PLAYER_COLORS[name] || self.DEFAULT_PALETTE[colorIdx % self.DEFAULT_PALETTE.length];
+            var color = Theme.color(self.PLAYER_COLORS[name] || self.DEFAULT_PALETTE[colorIdx % self.DEFAULT_PALETTE.length]);
             colorIdx++;
 
             var lastPlayed = playedMatches[playedMatches.length - 1];
@@ -8988,9 +8257,9 @@ const ProgressionView = {
         this._data.players.forEach(function(p) {
             var sel = self._selectedPlayers[p.name] !== false;
             var roleColor = BilanView.ROLE_COLORS[p.role] || '#999';
-            html += '<div class="prog-card ' + (sel ? 'selected' : 'dimmed') + '" data-player="' + p.name + '" style="--prog-player-color: ' + p.color + '">';
+            html += '<div class="prog-card ' + (sel ? 'selected' : 'dimmed') + '" data-player="' + Utils.escapeHtml(p.name) + '" style="--prog-player-color: ' + p.color + '">';
             html += '<div class="prog-card-header">';
-            html += '<span class="prog-card-name">' + p.name + '</span>';
+            html += '<span class="prog-card-name">' + Utils.escapeHtml(p.name) + '</span>';
             html += '<span class="prog-card-role" style="background:' + roleColor + '">' + p.role + '</span>';
             html += '</div>';
             html += '<div class="prog-card-ip" style="color:' + p.color + '">' + (p.lastIP || '—') + '</div>';
@@ -9001,7 +8270,7 @@ const ProgressionView = {
             var trend = self._computeTrend(played, self._radarIP(p.name));
             html += '<div class="prog-card-trend ' + trend.cls + '">' + trend.text + '</div>';
 
-            html += '<canvas class="prog-sparkline" data-player="' + p.name + '"></canvas>';
+            html += '<canvas class="prog-sparkline" data-player="' + Utils.escapeHtml(p.name) + '"></canvas>';
             html += '</div>';
         });
         html += '</div></div>';
@@ -9132,7 +8401,7 @@ const ProgressionView = {
             });
             if (cells.every(function(c) { return c === null; })) return;
 
-            html += '<tr><td><span class="prog-player-dot" style="background:' + p.color + '"></span><span class="prog-player-name">' + p.name + '</span></td>';
+            html += '<tr><td><span class="prog-player-dot" style="background:' + p.color + '"></span><span class="prog-player-name">' + Utils.escapeHtml(p.name) + '</span></td>';
             var prev = null;
             cells.forEach(function(c) {
                 if (c === null) { html += '<td class="prog-seasons-empty">—</td>'; return; }
@@ -9177,7 +8446,7 @@ const ProgressionView = {
             var diffR = Math.round(diff);
 
             html += '<tr>';
-            html += '<td><span class="prog-player-dot" style="background:' + p.color + '"></span><span class="prog-player-name">' + p.name + '</span></td>';
+            html += '<td><span class="prog-player-dot" style="background:' + p.color + '"></span><span class="prog-player-name">' + Utils.escapeHtml(p.name) + '</span></td>';
             html += '<td>' + avg.toFixed(metric.decimals) + (metric.unit || '') + '</td>';
             html += '<td>' + rolling.toFixed(metric.decimals) + (metric.unit || '') + '</td>';
             html += '<td class="' + (diffR >= 0 ? 'prog-diff-positive' : 'prog-diff-negative') + '">' + (diffR > 0 ? '+' : '') + diffR + '%</td>';
@@ -9222,7 +8491,7 @@ const ProgressionView = {
             var diff = avg1 !== 0 ? ((avg2 - avg1) / Math.abs(avg1) * 100) : 0;
 
             html += '<tr>';
-            html += '<td><span class="prog-player-dot" style="background:' + p.color + '"></span><span class="prog-player-name">' + p.name + '</span></td>';
+            html += '<td><span class="prog-player-dot" style="background:' + p.color + '"></span><span class="prog-player-name">' + Utils.escapeHtml(p.name) + '</span></td>';
             html += '<td>' + avg1.toFixed(metric.decimals) + (metric.unit || '') + '</td>';
             html += '<td>' + avg2.toFixed(metric.decimals) + (metric.unit || '') + '</td>';
             html += '<td class="' + (diff >= 0 ? 'prog-diff-positive' : 'prog-diff-negative') + '">' + (diff >= 0 ? '+' : '') + diff.toFixed(0) + '%</td>';
@@ -9283,7 +8552,7 @@ const ProgressionView = {
         var segs = this._seasonSegments();
         if (segs.length < 2) return;
         ctx.save();
-        ctx.strokeStyle = '#c4c7cc';
+        ctx.strokeStyle = Theme.css('--chart-season');
         ctx.lineWidth = 1;
         ctx.setLineDash([2, 4]);
         var bounds = this._seasonBounds(xPos, left, right);
@@ -9297,7 +8566,7 @@ const ProgressionView = {
         ctx.setLineDash([]);
         // Libellés « 2024-25 » centrés sur chaque saison (seulement s'ils tiennent)
         ctx.font = '500 10px Roboto, sans-serif';
-        ctx.fillStyle = '#9aa0a6';
+        ctx.fillStyle = Theme.css('--text-muted');
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
         segs.forEach(function(seg, si) {
@@ -9313,9 +8582,9 @@ const ProgressionView = {
 
     _drawGrid(ctx, yPos, yMin, yMax, left, right, w, fmt) {
         ctx.save();
-        ctx.strokeStyle = '#eef0f2';
+        ctx.strokeStyle = Theme.css('--bd-eef0f2');
         ctx.lineWidth = 1;
-        ctx.fillStyle = '#9aa0a6';
+        ctx.fillStyle = Theme.css('--text-muted');
         ctx.font = '10px Roboto, sans-serif';
         ctx.textAlign = 'right';
         for (var gi = 0; gi <= 4; gi++) {
@@ -9362,7 +8631,7 @@ const ProgressionView = {
         pts.forEach(function(pt) {
             ctx.beginPath();
             ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
-            ctx.fillStyle = '#fff';
+            ctx.fillStyle = Theme.css('--bg-primary');
             ctx.fill();
             ctx.strokeStyle = color;
             ctx.lineWidth = 1.25;
@@ -9464,8 +8733,8 @@ const ProgressionView = {
             ];
         } else {
             series = [
-                { vals: this._data.teamData.map(function(d) { return d && d[metricKey] != null ? d[metricKey] * mul : null; }), color: '#0056D2', team: 'home', label: 'Jen' },
-                { vals: this._data.awayData.map(function(d) { return d && d[metricKey] != null ? d[metricKey] * mul : null; }), color: '#ea4335', team: 'away', label: 'Adversaire' }
+                { vals: this._data.teamData.map(function(d) { return d && d[metricKey] != null ? d[metricKey] * mul : null; }), color: Theme.color('#0056D2'), team: 'home', label: 'Jen' },
+                { vals: this._data.awayData.map(function(d) { return d && d[metricKey] != null ? d[metricKey] * mul : null; }), color: Theme.color('#ea4335'), team: 'away', label: 'Adversaire' }
             ];
         }
 
@@ -9495,7 +8764,7 @@ const ProgressionView = {
         this._drawSeasonDividers(ctx, xPos, pad.top, pad.top + chartH, pad.left, w - pad.right);
 
         // Labels adversaires en bas + pastille résultat
-        ctx.fillStyle = '#5f6368';
+        ctx.fillStyle = Theme.css('--text-secondary');
         ctx.font = labelFont;
         var spacing = numMatches > 1 ? chartW / (numMatches - 1) : chartW;
         // Inclinées : espacement perpendiculaire mini 11 px entre deux libellés affichés
@@ -9529,7 +8798,7 @@ const ProgressionView = {
                 ctx.arc(lx, dotY, 2.5, 0, Math.PI * 2);
                 ctx.fillStyle = res === 'win' ? '#34a853' : res === 'loss' ? '#ea4335' : '#f59e0b';
                 ctx.fill();
-                ctx.fillStyle = '#5f6368';
+                ctx.fillStyle = Theme.css('--text-secondary');
             }
         }
 
@@ -9578,7 +8847,7 @@ const ProgressionView = {
         var self = this;
         requestAnimationFrame(function() {
             self._data.players.forEach(function(p) {
-                var canvas = container.querySelector('canvas.prog-sparkline[data-player="' + p.name + '"]');
+                var canvas = container.querySelector('canvas.prog-sparkline[data-player="' + CSS.escape(p.name) + '"]');
                 if (!canvas) return;
                 var played = p.matchData.filter(function(d) { return d.played; });
                 var vals = played.map(function(d) { return d.ip || 0; });
@@ -10062,9 +9331,9 @@ const StatsVisuellesView = {
         html += '<div class="sv-player-chips">';
         players.forEach(function(p) {
             var active = self._selectedPlayers[p.name] !== false ? ' active' : '';
-            html += '<button class="sv-player-chip' + active + '" data-player="' + p.name + '" style="--sv-player-color:' + p.color + '">';
+            html += '<button class="sv-player-chip' + active + '" data-player="' + Utils.escapeHtml(p.name) + '" style="--sv-player-color:' + p.color + '">';
             html += '<span class="sv-role-dot" style="background:' + p.roleColor + '"></span>';
-            html += p.name;
+            html += Utils.escapeHtml(p.name);
             html += '</button>';
         });
         html += '</div></div>';
@@ -10114,7 +9383,7 @@ const StatsVisuellesView = {
             var label = 'vs ' + (m.opponent || '?');
             if (m.sets) label += ' (' + m.sets.length + ' sets)';
             var sel = (this._selectedMatch === m.id) ? ' selected' : '';
-            html += '<option value="' + m.id + '"' + sel + '>' + label + '</option>';
+            html += '<option value="' + Utils.escapeHtml(m.id) + '"' + sel + '>' + Utils.escapeHtml(label) + '</option>';
         }.bind(this));
         html += '</select></div>';
         return html;
@@ -10215,7 +9484,7 @@ const StatsVisuellesView = {
                     if (!name || seen[name]) return;
                     seen[name] = true;
                     if (!playerMap[name]) {
-                        var color = (ProgressionView.PLAYER_COLORS && ProgressionView.PLAYER_COLORS[name]) || '#0056D2';
+                        var color = Theme.color((ProgressionView.PLAYER_COLORS && ProgressionView.PLAYER_COLORS[name]) || '#0056D2');
                         playerMap[name] = { name: name, role: '', roleColor: '#999', color: color };
                         roleCounts[name] = {};
                     }
@@ -10672,7 +9941,7 @@ const StatsVisuellesView = {
         var offscreen = document.createElement('canvas');
         offscreen.width = w;
         offscreen.height = h;
-        var ctx = offscreen.getContext('2d');
+        var ctx = offscreen.getContext('2d', { willReadFrequently: true });
 
         // Accumulate density using alpha channel on a black canvas.
         // Use a Float32 array to avoid 255 clamping, then normalize at the end.
@@ -10729,37 +9998,6 @@ const StatsVisuellesView = {
         return { canvas: offscreen, ctx: ctx, maxDensity: maxDensity, density: density, w: w, h: h };
     },
 
-    // Colorize grayscale layer with a single color + alpha mapping
-    _colorizeLayer(layer, colorArr, maxAlpha) {
-        var ctx = layer.ctx;
-        var w = layer.canvas.width;
-        var h = layer.canvas.height;
-        var imgData = ctx.getImageData(0, 0, w, h);
-        var data = imgData.data;
-        var r = colorArr[0][0], g = colorArr[0][1], b = colorArr[0][2];
-
-        // Find max value for normalization
-        var maxVal = 0;
-        for (var i = 0; i < data.length; i += 4) {
-            if (data[i] > maxVal) maxVal = data[i];
-        }
-        if (maxVal === 0) { ctx.putImageData(imgData, 0, 0); return; }
-
-        for (var i = 0; i < data.length; i += 4) {
-            var val = data[i]; // white channel = density
-            if (val === 0) {
-                data[i + 3] = 0;
-                continue;
-            }
-            var t = Math.pow(val / maxVal, 0.6); // gamma to spread mid-tones
-            data[i] = r;
-            data[i + 1] = g;
-            data[i + 2] = b;
-            data[i + 3] = Math.round(t * maxAlpha * 255);
-        }
-        ctx.putImageData(imgData, 0, 0);
-    },
-
     // Colorize grayscale layer with heat palette (default: vibrant rainbow, or custom palette)
     _colorizeLayerHeat(layer, palette, maxOpacity) {
         palette = palette || this._HEAT_PALETTE;
@@ -10804,48 +10042,6 @@ const StatsVisuellesView = {
             data[i + 3] = Math.round(alpha * hmAlpha * maxOpacity);
         }
         ctx.putImageData(imgData, 0, 0);
-    },
-
-    // Draw iso-density contour lines on the main canvas
-    _drawContours(ctx, layer, nLevels, color) {
-        if (!layer.density || layer.maxDensity === 0) return;
-        var d = layer.density;
-        var w = layer.w;
-        var h = layer.h;
-        var max = layer.maxDensity;
-        color = color || 'rgba(255,255,255,0.6)';
-
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.2;
-        ctx.lineJoin = 'round';
-
-        // For each contour level, find boundary pixels and trace
-        for (var level = 1; level <= nLevels; level++) {
-            var threshold = (level / (nLevels + 1)) * max;
-            ctx.beginPath();
-            // Scan for boundary pixels (where density crosses the threshold)
-            // Step by 2 for performance
-            for (var y = 1; y < h - 1; y += 2) {
-                for (var x = 1; x < w - 1; x += 2) {
-                    var idx = y * w + x;
-                    var val = d[idx];
-                    if (val >= threshold) {
-                        // Check if any neighbor is below threshold (= boundary)
-                        var isEdge = (
-                            d[idx - 1] < threshold ||
-                            d[idx + 1] < threshold ||
-                            d[idx - w] < threshold ||
-                            d[idx + w] < threshold
-                        );
-                        if (isEdge) {
-                            ctx.moveTo(x, y);
-                            ctx.arc(x, y, 0.8, 0, Math.PI * 2);
-                        }
-                    }
-                }
-            }
-            ctx.stroke();
-        }
     },
 
     // Draw color legend bar under the court
@@ -10931,6 +10127,7 @@ const StatsVisuellesView = {
 
         // Measure actual element positions for coordinate mapping
         var courtRect = court.getBoundingClientRect();
+        if (!courtRect.width || !courtRect.height) return; // onglet quitté avant le dessin
         var wrapperEl = document.querySelector('.sv-court-wrapper');
         this._layout = {
             court: courtRect,
@@ -11066,13 +10263,13 @@ const StatsVisuellesView = {
                     b.classList.toggle('active', isActive);
                     var color = self.RESULT_COLORS[b.dataset.result];
                     if (color) {
-                        b.style.background = isActive ? color : '#fff';
+                        b.style.background = isActive ? color : 'var(--bg-primary)';
                         b.style.borderColor = color;
                         b.style.color = isActive ? '#fff' : color;
                     } else {
-                        b.style.background = isActive ? 'var(--accent-blue)' : '#fff';
-                        b.style.borderColor = isActive ? 'var(--accent-blue)' : '#d1d5db';
-                        b.style.color = isActive ? '#fff' : '#6b7280';
+                        b.style.background = isActive ? 'var(--accent-blue)' : 'var(--bg-primary)';
+                        b.style.borderColor = isActive ? 'var(--accent-blue)' : 'var(--bd-d1d5db)';
+                        b.style.color = isActive ? '#fff' : 'var(--tx-6b7280)';
                     }
                 });
                 self._updateArrows();
@@ -11148,16 +10345,22 @@ const TabNav = {
     currentTab: 'yearStats',
 
     init() {
-        var saved = sessionStorage.getItem('historique_tab');
-        if (saved) {
-            this.switchTo(saved);
-        }
+        this.currentTab = sessionStorage.getItem('historique_tab') || this.currentTab;
+    },
+
+    /** Oublie le rendu de toutes les vues : chacune se refait à son prochain affichage. */
+    resetViews() {
+        [MatchStatsView, YearStatsView, SetsPlayedView, RankingView, ProgressionView].forEach(function(view) {
+            view._rendered = false;
+        });
+        StatsVisuellesView._container = null;
+        ImpactView._seasonIP = null;
+        ImpactView._oppIP = {};
     },
 
     switchTo(tab) {
         this.currentTab = tab;
         sessionStorage.setItem('historique_tab', tab);
-        if (typeof AppAnalytics !== 'undefined') AppAnalytics.trackAction('tab_switch', { tab: tab });
 
         document.querySelectorAll('.main-tabs .tab-btn').forEach(function(btn) {
             btn.classList.toggle('active', btn.dataset.tab === tab);
@@ -11176,7 +10379,8 @@ const TabNav = {
             content.classList.toggle('active', content.id === 'content-' + tab);
         });
 
-        // Lazy-load le contenu de l'onglet
+        // Contenu de l'onglet, sauf si les matchs de la saison ne sont pas encore là (ballon affiché)
+        if (!PageLoader.update()) return;
         switch (tab) {
             case 'matchStats': MatchStatsView.render(); break;
             case 'yearStats': YearStatsView.render(); break;
@@ -11194,11 +10398,34 @@ const MatchStatsView = {
     currentSetFilter: 'all',
     currentCategory: 'service',
     _rendered: false,
+    _userPicked: false,   // un match a été choisi dans la liste
+    _reopenId: null,      // match à rouvrir au prochain rendu
+    _reopenSet: null,
 
     render() {
         if (this._rendered) return;
         this.renderMatchGrid();
         this._rendered = true;
+    },
+
+    /** Matchs de la saison affichée, du plus récent au plus ancien (ordre de la liste déroulante). */
+    _sortedMatches() {
+        return SeasonSelector.getFilteredMatches().slice().sort(function(a, b) {
+            return (b.matchDate || b.timestamp || 0) - (a.matchDate || a.timestamp || 0);
+        });
+    },
+
+    /**
+     * Les données viennent de changer : retient quel match rouvrir au prochain rendu.
+     * Si la personne n'a pas choisi de match, le plus récent s'ouvre comme à l'arrivée.
+     */
+    keepSelection() {
+        if (this.currentMatch) {
+            this._reopenId = this._userPicked ? this.currentMatch.id : null;
+            this._reopenSet = this.currentSetFilter;
+        }
+        this.selectedMatchIndex = null;
+        this.currentMatch = null;
     },
 
     renderMatchGrid() {
@@ -11218,7 +10445,7 @@ const MatchStatsView = {
         emptyState.style.display = 'none';
         matchesContainer.style.display = 'block';
 
-        var sorted = matchHistory.slice().sort(function(a, b) { return (b.matchDate || b.timestamp || 0) - (a.matchDate || a.timestamp || 0); });
+        var sorted = this._sortedMatches();
         var self = this;
 
         // Générer les options du select
@@ -11245,24 +10472,28 @@ const MatchStatsView = {
         matchSelect.onchange = function() {
             var index = parseInt(matchSelect.value);
             if (!isNaN(index)) {
+                self._userPicked = true;
                 self.selectMatch(index);
             }
         };
 
-        // Auto-sélectionner le premier match seulement au tout premier rendu
+        // Au premier rendu : rouvrir le match consulté, sinon le plus récent
         if (this.selectedMatchIndex === null && sorted.length > 0 && !this._rendered) {
-            matchSelect.value = '0';
-            this.selectMatch(0);
+            var reopenId = this._reopenId;
+            var index = sorted.findIndex(function(m) { return m.id === reopenId; });
+            var setFilter = index >= 0 ? this._reopenSet : null;
+            this._reopenId = null;
+            this.selectMatch(Math.max(0, index));
+            var setTab = setFilter && document.querySelector('#detailSetTabs [data-set="' + setFilter + '"]');
+            if (setTab && setFilter !== 'bilan') setTab.click();
         }
     },
 
     selectMatch(index) {
-        var matchHistory = SeasonSelector.getFilteredMatches();
-        var sorted = matchHistory.slice().sort(function(a, b) { return (b.matchDate || b.timestamp || 0) - (a.matchDate || a.timestamp || 0); });
-        var match = sorted[index];
+        var match = this._sortedMatches()[index];
         if (!match) return;
 
-        if (typeof AppAnalytics !== 'undefined') AppAnalytics.trackAction('match_select', { opponent: match.opponent || '' });
+        trackAction('match_select', { opponent: match.opponent || '' });
 
         this.selectedMatchIndex = index;
         this.currentMatch = match;
@@ -11281,6 +10512,7 @@ const MatchStatsView = {
         this.setupDeleteButton(match);
         this.setupDatePicker(match);
         this.setupExportButton(match);
+        this.setupJsonDownloadButton(match);
 
         document.getElementById('matchDetailContainer').classList.add('active');
     },
@@ -11332,8 +10564,8 @@ const MatchStatsView = {
         var container = document.getElementById('detailDistinctionsLink');
         if (!container) return;
 
-        var completedSets = (match.sets || []).filter(function(s) { return s.completed; });
-        if (completedSets.length === 0) {
+        // Match non filmé : rien à distinguer
+        if (!(match.sets || []).some(function(s) { return s.completed && s.points && s.points.length; })) {
             container.innerHTML = '';
             container.style.display = 'none';
             return;
@@ -11346,15 +10578,7 @@ const MatchStatsView = {
 
         var btn = document.getElementById('matchDistinctionsBtn');
         btn.addEventListener('click', function() {
-            var homeTotals = StatsAggregator.aggregateStats(completedSets, 'home');
-            var homeRoles = BilanView.getPlayerRoles(match, 'home');
-            var statCategories = ['service', 'reception', 'pass', 'attack', 'relance', 'defense', 'block'];
-            var homePlayers = Object.keys(homeTotals).filter(function(name) {
-                if (!homeRoles[name]) return false;
-                var p = homeTotals[name];
-                return statCategories.some(function(cat) { return p[cat] && p[cat].tot > 0; });
-            });
-            var html = BilanView.renderDistinctions(homeTotals, homeRoles, homePlayers, completedSets, [match]);
+            var html = Distinctions.render([match]);
             DistinctionsModal.open(html, 'Distinctions \u2014 vs ' + (match.opponent || 'Adversaire'));
         });
     },
@@ -11809,8 +11033,11 @@ const MatchStatsView = {
             match.matchDate = dateObj.getTime();
 
             // Sauvegarder
-            Storage.saveMatch(match);
-            HistoriqueData.invalidateCache();
+            Storage.saveMatchDate(match.id, match.matchDate).catch(function(err) {
+                console.warn('[Historique] Date non enregistrée :', err.message);
+                SyncToast.syncFailed('saveDate');
+            });
+            HistoriqueData.touch();
 
             // Mettre à jour l'affichage meta
             self.renderDetailHeader(match);
@@ -11828,6 +11055,95 @@ const MatchStatsView = {
             self.exportStats(match);
             self._closeGearMenu();
         };
+    },
+
+    /**
+     * V30.17 : télécharger le JSON d'un match (admin connecté, en localhost seulement), tel qu'il est dans Firestore
+     * (relu sur le serveur, en lecture seule) : en mémoire, le match est retouché pour l'affichage
+     * (alias de joueurs, aces, réparations). Même format qu'une entrée de matches_plain.json :
+     * id, date, dateSource, puis tous les champs du document.
+     */
+    setupJsonDownloadButton(match) {
+        var btn = document.getElementById('detailJsonBtn');
+        if (!btn) return;
+        var self = this;
+
+        // Admin connecté ET page servie en local (Mac) : jamais sur le site en ligne
+        function autorise() {
+            var h = location.hostname;
+            var local = h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1';
+            return local && typeof FirebaseSync !== 'undefined' && FirebaseSync.isAdmin();
+        }
+        btn.style.display = autorise() ? '' : 'none';
+
+        btn.onclick = async function() {
+            if (!autorise()) {
+                alert('Téléchargement réservé à l\'admin connecté, sur le site local (localhost).');
+                return;
+            }
+            self._closeGearMenu();
+            var data = null;
+            try {
+                data = await FirebaseSync.getMatch(match.id, { source: 'server' });
+            } catch (err) {
+                console.warn('[Historique] Lecture Firestore impossible :', err.message);
+            }
+            if (!data) {
+                if (!confirm('Impossible de relire ce match dans Firestore (hors ligne ou match non synchronisé).\n\nTélécharger la copie affichée sur cet appareil ? Elle peut différer de Firestore (noms de joueurs harmonisés, corrections d\'affichage).')) return;
+                data = JSON.parse(JSON.stringify(match));
+                Object.keys(data).forEach(function(k) { if (k.charAt(0) === '_') delete data[k]; });
+            }
+            self.downloadMatchJson(match.id, data);
+        };
+    },
+
+    async downloadMatchJson(id, data) {
+        // match-export.js (vraie date du calendrier + note de chaque action) n'est chargé qu'ici,
+        // au clic de l'admin en local : le site en ligne ne le télécharge jamais.
+        var out = null;
+        try {
+            await this._loadScriptOnce('match-export.js?v=30.17');
+            out = await MatchExport.build(id, data);
+        } catch (err) {
+            console.warn('[Historique] Export complet impossible, document brut seulement :', err);
+        }
+        if (!out) {
+            if (typeof data.syncedAt === 'number') data.syncedAt = new Date(data.syncedAt).toISOString();
+            var ts = data.matchDate || data.timestamp;
+            var d = ts ? new Date(ts) : null;
+            out = { id: id, date: d ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') : null,
+                dateSource: data.matchDate ? 'matchDate' : 'timestamp (date de saisie)' };
+            Object.keys(data).forEach(function(k) { if (k !== 'id') out[k] = data[k]; });
+        }
+        var date = out.date;
+
+        var slug = (data.opponent || 'adversaire').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        var nom = 'match_' + (date || 'sans-date') + '_' + slug + '_' + id.replace(/[^A-Za-z0-9_-]+/g, '-') + '.json';
+
+        var blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = nom;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    },
+
+    _loadScriptOnce(src) {
+        this._scripts = this._scripts || {};
+        if (!this._scripts[src]) {
+            this._scripts[src] = new Promise(function(resolve, reject) {
+                var el = document.createElement('script');
+                el.src = src;
+                el.onload = resolve;
+                el.onerror = function() { reject(new Error(src + ' introuvable')); };
+                document.head.appendChild(el);
+            });
+        }
+        return this._scripts[src];
     },
 
     exportStats(match) {
@@ -12010,12 +11326,9 @@ const YearStatsView = {
         // Bouton Distinctions dans Bilan Saison
         var yearDistBtn = document.getElementById('yearDistinctionsBtn');
         if (yearDistBtn) {
-            var self = this;
+            var filter = this.applyFilter.bind(this);
             yearDistBtn.addEventListener('click', function() {
-                var distinctionsHtml = self.renderYearDistinctions(filtered);
-                if (distinctionsHtml) {
-                    DistinctionsModal.open(distinctionsHtml, 'Distinctions \u2014 ' + SeasonSelector.getLabel());
-                }
+                DistinctionsModal.open(Distinctions.render(filtered, { isSeason: true, filter: filter }), 'Distinctions \u2014 ' + SeasonSelector.getLabel());
             });
         }
 
@@ -12062,78 +11375,16 @@ const YearStatsView = {
         var html = '<div class="year-summary-card">';
         html += '<div class="year-summary-title">Bilan ' + SeasonSelector.getLabel() + '</div>';
         html += '<div class="year-summary-row"><span class="year-summary-big">' + matches.length + '</span> matchs &nbsp; ';
-        html += '<span style="color:var(--win-color);font-weight:600">' + wins + 'V</span>';
-        html += ' \u00b7 <span style="color:var(--loss-color);font-weight:600">' + losses + 'D</span>';
+        html += '<span style="color:var(--win-tx);font-weight:600">' + wins + 'V</span>';
+        html += ' \u00b7 <span style="color:var(--loss-tx);font-weight:600">' + losses + 'D</span>';
         if (draws > 0) html += ' \u00b7 <span style="color:var(--draw-color);font-weight:600">' + draws + 'N</span>';
         html += '</div>';
         html += '<div class="year-summary-row">Sets: <strong>' + setsWon + '-' + setsLost + '</strong></div>';
-        html += '<button class="year-distinctions-btn" id="yearDistinctionsBtn">' +
-            '<span class="distinctions-star">\u2B50</span>' +
-            '<span>Distinctions</span></button>';
-        html += '</div>';
-        return html;
-    },
-
-    renderRankings(matches) {
-        var allSets = [];
-        matches.forEach(function(m) {
-            (m.sets || []).filter(function(s) { return s.completed; }).forEach(function(s) { allSets.push(s); });
-        });
-
-        var playerTotals = StatsAggregator.aggregateStats(allSets, 'home');
-        var players = Object.entries(playerTotals);
-        if (players.length === 0) return '';
-
-        var rankings = [];
-
-        // Meilleur attaquant (A+ / Tot)
-        var bestAtt = players.slice().sort(function(a, b) {
-            var rA = a[1].attack.tot > 0 ? a[1].attack.attplus / a[1].attack.tot : 0;
-            var rB = b[1].attack.tot > 0 ? b[1].attack.attplus / b[1].attack.tot : 0;
-            return rB - rA;
-        })[0];
-        if (bestAtt && bestAtt[1].attack.tot > 0) {
-            var pct = Math.round(bestAtt[1].attack.attplus / bestAtt[1].attack.tot * 100);
-            rankings.push({ label: 'Meilleur attaquant', name: bestAtt[0], value: 'A+: ' + bestAtt[1].attack.attplus + ' (' + pct + '%)' });
+        if (matches.length) {
+            html += '<button class="year-distinctions-btn" id="yearDistinctionsBtn">' +
+                '<span class="distinctions-star">\u2B50</span>' +
+                '<span>Distinctions</span></button>';
         }
-
-        // Meilleur receptionneur (moyenne)
-        var bestRec = players.slice().sort(function(a, b) {
-            var avgA = a[1].reception.tot > 0 ? (a[1].reception.r4 * 4 + a[1].reception.r3 * 3 + a[1].reception.r2 * 2 + a[1].reception.r1 * 1) / a[1].reception.tot : 0;
-            var avgB = b[1].reception.tot > 0 ? (b[1].reception.r4 * 4 + b[1].reception.r3 * 3 + b[1].reception.r2 * 2 + b[1].reception.r1 * 1) / b[1].reception.tot : 0;
-            return avgB - avgA;
-        })[0];
-        if (bestRec && bestRec[1].reception.tot > 0) {
-            var avg = ((bestRec[1].reception.r4 * 4 + bestRec[1].reception.r3 * 3 + bestRec[1].reception.r2 * 2 + bestRec[1].reception.r1 * 1) / bestRec[1].reception.tot).toFixed(1);
-            rankings.push({ label: 'Meilleur receptionneur', name: bestRec[0], value: 'Moy: ' + avg });
-        }
-
-        // Meilleur serveur (moy basse)
-        var bestSrv = players.slice().filter(function(p) { return p[1].service.recCountAdv > 0; })
-            .sort(function(a, b) {
-                return StatsAggregator.srvMoy(a[1]) - StatsAggregator.srvMoy(b[1]);
-            })[0];
-        if (bestSrv) {
-            rankings.push({ label: 'Meilleur serveur', name: bestSrv[0], value: 'Moy: ' + StatsAggregator.srvMoyDisplay(bestSrv[1]) });
-        }
-
-        // Meilleur bloqueur
-        var bestBlk = players.slice().sort(function(a, b) { return b[1].block.blcplus - a[1].block.blcplus; })[0];
-        if (bestBlk && bestBlk[1].block.blcplus > 0) {
-            rankings.push({ label: 'Meilleur bloqueur', name: bestBlk[0], value: 'B+: ' + bestBlk[1].block.blcplus });
-        }
-
-        if (rankings.length === 0) return '';
-
-        var html = '<div class="rankings-list">';
-        rankings.forEach(function(r) {
-            html += '<div class="ranking-card">';
-            html += '<div><div class="ranking-label">' + r.label + '</div>';
-            html += '<div class="ranking-player">' + SharedComponents.renderRoleDots(r.name) + Utils.escapeHtml(r.name) + '</div>';
-            html += '</div>';
-            html += '<div class="ranking-value">' + r.value + '</div>';
-            html += '</div>';
-        });
         html += '</div>';
         return html;
     },
@@ -12145,7 +11396,7 @@ const YearStatsView = {
         var html = '<div class="hist-section bilan-section collapsed">';
         html += '<div class="hist-section-title">Profils radar</div>';
         html += '<div class="bilan-h2h-header">';
-        html += '<span class="bilan-h2h-team" style="color:#0056D2">Jen et ses Saints</span>';
+        html += '<span class="bilan-h2h-team" style="color:var(--accent-blue-tx)">Jen et ses Saints</span>';
         html += '</div>';
         html += '<div class="bilan-compare-bar">';
         html += '<button class="bilan-compare-toggle" onclick="BilanView.toggleCompareYear(this)" title="Comparer au meilleur au poste">';
@@ -12342,7 +11593,7 @@ const YearStatsView = {
 
         if (awayCardsBottom.length > 0) {
             html += '<div class="bilan-h2h-header">';
-            html += '<span class="bilan-h2h-team" style="color:#ea4335">Adversaire moyen</span>';
+            html += '<span class="bilan-h2h-team" style="color:var(--loss-tx)">Adversaire moyen</span>';
             html += '</div>';
             html += '<div class="bilan-compare-bar">';
             html += '<button class="bilan-compare-toggle" onclick="BilanView.toggleCompareYearAway(this)" title="Comparer au meilleur Jen au poste">';
@@ -12367,25 +11618,6 @@ const YearStatsView = {
 
         html += '</div>'; // bilan-section
         return html;
-    },
-
-    renderYearDistinctions(matches) {
-        var allSets = [];
-        matches.forEach(function(m) {
-            (m.sets || []).filter(function(s) { return s.completed; }).forEach(function(s) { allSets.push(s); });
-        });
-        var homeTotals = StatsAggregator.aggregateStats(allSets, 'home');
-        if (Object.keys(homeTotals).length === 0) return '';
-
-        var mergedRoles = BilanView.getPlayerRolesYear(matches);
-        var statCategories = ['service', 'reception', 'pass', 'attack', 'relance', 'defense', 'block'];
-        var players = Object.keys(homeTotals).filter(function(name) {
-            if (!mergedRoles[name]) return false;
-            var p = homeTotals[name];
-            return statCategories.some(function(cat) { return p[cat] && p[cat].tot > 0; });
-        });
-
-        return BilanView.renderDistinctions(homeTotals, mergedRoles, players, allSets, matches, true);
     },
 
     renderYearSideOut(matches) {
@@ -12522,122 +11754,87 @@ const YearStatsView = {
         container.innerHTML = html;
     },
 
-    // Graphique SVG du momentum a partir d'une courbe d'ecart (Jen - Adv).
-    // Couleur des segments selon la pente : rouge = Jen chauffe, bleu = l'adversaire (voulu, echelle de chaleur).
+    // Graphique SVG du momentum à partir d'une courbe d'écart (Jen - Adv), dans le style de Data > Évolution et des radars :
+    // trait fin, grille légère, remplissage dégradé, point creux au bout.
+    // Couleur = chaleur des séries (voulu par Arnaud) : rouge quand Jen enchaîne les points gagnés, bleu quand elle enchaîne
+    // les points perdus, gris quand ça s'équilibre. Elle ne dépend pas de qui mène.
     buildMomentumSvg(rawCurve, opts) {
         opts = opts || {};
 
-        // EMA (Exponential Moving Average) pour lisser legerement
-        // alpha bas = plus lisse, alpha haut = plus nerveux
+        // Lissage léger (moyenne mobile exponentielle)
         var alpha = 0.95;
-        var avgCurve = [rawCurve[0]];
-        for (var i = 1; i < rawCurve.length; i++) {
-            avgCurve.push(alpha * rawCurve[i] + (1 - alpha) * avgCurve[i - 1]);
-        }
+        var curve = [rawCurve[0]];
+        for (var i = 1; i < rawCurve.length; i++) curve.push(alpha * rawCurve[i] + (1 - alpha) * curve[i - 1]);
 
-        // Echelle symetrique
-        var absMax = 0;
-        for (var i = 0; i < avgCurve.length; i++) {
-            var a = Math.abs(avgCurve[i]);
-            if (a > absMax) absMax = a;
-        }
-        if (absMax === 0) absMax = 1;
-        // Set seul : marge et echelle paire pour que la courbe ne touche pas les labels Jen + / Adv +
+        // Échelle symétrique. Set seul : marge et échelle paire pour que la courbe ne touche pas les bords
+        var absMax = Math.max.apply(null, curve.map(Math.abs)) || 1;
         var scaleMax = opts.integerScale ? Math.ceil((absMax + 1) / 2) * 2 : Math.ceil(absMax * 2) / 2;
 
-        var n = avgCurve.length - 1;
+        var W = 340, H = 160, left = 4, right = W - 22, top = 10, bottom = H - 18, mid = (top + bottom) / 2;
+        var n = curve.length - 1;
+        var x = function(i) { return (left + (i / n) * (right - left)).toFixed(1); };
+        var y = function(v) { return (mid - (v / scaleMax) * (bottom - mid)).toFixed(1); };
+        var line = function(x1, y1, x2, y2, color, dash) {
+            return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="var(' + color + ')"' + (dash ? ' stroke-dasharray="3 4"' : '') + '/>';
+        };
+        var text = function(tx, ty, anchor, color, label, weight) {
+            return '<text x="' + tx + '" y="' + ty + '" text-anchor="' + anchor + '" fill="var(' + color + ')"' + (weight ? ' font-weight="600"' : '') + '>' + label + '</text>';
+        };
 
-        // Dimensions SVG
-        var svgWidth = 340;
-        var svgHeight = 160;
-        var padLeft = 24;
-        var padRight = 4;
-        var padTop = 10;
-        var padBottom = 18;
-        var chartW = svgWidth - padLeft - padRight;
-        var chartH = svgHeight - padTop - padBottom;
-        var midY = padTop + chartH / 2;
-        var topY = padTop;
-        var botY = padTop + chartH;
-
-        // Helper : interpolation couleur bleu (froid) → rouge (chaud) selon valeur normalisee [-1, +1]
-        // -1 (adversaire domine) = bleu #0056D2, 0 = gris #888, +1 (Jen domine) = rouge #ea4335
-        function momentumColor(val, max) {
-            var t = max > 0 ? val / max : 0; // [-1, +1]
-            var r, g, b;
-            if (t >= 0) {
-                // gris → rouge
-                r = Math.round(136 + t * (234 - 136));
-                g = Math.round(136 - t * (136 - 67));
-                b = Math.round(136 - t * (136 - 53));
-            } else {
-                // gris → bleu
-                var s = -t;
-                r = Math.round(136 - s * (136 - 0));
-                g = Math.round(136 - s * (136 - 86));
-                b = Math.round(136 + s * (210 - 136));
+        // Chaleur entre deux points : moyenne des pentes voisines. Une série la fait monter, une alternance l'annule.
+        var heat = [];
+        for (var k = 0; k < n; k++) {
+            var sum = 0, weights = 0;
+            for (var j = Math.max(0, k - 6); j <= Math.min(n - 1, k + 6); j++) {
+                var weight = Math.exp(-(j - k) * (j - k) / 4.5);
+                sum += weight * (curve[j + 1] - curve[j]);
+                weights += weight;
             }
-            return 'rgb(' + r + ',' + g + ',' + b + ')';
+            heat.push(sum / weights);
         }
+        var heatMax = Math.max.apply(null, heat.map(Math.abs)) || 1;
+        // Gris si base.css manque : le graphique ne doit jamais empêcher l'onglet de s'afficher
+        var rgb = function(name) { return (Theme.css(name).match(/[0-9a-f]{2}/gi) || ['88', '88', '88']).map(function(h) { return parseInt(h, 16); }); };
+        var hot = rgb('--loss-tx'), cold = rgb('--accent-blue-tx'), even = rgb('--momentum-even');
+        var heatColor = function(k) {
+            var t = heat[k] / heatMax, side = t < 0 ? cold : hot;
+            return 'rgb(' + even.map(function(v, c) { return Math.round(v + (side[c] - v) * Math.pow(Math.abs(t), 0.6)); }).join(',') + ')';
+        };
 
-        var html = '<svg class="momentum-chart" viewBox="0 0 ' + svgWidth + ' ' + svgHeight + '">';
+        // Dégradé de gauche à droite pour la chaleur, et voile qui efface le remplissage près de 0.
+        // Un nom par graphique : la page en a plusieurs.
+        var id = 'momentum' + (this._momentumCount = (this._momentumCount || 0) + 1);
+        var html = '<svg class="momentum-chart" viewBox="0 0 ' + W + ' ' + H + '"><defs>' +
+            '<linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="' + left + '" y1="0" x2="' + right + '" y2="0">' +
+            heat.map(function(_, k) { return '<stop offset="' + ((k + 0.5) / n).toFixed(4) + '" stop-color="' + heatColor(k) + '"/>'; }).join('') + '</linearGradient>' +
+            '<linearGradient id="' + id + 'Fade" x1="0" y1="0" x2="0" y2="1">' +
+            [[0, 0.48], [0.5, 0.06], [1, 0.48]].map(function(f) { return '<stop offset="' + f[0] + '" stop-color="#fff" stop-opacity="' + f[1] + '"/>'; }).join('') + '</linearGradient>' +
+            '<mask id="' + id + 'Mask" maskUnits="userSpaceOnUse" x="0" y="' + top + '" width="' + W + '" height="' + (bottom - top) + '">' +
+            '<rect x="0" y="' + top + '" width="' + W + '" height="' + (bottom - top) + '" fill="url(#' + id + 'Fade)"/></mask></defs>';
 
-        // Grilles legeres
-        html += '<line x1="' + padLeft + '" y1="' + topY + '" x2="' + (svgWidth - padRight) + '" y2="' + topY + '" stroke="#e8eaed" stroke-width="0.5"/>';
-        html += '<line x1="' + padLeft + '" y1="' + botY + '" x2="' + (svgWidth - padRight) + '" y2="' + botY + '" stroke="#e8eaed" stroke-width="0.5"/>';
+        // Grille et échelle à droite, comme dans Data
+        [1, 0.5, 0, -0.5, -1].forEach(function(part) {
+            var v = part * scaleMax, gy = y(v);
+            html += line(left, gy, right, gy, part ? '--bd-eef0f2' : '--chart-season');
+            if (part % 1 === 0) html += text(W - 1, +gy + 2.5, 'end', '--text-muted', (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v));
+        });
 
-        // Labels echelle
-        var scaleLabel = scaleMax % 1 === 0 ? scaleMax.toFixed(0) : scaleMax.toFixed(1);
-        html += '<text x="' + (padLeft - 3) + '" y="' + (topY + 4) + '" text-anchor="end" font-size="8" fill="#5f6368">+' + scaleLabel + '</text>';
-        html += '<text x="' + (padLeft - 3) + '" y="' + (midY + 3) + '" text-anchor="end" font-size="8" fill="#5f6368">0</text>';
-        html += '<text x="' + (padLeft - 3) + '" y="' + (botY + 1) + '" text-anchor="end" font-size="8" fill="#5f6368">-' + scaleLabel + '</text>';
+        // Tiers du set
+        ['Début', 'Milieu', 'Fin'].forEach(function(label, t) {
+            var tx = left + (t / 3) * (right - left);
+            html += text((tx + (right - left) / 6).toFixed(1), bottom + 11, 'middle', '--text-secondary', label);
+            if (t > 0) html += line(tx.toFixed(1), top, tx.toFixed(1), bottom, '--chart-season', true);
+        });
 
-        // Ligne zero
-        html += '<line x1="' + padLeft + '" y1="' + midY + '" x2="' + (svgWidth - padRight) + '" y2="' + midY + '" stroke="#333" stroke-width="1"/>';
+        // Courbe
+        var points = curve.map(function(v, i) { return x(i) + ' ' + y(v); }).join('L');
+        html += '<path d="M' + x(0) + ' ' + mid + 'L' + points + 'L' + x(n) + ' ' + mid + 'Z" fill="url(#' + id + ')" mask="url(#' + id + 'Mask)"/>';
+        html += '<path d="M' + points + '" fill="none" stroke="url(#' + id + ')" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/>';
+        html += '<circle cx="' + x(n) + '" cy="' + y(curve[n]) + '" r="2.4" fill="var(--bg-primary)" stroke="' + heatColor(n - 1) + '" stroke-width="1.5"/>';
 
-        // Separateurs tiers + labels abscisse
-        var thirds = ['Début', 'Milieu', 'Fin'];
-        for (var t = 0; t < 3; t++) {
-            var thirdX = padLeft + ((t + 0.5) / 3) * chartW;
-            html += '<text x="' + thirdX.toFixed(1) + '" y="' + (botY + 9) + '" text-anchor="middle" font-size="7" fill="#5f6368">' + thirds[t] + '</text>';
-            if (t > 0) {
-                var sepX = padLeft + (t / 3) * chartW;
-                html += '<line x1="' + sepX.toFixed(1) + '" y1="' + topY + '" x2="' + sepX.toFixed(1) + '" y2="' + botY + '" stroke="#e8eaed" stroke-width="0.5" stroke-dasharray="3,3"/>';
-            }
-        }
-
-        // Calculer les pentes (derivee) pour la colorisation
-        var slopes = [];
-        var maxSlope = 0;
-        for (var i = 0; i < n; i++) {
-            var slope = avgCurve[i + 1] - avgCurve[i];
-            slopes.push(slope);
-            if (Math.abs(slope) > maxSlope) maxSlope = Math.abs(slope);
-        }
-        if (maxSlope === 0) maxSlope = 1;
-
-        // Courbe segment par segment : couleur selon la pente
-        // Pente positive (Jen accelere) = rouge chaud, pente negative (Adv accelere) = bleu froid
-        for (var i = 0; i < n; i++) {
-            var x1 = padLeft + (i / n) * chartW;
-            var x2 = padLeft + ((i + 1) / n) * chartW;
-            var y1 = midY - (avgCurve[i] / scaleMax) * (chartH / 2);
-            var y2 = midY - (avgCurve[i + 1] / scaleMax) * (chartH / 2);
-            html += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + momentumColor(slopes[i], maxSlope) + '" stroke-width="2" stroke-linecap="round"/>';
-        }
-
-        // Pastille finale coloree selon derniere pente
-        var lastX = padLeft + chartW;
-        var lastY = midY - (avgCurve[n] / scaleMax) * (chartH / 2);
-        var lastSlope = slopes.length > 0 ? slopes[slopes.length - 1] : 0;
-        html += '<circle cx="' + lastX.toFixed(1) + '" cy="' + lastY.toFixed(1) + '" r="3" fill="' + momentumColor(lastSlope, maxSlope) + '"/>';
-
-        // Labels Jen / Adversaires
-        html += '<text x="' + (svgWidth - padRight) + '" y="' + (topY + 4) + '" text-anchor="end" font-size="7" fill="#ea4335" opacity="0.6">Jen +</text>';
-        html += '<text x="' + (svgWidth - padRight) + '" y="' + (botY - 1) + '" text-anchor="end" font-size="7" fill="#0056D2" opacity="0.6">Adv +</text>';
-
-        html += '</svg>';
-        return html;
+        // À gauche, la courbe part de 0 : les noms ne la touchent pas
+        html += text(left + 3, top + 9, 'start', '--loss-tx', 'Jen +', true) + text(left + 3, bottom - 4, 'start', '--accent-blue-tx', 'Adv +', true);
+        return html + '</svg>';
     },
 
     renderPlayerStats(matches) {
@@ -13395,6 +12592,7 @@ var DistinctionsModal = {
         document.getElementById('distinctionsModalTitle').textContent = title || 'Distinctions';
         document.getElementById('distinctionsModalBody').innerHTML = contentHtml;
         modal.style.display = 'flex';
+        modal.querySelector('.distinctions-modal').scrollTop = 0; // le navigateur garde la position de la fenêtre précédente
     },
 
     close() {
@@ -13473,15 +12671,6 @@ const SectionNav = {
         'momentum-section': 'Momentum',
         'pa-section': 'Passe / Attaque'
     },
-    _labelFor(section) {
-        var keys = Object.keys(this.LABELS);
-        for (var i = 0; i < keys.length; i++) {
-            if (section.classList.contains(keys[i])) return this.LABELS[keys[i]];
-        }
-        var title = section.querySelector('.hist-section-title');
-        return title ? title.textContent.trim() : '';
-    },
-
     _onScroll: null,
 
     // Hauteur à réserver en haut de l'écran quand on fait défiler vers une
@@ -13490,16 +12679,6 @@ const SectionNav = {
         var tab = section && section.closest('.tab-content');
         var nav = tab && tab.querySelector('.section-nav');
         return (nav && nav.offsetParent && nav.offsetHeight) ? nav.offsetHeight + 8 : 8;
-    },
-
-    // Les sections peuvent être remplacées (ex. toggle Tot/Moy d'Impact) :
-    // on les retrouve toujours à la volée par leur classe.
-    _sectionKey(section) {
-        var keys = Object.keys(this.LABELS);
-        for (var i = 0; i < keys.length; i++) {
-            if (section.classList.contains(keys[i])) return keys[i];
-        }
-        return null;
     },
 
     build(container, nav) {
@@ -13572,83 +12751,229 @@ const OpenSections = {
     }
 };
 
-// ==================== INIT ====================
-document.addEventListener('DOMContentLoaded', async function() {
-    // Suivi anonymisé (exclut admin connecté)
-    if (typeof AppAnalytics !== 'undefined') AppAnalytics.trackPageView('historique');
+// ==================== CHARGEMENT DES MATCHS ====================
+// 1. matchs déjà vus (copie du navigateur) : affichés tout de suite, sans attendre Firebase ;
+// 2. Firestore : seuls les matchs nouveaux ou modifiés arrivent, l'affichage se refait si besoin ;
+// 3. en cas d'échec sans rien à montrer : un rechargement automatique, puis un message clair.
+const PageLoader = {
+    RELOAD_FLAG: 'historique_rechargement',   // témoin : la page s'est déjà rechargée toute seule
+    _failed: false,
+    _shown: false,
+    _pendingMatchId: null,
 
-    // Init Firebase Auth UI
-    if (typeof FirebaseAuthUI !== 'undefined') {
-        FirebaseAuthUI.init();
+    /** Les scripts Firebase sont tous exécutés (ou en échec) à cet événement. */
+    sdkLoaded: new Promise(function(resolve) {
+        if (document.readyState === 'complete') resolve();
+        else document.addEventListener('DOMContentLoaded', resolve);
+    }),
+
+    async start() {
+        this._pendingMatchId = new URLSearchParams(window.location.search).get('match');
+        this.update();
+        document.getElementById('histLoadingRetry').addEventListener('click', function() { window.location.reload(); });
+        var self = this;
+        setTimeout(function() {
+            if (!self._failed && !self._shown) self._message('Chargement des matchs…', 'C\'est plus long que d\'habitude, encore un instant…');
+        }, 8000);
+
+        var onData = this.onData.bind(this);
+        var currentSeason = function() { return SeasonSelector.current; };
+        await MatchStore.readCache(currentSeason(), onData);
+
+        await this.sdkLoaded;
+        try {
+            await this._refresh(currentSeason, onData);
+            sessionStorage.removeItem(this.RELOAD_FLAG);
+        } catch (err) {
+            this._onFailure(err);
+        }
+        this._pendingMatchId = null;
+        if (window.location.search.indexOf('match=') !== -1) {
+            window.history.replaceState({}, '', window.location.pathname);
+        }
+    },
+
+    async _refresh(currentSeason, onData) {
+        if (!FirebaseSync.isConfigured()) {
+            var missing = new Error('Firebase non chargé');
+            missing.isAppCheck = true;
+            throw missing;
+        }
+        var t0 = performance.now(), tokenAt = null;
+        var seconds = function(ms) { return (ms / 1000).toFixed(1).replace('.', ',') + ' s'; };
+        MatchStore._token().then(function() { tokenAt = performance.now(); }, function() {});
+        var fromServer = function(changed) {
+            if (!HistoriqueData.fromServer && tokenAt) {
+                console.log('[Historique] jeton ' + seconds(tokenAt - t0) + ', données ' + seconds(performance.now() - tokenAt));
+            }
+            HistoriqueData.fromServer = true;
+            onData(changed);
+        };
+        try {
+            await MatchStore.refresh(currentSeason, fromServer);
+        } catch (err) {
+            // Sans jeton App Check, le SDK n'aurait pas plus de succès
+            if (err.isAppCheck || navigator.onLine === false) throw err;
+            console.warn('[Historique] Lecture rapide impossible, lecture complète :', err.message);
+            var results = await MatchStore._timeout(Promise.all([
+                FirebaseSync.getCompletedMatches(),
+                FirebaseSync.getRoster().catch(function() { return null; })
+            ]), 60000, 'Firestore');
+            MatchStore.useAll(results[0], results[1]);
+            fromServer(null);
+        }
+    },
+
+    /**
+     * Matchs de la saison choisie prêts : true. Sinon false, avec le ballon à l'écran,
+     * ou le message d'erreur si Firestore est injoignable. Jamais de page vide en attendant.
+     */
+    update() {
+        var ready = MatchStore.isReady(SeasonSelector.current)
+            // Firestore injoignable : on montre au moins les matchs gardés sur cet appareil
+            || (this._failed && SeasonSelector.getFilteredMatches().length > 0);
+        document.body.classList.toggle('hist-is-loading', !ready);
+        if (!ready && this._failed) this._showError();
+        return ready;
+    },
+
+    /**
+     * Nouveaux matchs en mémoire. changed : saisons concernées (ou 'roster'), null = toutes.
+     */
+    onData(changed) {
+        IpPlayerFlags.setRoster(MatchStore.roster() || Storage.getPlayers());
+        this._openPendingMatch();
+        var season = SeasonSelector.current;
+        var concerned = !this._shown || !changed || changed.has('roster')
+            || changed.has(season) || (season === 'ALL' && changed.size > 0);
+        if (concerned) this._render();
+    },
+
+    _render() {
+        if (!this.update()) return;
+        if (this._shown) MatchStatsView.keepSelection();
+        TabNav.resetViews();
+        TabNav.switchTo(TabNav.currentTab);
+        this._shown = true;
+        // Résumé de l'année : ouvert avec les données à jour, sauf si la personne est déjà en train de le lire
+        if (typeof RecapView !== 'undefined' && RecapView.isRequested() && !RecapView._story) RecapView.open();
+    },
+
+    /** Mode clair / sombre : les graphiques sont redessinés, sur le match et le set déjà affichés. */
+    onThemeChange() {
+        if (!this._shown) return;
+        // Les calculs gardés en mémoire contiennent des couleurs : un tableau neuf les fait refaire
+        if (HistoriqueData._cache) HistoriqueData._cache = HistoriqueData._cache.slice();
+        var picked = MatchStatsView._userPicked;
+        MatchStatsView._userPicked = true;
+        this._render();
+        MatchStatsView._userPicked = picked;
+    },
+
+    _message(title, detail) {
+        document.querySelector('#histLoading .hist-loading-text').textContent = title;
+        document.querySelector('#histLoading .hist-loading-sub').textContent = detail;
+    },
+
+    /** Lien « voir les stats » d'un match (?match=…) : ouvre ce match dès que sa saison est là. */
+    _openPendingMatch() {
+        var id = this._pendingMatchId;
+        if (!id) return;
+        var match = HistoriqueData.getCompletedMatches().find(function(m) { return m.id === id; });
+        if (!match || !MatchStore.isReady(match.season || '2025-2026')) return;
+        this._pendingMatchId = null;
+        SeasonSelector.set(match.season || '2025-2026');
+        MatchStatsView._reopenId = id;
+        MatchStatsView._userPicked = true;
+        TabNav.currentTab = 'matchStats';
+        this._shown = false;
+    },
+
+    _onFailure(err) {
+        console.warn('[Historique] Firestore injoignable :', err.message);
+        // App Check bloqué : un rechargement suffit souvent. Une seule fois, jamais hors connexion,
+        // et seulement s'il n'y a rien à l'écran. Rien n'est effacé dans le navigateur
+        // (matchs en cours, grilles de passes…).
+        if (!this._shown && err.isAppCheck && navigator.onLine !== false && !sessionStorage.getItem(this.RELOAD_FLAG)) {
+            sessionStorage.setItem(this.RELOAD_FLAG, '1');
+            window.location.reload();
+            return;
+        }
+        this._failed = true;
+        this._refused = !!err.isAppCheck && /403/.test(err.message); // navigateur sans jeton de débogage enregistré (Mac)
+        if (!this._shown) this._render();
+    },
+
+    _showError() {
+        var offline = navigator.onLine === false;
+        var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+        document.documentElement.classList.remove('recap-mode');
+        document.getElementById('histLoading').classList.add('failed');
+        this._message('Impossible de charger les matchs', offline
+            ? 'Pas de connexion internet. La page se rechargera dès son retour.'
+            : local && this._refused
+            ? 'Ce navigateur n\'est pas encore autorisé sur le Mac : copie le « App Check debug token » affiché dans la console, puis ajoute-le dans Firebase → App Check → Gérer les jetons de débogage.'
+            : 'Vérifie ta connexion, ou désactive le bloqueur de publicité pour ce site.');
+        document.getElementById('histLoadingRetry').hidden = false;
+        window.addEventListener('online', function() { window.location.reload(); });
+    }
+};
+
+/** Suivi anonymisé des actions (jamais avant Firebase : l'admin connecté doit être reconnu). */
+function trackAction(action, details) {
+    PageLoader.sdkLoaded.then(function() {
+        if (typeof AppAnalytics !== 'undefined') AppAnalytics.trackAction(action, details);
+    });
+}
+
+// ==================== INIT ====================
+// Script chargé en « defer » : le HTML est lu, on démarre sans attendre les scripts Firebase.
+(function() {
+    // Quelques minutes après une mise en ligne, le navigateur peut garder l'ancienne page HTML avec
+    // ce script neuf : on la recharge (une fois) pour avoir la page qui va avec.
+    if (typeof MatchStore === 'undefined') {
+        if (!sessionStorage.getItem(PageLoader.RELOAD_FLAG)) {
+            sessionStorage.setItem(PageLoader.RELOAD_FLAG, '1');
+            window.location.reload();
+        }
+        return;
     }
 
-    // Init modal distinctions
     DistinctionsModal.init();
     RankingTeamModal.init();
-
-    // Init season selector + tabs
     SeasonSelector.init();
-    SeasonSelector._updateFooter();
     TabNav.init();
 
-    // Résumé de l'année : afficher l'overlay (écran de chargement) IMMÉDIATEMENT
-    // pour ne jamais montrer l'historique « Stats matchs passés » en transition.
-    var recapWanted = (typeof RecapView !== 'undefined' && RecapView.isRequested());
-    if (recapWanted) RecapView.boot();
+    // Résumé de l'année : écran de chargement immédiat, pour ne jamais montrer l'historique en transition
+    if (typeof RecapView !== 'undefined' && RecapView.isRequested()) RecapView.boot();
 
-    // Rendu initial avec données locales (rapide)
-    TabNav.switchTo(TabNav.currentTab);
+    PageLoader.start();
+    window.addEventListener('themechange', function() { PageLoader.onThemeChange(); });
 
-    // V29.64 : écran de chargement. Sans données locales (visiteurs), on garde la barre
-    // de chargement jusqu'à la réponse Firebase au lieu d'afficher « Aucun match enregistré ».
-    // Avec des données locales (appareil admin), affichage immédiat comme avant.
-    // Filet de sécurité : au bout de 20 s, on montre ce qu'on a (le rafraîchissement suit).
-    var hideLoader = function() { document.body.classList.remove('hist-is-loading'); };
-    var waitForFirebase = HistoriqueData.getCompletedMatches().length === 0
-        && typeof FirebaseSync !== 'undefined' && FirebaseSync.isConfigured();
-    var loaderTimer = null;
-    if (waitForFirebase) loaderTimer = setTimeout(hideLoader, 20000);
-    else hideLoader();
+    PageLoader.sdkLoaded.then(function() {
+        if (typeof AppAnalytics !== 'undefined') AppAnalytics.trackPageView('historique');
+        trackAction('tab_switch', { tab: TabNav.currentTab });
+        FirebaseAuthUI.init();
+        if (!FirebaseSync.isConfigured()) return;
 
-    // Charger les données Firebase en arrière-plan puis rafraîchir
-    const hasFirebaseData = await HistoriqueData.loadFromFirebase();
-    if (loaderTimer) clearTimeout(loaderTimer);
-    hideLoader();
-    if (hasFirebaseData) {
-        MatchStatsView._rendered = false;
-        YearStatsView._rendered = false;
-        SetsPlayedView._rendered = false;
-        RankingView._rendered = false;
-        ProgressionView._rendered = false;
-        StatsVisuellesView._container = null;
-        ImpactView._seasonIP = null;
-        ImpactView._oppIP = {};
-        TabNav.switchTo(TabNav.currentTab);
-    }
-
-    // Résumé de l'année (« Wrapped ») : ouvert si ?recap=1, une fois les données chargées
-    if (typeof RecapView !== 'undefined' && RecapView.isRequested()) {
-        RecapView.open();
-    }
-
-    // Migration one-shot : push toutes les données locales vers Firebase (première connexion)
-    if (typeof FirebaseSync !== 'undefined' && FirebaseSync.isConfigured()) {
-        auth.onAuthStateChanged(async function(user) {
-            if (user && !localStorage.getItem('firebase_migrated')) {
-                try {
-                    await FirebaseSync.pushAll();
-                    localStorage.setItem('firebase_migrated', 'true');
-                } catch (err) {
-                    console.warn('[Historique] Migration Firebase échouée :', err.message);
-                }
-            }
-            // Afficher le bouton "Démarrer un match" uniquement si admin
+        auth.onAuthStateChanged(function(user) {
+            // Boutons réservés à l'admin
             var startBtn = document.getElementById('emptyStateStartMatch');
-            if (startBtn) {
-                startBtn.style.display = (typeof FirebaseSync !== 'undefined' && FirebaseSync.isAdmin()) ? '' : 'none';
+            if (startBtn) startBtn.style.display = FirebaseSync.isAdmin() ? '' : 'none';
+            if (user && MatchStatsView.currentMatch) {
+                MatchStatsView.setupDeleteButton(MatchStatsView.currentMatch);
+                MatchStatsView.setupDatePicker(MatchStatsView.currentMatch);
+                MatchStatsView.setupJsonDownloadButton(MatchStatsView.currentMatch);
+            }
+
+            // Match terminé sans connexion ou page fermée trop tôt : il repart vers Firestore
+            if (user) {
+                FirebaseSync.pushUnsent().then(function(replaced) {
+                    if (replaced) location.reload();
+                });
             }
         });
-    }
+    });
 
     // Event listeners pour le sélecteur de saison
     document.querySelectorAll('.season-btn').forEach(function(btn) {
@@ -13661,6 +12986,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     document.querySelectorAll('.main-tabs .tab-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
             TabNav.switchTo(btn.dataset.tab);
+            trackAction('tab_switch', { tab: btn.dataset.tab });
         });
     });
 
@@ -13763,56 +13089,19 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
     });
 
-    // Toggle Tot/Moy Impact +/- (delegation)
+    // Impact +/− (delegation) : bouton Tot/Moy, tri des colonnes, fenêtre du barème
     document.addEventListener('click', function(e) {
-        var btn = e.target.closest('[data-impact-avg]');
-        if (!btn) return;
-        ImpactView.toggleAvgMode();
-        var section = btn.closest('.impact-section');
+        var section = e.target.closest('.impact-section');
         if (!section) return;
-        var cache = ImpactView._caches[section.dataset.impactCtx];
-        if (cache) {
-            ImpactView._showToggle = cache.showToggle;
-            var wasOpen = !section.classList.contains('collapsed');
-            var html = ImpactView._renderSection(cache.data, cache.playerRoles, section.dataset.impactCtx, cache.away);
-            var temp = document.createElement('div');
-            temp.innerHTML = html;
-            var newSection = temp.firstChild;
-            if (wasOpen) newSection.classList.remove('collapsed');
-            section.replaceWith(newSection);
-        }
-    });
-
-    // Tri colonnes Impact +/- (delegation)
-    document.addEventListener('click', function(e) {
         var th = e.target.closest('.impact-table th[data-sort-col]');
-        if (!th) return;
-        var col = th.dataset.sortCol;
-        if (col === 'player') {
-            if (ImpactView._sortCol === 'player') {
-                ImpactView._sortAsc = !ImpactView._sortAsc;
-            } else {
-                ImpactView._sortCol = 'player';
-                ImpactView._sortAsc = false;
-            }
-        } else if (ImpactView._sortCol === col) {
-            ImpactView._sortAsc = !ImpactView._sortAsc;
-        } else {
-            ImpactView._sortCol = col;
-            ImpactView._sortAsc = false;
-        }
-        var section = th.closest('.impact-section');
-        if (!section) return;
-        var cache = ImpactView._caches[section.dataset.impactCtx];
-        if (cache) {
-            ImpactView._showToggle = cache.showToggle;
-            var wasOpen = !section.classList.contains('collapsed');
-            var html = ImpactView._renderSection(cache.data, cache.playerRoles, section.dataset.impactCtx, cache.away);
-            var temp = document.createElement('div');
-            temp.innerHTML = html;
-            var newSection = temp.firstChild;
-            if (wasOpen) newSection.classList.remove('collapsed');
-            section.replaceWith(newSection);
+        if (e.target.closest('[data-impact-help]')) {
+            ImpactView.openBareme();
+        } else if (e.target.closest('[data-impact-avg]')) {
+            ImpactView.toggleAvgMode();
+            ImpactView.refresh(section);
+        } else if (th) {
+            ImpactView.sortBy(th.dataset.sortCol);
+            ImpactView.refresh(section);
         }
     });
 
@@ -13842,32 +13131,4 @@ document.addEventListener('DOMContentLoaded', async function() {
             }
         });
     }
-
-    // Ouvrir automatiquement un match si passe en parametre URL
-    var params = new URLSearchParams(window.location.search);
-    var matchId = params.get('match');
-    if (matchId) {
-        // Chercher dans TOUS les matchs (pas filtré par saison)
-        var allMatches = HistoriqueData.getCompletedMatches();
-        var foundMatch = allMatches.find(function(m) { return m.id === matchId; });
-        if (foundMatch) {
-            // Basculer vers la saison du match trouvé
-            if (foundMatch.season && foundMatch.season !== SeasonSelector.current) {
-                SeasonSelector.current = foundMatch.season;
-                sessionStorage.setItem('historique_season', foundMatch.season);
-                SeasonSelector._updateButtons();
-                SeasonSelector._updateFooter();
-                MatchStatsView._rendered = false;
-            }
-            // Chercher l'index dans les matchs filtrés
-            var filtered = SeasonSelector.getFilteredMatches()
-                .slice().sort(function(a, b) { return (b.matchDate || b.timestamp || 0) - (a.matchDate || a.timestamp || 0); });
-            var index = filtered.findIndex(function(m) { return m.id === matchId; });
-            if (index >= 0) {
-                MatchStatsView.render();
-                MatchStatsView.selectMatch(index);
-            }
-        }
-        window.history.replaceState({}, '', window.location.pathname);
-    }
-});
+})();
